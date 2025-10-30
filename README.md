@@ -1,5 +1,5 @@
-# Firebase Studio
+# AsistAI: Emergency Response Companion
 
-This is a NextJS starter in Firebase Studio.
+This is a Next.js application built with Firebase Studio.
 
-To get started, take a look at src/app/page.tsx.
+AsistAI is an AI-powered companion designed to provide immediate assistance and learning resources for emergency situations.
