@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores personal and medical information for a user.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "dni": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date" },
+        "address": { "type": "string" },
+        "mobilePhone": { "type": "string" },
+        "landlinePhone": { "type": "string" },
+        "healthInsurance": { "type": "string" },
+        "insuranceMemberId": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "preExistingCondition": { "type": "string" }
+      }
+    },
+    "EmergencyContact": {
+      "title": "Emergency Contact",
+      "description": "An emergency contact for the user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" }
+      },
+      "required": ["name", "phone"]
+    },
+    "QuizScore": {
+      "title": "Quiz Score",
+      "description": "Represents the score for a specific quiz topic.",
+      "type": "object",
+      "properties": {
+        "score": { "type": "number" },
+        "total": { "type": "number" }
+      },
+      "required": ["score", "total"]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "A single document containing all progress and profile data for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profile": { "$ref": "#/entities/UserProfile" },
+        "emergencyContacts": {
+          "type": "array",
+          "items": { "$ref": "#/entities/EmergencyContact" }
+        },
+        "quizScores": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/entities/QuizScore" }
+        },
+        "completedScenarioTopics": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "completedGames": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "tutorialCompleted": { "type": "boolean" }
+      },
+      "required": ["userId"]
+    },
+    "EmergencyLog": {
+      "title": "Emergency Log",
+      "description": "A log entry for an emergency event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "eventType": { "type": "string" },
+        "details": { "type": "object" }
+      },
+      "required": ["userId", "timestamp", "eventType"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Stores all data related to a single user's profile and progress."
+    },
+    "/emergencyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmergencyLog" },
+      "description": "Stores logs of emergency actions taken by users."
+    }
+  }
+}

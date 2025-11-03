@@ -24,3 +24,48 @@ export const TextToSpeechOutputSchema = z.object({
     ),
 });
 export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
+
+// Firestore Data Structures
+
+export interface UserProfile {
+  fullName: string;
+  dni: string;
+  dateOfBirth: string; // Stored as ISO string e.g. "YYYY-MM-DD"
+  address: string;
+  mobilePhone: string;
+  landlinePhone: string;
+  healthInsurance: string;
+  insuranceMemberId: string;
+  bloodType: string;
+  preExistingCondition: string;
+}
+
+export interface EmergencyContact {
+  name: string;
+  phone: string;
+}
+
+export interface QuizScores {
+  [topic: string]: {
+    score: number;
+    total: number;
+  };
+}
+
+export interface UserProgress {
+  userId: string;
+  profile: UserProfile;
+  emergencyContacts: EmergencyContact[];
+  quizScores: QuizScores;
+  completedScenarioTopics: string[];
+  completedGames: string[];
+  tutorialCompleted: boolean;
+}
+
+export interface EmergencyLog {
+  id: string;
+  userId: string;
+  timestamp: any; // Firestore ServerTimestamp
+  eventType: 'call' | 'sms' | 'hospital_search';
+  details: object;
+}
