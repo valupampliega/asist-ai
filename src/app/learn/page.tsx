@@ -22,7 +22,7 @@ export default function LearnPage() {
         <h1 className="font-headline text-4xl font-bold tracking-tight text-center">
           Aprendizaje
         </h1>
-        <p className="mt-2 text-lg text-muted-foreground text-center">
+        <p className="mt-2 text-sm text-muted-foreground text-center">
           Obtenga las habilidades y el conocimiento para ayudar a salvar la vida de alguien.
         </p>
       </header>
@@ -38,14 +38,14 @@ export default function LearnPage() {
           <Accordion type="single" collapsible className="w-full">
             {learningContent.map((item, index) => (
               <AccordionItem value={`item-${index}`} key={item.title}>
-                <AccordionTrigger className="text-base font-bold hover:no-underline">
+                <AccordionTrigger className="text-sm font-bold hover:no-underline">
                   <div className="flex items-center gap-4">
                     <span className="text-primary">{item.icon}</span>
                     {item.title}
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="prose prose-base max-w-none dark:prose-invert">
+                  <div className="prose prose-sm max-w-none dark:prose-invert">
                     <p>{item.description}</p>
                     <h3 className="font-headline">Pasos:</h3>
                     <ol>

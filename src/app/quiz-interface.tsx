@@ -33,7 +33,7 @@ function ProgressItem({ title, completed }: { title: string; completed: boolean 
         }`}
       />
       <span
-        className={`font-medium ${
+        className={`font-medium text-sm ${
           completed ? 'text-foreground' : 'text-muted-foreground'
         }`}
       >
@@ -65,7 +65,7 @@ export function QuizInterface() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
-            <div className="mb-2 flex justify-between font-medium">
+            <div className="mb-2 flex justify-between font-medium text-sm">
               <span>Progreso General</span>
               <span>
                 {completedItems}/{totalItems}
@@ -78,7 +78,7 @@ export function QuizInterface() {
               <ProgressItem key={item.title} {...item} />
             ))}
             <div>
-              <h4 className="mt-6 mb-3 font-semibold">Desafíos de Escenario</h4>
+              <h4 className="mt-6 mb-3 font-semibold text-sm">Desafíos de Escenario</h4>
               <div className="space-y-4">
                 {progressItems.scenarios.map((item) => (
                   <ProgressItem key={item.title} {...item} />
@@ -102,7 +102,7 @@ export function QuizInterface() {
                     <CheckCircle className="size-6 text-green-600" />
                   </div>
                   <div>
-                    <p className="font-bold">Tutorial Interactivo</p>
+                    <p className="font-bold text-sm">Tutorial Interactivo</p>
                     <p className="text-sm text-muted-foreground">Aprende lo básico de una manera interactiva.</p>
                   </div>
                 </div>

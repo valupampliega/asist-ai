@@ -7,7 +7,7 @@ export default function QuizPage() {
         <h1 className="font-headline text-4xl font-bold tracking-tight">
           Gamificación
         </h1>
-        <p className="mt-2 text-lg text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           ¡Aprende jugando! Pon a prueba tus conocimientos con estos quizzes y
           tutoriales.
         </p>

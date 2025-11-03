@@ -132,18 +132,18 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-3">
               <AssistantIcon />
-              <h2 className="font-headline text-xl font-bold">Asistente de Emergencia</h2>
+              <h2 className="font-headline text-2xl font-bold">Asistente de Emergencia</h2>
             </div>
-            <p className="mb-6 text-muted-foreground">
+            <p className="mb-6 text-sm text-muted-foreground">
               Describe una situación médica a continuación. Esta IA es una guía, no un sustituto del consejo médico profesional.
             </p>
-            <p className="mb-4 text-center font-medium text-muted-foreground">¿Cómo puedo ayudarte?</p>
+            <p className="mb-4 text-center font-medium text-muted-foreground text-sm">¿Cómo puedo ayudarte?</p>
             <div className="grid grid-cols-2 gap-3">
               {quickActions.map(action => (
                 <Button 
                   key={action.label} 
                   variant="outline" 
-                  className="h-auto items-center justify-start gap-2 p-3 text-base"
+                  className="h-auto items-center justify-start gap-2 p-3 text-sm"
                   onClick={() => handleQuickAction(action.prompt)}
                   disabled={isPending}
                 >
@@ -163,7 +163,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                         <FormControl>
                           <Textarea
                             placeholder="Ej: 'Alguien no responde y no respira'"
-                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
                             {...field}
                             disabled={isPending}
                             onKeyDown={(e) => {
@@ -244,7 +244,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                           <FormControl>
                             <Textarea
                               placeholder="Describe tu emergencia..."
-                              className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                              className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
                               {...field}
                               disabled={isPending}
                               onKeyDown={(e) => {

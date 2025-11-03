@@ -65,7 +65,7 @@ export default function ProfilePage() {
 
           <form className="space-y-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Personales
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -92,7 +92,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos de Contacto
               </h3>
               <div className="space-y-2">
@@ -112,7 +112,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Médicos
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -136,7 +136,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="pt-4">
-              <Button type="submit" size="lg" className="w-full h-12 text-base">
+              <Button type="submit" size="lg" className="w-full h-12 text-sm">
                 <Save className="mr-2" />
                 Guardar Perfil
               </Button>
@@ -179,14 +179,14 @@ export default function ProfilePage() {
           </p>
         </CardHeader>
         <CardContent>
-          <p className="text-center text-muted-foreground py-4">
+          <p className="text-center text-muted-foreground py-4 text-sm">
             No hay eventos de emergencia registrados.
           </p>
         </CardContent>
       </Card>
       
       <div>
-        <Button variant="destructive" size="lg" className="w-full h-12 text-base">
+        <Button variant="destructive" size="lg" className="w-full h-12 text-sm">
           <LogOut className="mr-2" />
           Cerrar Sesión
         </Button>

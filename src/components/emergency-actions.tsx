@@ -43,16 +43,16 @@ export function EmergencyActions() {
     <Card className="shadow-lg">
       <CardContent className="p-6">
         <h3 className="mb-1 font-headline text-xl font-bold">Acciones de Emergencia</h3>
-        <p className="mb-4 text-muted-foreground">Acceso rápido a servicios críticos.</p>
+        <p className="mb-4 text-sm text-muted-foreground">Acceso rápido a servicios críticos.</p>
         <div className="space-y-3">
-          <Button className="w-full h-12 text-base" asChild>
+          <Button className="w-full h-12 text-sm" asChild>
             <a href="tel:107">
               <Phone className="mr-2" /> Llamar a Emergencias
             </a>
           </Button>
           <Button 
             variant="secondary" 
-            className={cn("w-full h-12 text-base", !isLoggedIn && "text-destructive")} 
+            className={cn("w-full h-12 text-sm", !isLoggedIn && "text-destructive")} 
             asChild
             disabled={!isLoggedIn}
             title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
@@ -61,7 +61,7 @@ export function EmergencyActions() {
               <MessageSquareWarning className="mr-2" /> Notificar a Contactos
             </a>
           </Button>
-           <Button variant="outline" className="w-full h-12 text-base" onClick={handleFindHospitals}>
+           <Button variant="outline" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
               <Hospital className="mr-2" /> Buscar Hospitales
           </Button>
         </div>
