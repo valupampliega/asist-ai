@@ -50,8 +50,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   const isLoggedIn = !isUserLoading && !!user;
 
-  const userName =
-    userProfile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Valentina';
+  const userName = userProfile?.fullName?.split(' ')[0] || 'Valentina';
 
   const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
 
