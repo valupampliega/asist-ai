@@ -75,13 +75,6 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   const [audioState, setAudioState] = useState<AudioState>({});
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
-  const [language, setLanguage] = useState('es');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setLanguage(window.navigator.language.split('-')[0]);
-    }
-  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -113,7 +106,6 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     startTransition(async () => {
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
-        language: language,
       });
 
       if (result.success && result.data) {
@@ -279,7 +271,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                   <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                     <CardContent className="p-4 flex items-start gap-3">
                       {message.role === 'assistant' && <AssistantIcon />}
-                      <div className="prose prose-sm dark:prose-invert max-w-none pt-1 flex-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                      <div className="prose prose-sm dark:prose-invert max-w-none pt-1 flex-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\\n/g, '<br />') }} />
                       {message.role === 'assistant' && (
                         <Button
                           variant="ghost"
