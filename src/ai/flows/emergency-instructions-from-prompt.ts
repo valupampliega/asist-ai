@@ -14,8 +14,8 @@ import {z} from 'genkit';
 const EmergencyInstructionsInputSchema = z.object({
   emergencyDescription: z
     .string()
-    .describe('A description of the emergency situation.'),
-  locale: z.string().describe("The user's locale, e.g., 'es-ES' or 'en-US'"),
+    .describe('Una descripción de la situación de emergencia.'),
+  locale: z.string().describe("El locale del usuario, p. ej., 'es-ES' o 'en-US'"),
 });
 export type EmergencyInstructionsInput = z.infer<
   typeof EmergencyInstructionsInputSchema
@@ -24,7 +24,9 @@ export type EmergencyInstructionsInput = z.infer<
 const EmergencyInstructionsOutputSchema = z.object({
   instructions: z
     .string()
-    .describe('Step-by-step instructions for the emergency situation.'),
+    .describe(
+      'Instrucciones paso a paso para la situación de emergencia.'
+    ),
 });
 export type EmergencyInstructionsOutput = z.infer<
   typeof EmergencyInstructionsOutputSchema
