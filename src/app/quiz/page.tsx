@@ -1,4 +1,4 @@
-import { QuizInterface } from './quiz-interface';
+import { QuizInterface } from '@/app/quiz-interface';
 
 export default function QuizPage() {
   return (
