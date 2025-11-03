@@ -1,13 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  Award,
-  CheckCircle,
-  School,
-  AlertTriangle,
-  Loader2,
-} from 'lucide-react';
+import { Award, School, ShieldCheck, Sword, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -18,91 +12,28 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/firebase';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-
-const progressItems = {
-  main: [
-    { title: 'Tutorial Interactivo', completed: true },
-    { title: 'Mapa de Juegos', completed: true },
-  ],
-  scenarios: [
-    { title: 'Desafío: Desmayo', completed: true },
-    { title: 'Desafío: Atragantamiento', completed: true },
-    { title: 'Desafío: Convulsiones', completed: true },
-    { title: 'Desafío: RCP', completed: true },
-  ],
-};
-
-function ProgressItem({
-  title,
-  completed,
-}: {
-  title: string;
-  completed: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <CheckCircle
-        className={`size-6 ${
-          completed ? 'text-green-500' : 'text-muted-foreground'
-        }`}
-      />
-      <span
-        className={`font-medium text-sm ${
-          completed ? 'text-foreground' : 'text-muted-foreground'
-        }`}
-      >
-        {title}
-      </span>
-    </div>
-  );
-}
-
-function LoggedOutBanner() {
-  return (
-    <Alert className="bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-950 dark:border-yellow-800 dark:text-yellow-200 mb-8">
-      <AlertTriangle className="size-5 text-yellow-500" />
-      <AlertTitle className="font-bold">
-        ¡Regístrate para guardar tu progreso!
-      </AlertTitle>
-      <AlertDescription className="text-yellow-700 dark:text-yellow-300 text-sm">
-        Estás jugando como invitado.{' '}
-        <Link href="/login" className="font-semibold underline hover:text-yellow-900 dark:hover:text-yellow-100">
-          Crea una cuenta
-        </Link>{' '}
-        o{' '}
-        <Link href="/login" className="font-semibold underline hover:text-yellow-900 dark:hover:text-yellow-100">
-          inicia sesión
-        </Link>{' '}
-        para guardar tu avance y desbloquear todos los desafíos.
-      </AlertDescription>
-    </Alert>
-  );
-}
+import { games, scenarios, quizTopics } from '@/lib/data';
+import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
 
 export function QuizInterface() {
-  const { user, isUserLoading } = useUser();
+  const { user } = useUser();
 
-  if (isUserLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  // Mocked progress for now
+  const completedScenarios = ['fainting'];
+  const completedGames = ['roulette', 'order-steps'];
+  const quizScores = { cpr: { score: 4, total: 5 } };
 
-  const totalItems =
-    progressItems.main.length + progressItems.scenarios.length;
-  const completedItems = user
-    ? progressItems.main.filter((i) => i.completed).length +
-      progressItems.scenarios.filter((i) => i.completed).length
-    : 0;
-  const progressPercentage = (completedItems / totalItems) * 100;
+  const totalActivities =
+    scenarios.length + games.length + quizTopics.length + 2; // +2 for interactive lessons
+  const completedActivities =
+    completedScenarios.length +
+    completedGames.length +
+    Object.keys(quizScores).length +
+    1; // Assuming 1 interactive lesson completed
+  const progressPercentage = (completedActivities / totalActivities) * 100;
 
   return (
     <div className="space-y-8">
-      {!user && <LoggedOutBanner />}
-
       <Card className="shadow-lg">
         <CardHeader>
           <div className="flex items-center gap-3">
@@ -119,25 +50,10 @@ export function QuizInterface() {
             <div className="mb-2 flex justify-between font-medium text-sm">
               <span>Progreso General</span>
               <span>
-                {completedItems}/{totalItems}
+                {completedActivities}/{totalActivities}
               </span>
             </div>
             <Progress value={progressPercentage} />
-          </div>
-          <div className="space-y-4">
-            {progressItems.main.map((item) => (
-              <ProgressItem key={item.title} {...item} completed={!!user && item.completed}/>
-            ))}
-            <div>
-              <h4 className="mt-6 mb-3 font-semibold text-lg">
-                Desafíos de Escenario
-              </h4>
-              <div className="space-y-4">
-                {progressItems.scenarios.map((item) => (
-                  <ProgressItem key={item.title} {...item} completed={!!user && item.completed} />
-                ))}
-              </div>
-            </div>
           </div>
         </CardContent>
       </Card>
@@ -149,23 +65,40 @@ export function QuizInterface() {
             Lecciones Interactivas
           </h3>
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InteractiveLessonCard
+            title="Tutorial Interactivo"
+            description="Aprende a usar el asistente de IA en una simulación de chat."
+            icon={<Star className="text-yellow-500" />}
+            isCompleted={true}
+          />
+          <InteractiveLessonCard
+            title="Guía Rápida de la App"
+            description="Descubre las principales secciones y funciones de AsistAI."
+            icon={<ShieldCheck className="text-blue-500" />}
+            isCompleted={false}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Sword className="size-6 text-primary" />
+          <h3 className="font-headline text-xl font-bold">
+            Juegos Interactivos
+          </h3>
+        </div>
         <Card className="shadow-lg">
           <CardContent className="p-4">
+            <p className="text-muted-foreground text-sm p-4">
+              Abre el mapa de juegos para desbloquear minijuegos y ganar puntos.
+            </p>
             <Button
-              variant="ghost"
-              className="w-full justify-between h-auto p-2"
+              variant="default"
+              className="w-full text-sm"
+              asChild
             >
-              <div className="flex items-center gap-4 text-left">
-                <div className="bg-green-100 rounded-full p-2">
-                  <CheckCircle className="size-6 text-green-600" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm">Tutorial Interactivo</p>
-                  <p className="text-sm text-muted-foreground">
-                    Aprende lo básico de una manera interactiva.
-                  </p>
-                </div>
-              </div>
+              <Link href="/quiz/games">Ir al Mapa de Juegos</Link>
             </Button>
           </CardContent>
         </Card>

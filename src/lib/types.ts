@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import type { ReactNode } from 'react';
 
 export type Message = {
   role: 'user' | 'assistant';
@@ -24,6 +25,39 @@ export const TextToSpeechOutputSchema = z.object({
     ),
 });
 export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
+
+// Gamification Types
+export type Game = {
+  id: string;
+  level: number;
+  title: string;
+  description: string;
+};
+
+export type Scenario = {
+  id: string;
+  title: string;
+  description: string;
+  icon: ReactNode;
+  steps: ScenarioStep[];
+};
+
+export type ScenarioStep = {
+  image: string;
+  question: string;
+  options: {
+    text: string;
+    isCorrect: boolean;
+    feedback: string;
+  }[];
+};
+
+export type QuizTopic = {
+  id: string;
+  title: string;
+  description: string;
+  icon: ReactNode;
+};
 
 // Firestore Data Structures
 

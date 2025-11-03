@@ -1,5 +1,15 @@
 import React from 'react';
-import { HeartPulse, Zap, ShieldAlert, UserRound } from 'lucide-react';
+import {
+  HeartPulse,
+  Zap,
+  ShieldAlert,
+  UserRound,
+  Wind,
+  Brain,
+  Bone,
+  Flame,
+} from 'lucide-react';
+import type { Game, Scenario, QuizTopic } from './types';
 
 export const learningContent = [
   {
@@ -64,4 +74,51 @@ export const learningContent = [
     ],
     note: 'Un desmayo a veces puede ser un signo de una afección médica grave. Aconseje a la persona que consulte a un médico.',
   },
+];
+
+export const games: Game[] = [
+  {
+    id: 'roulette',
+    level: 1,
+    title: 'Ruleta de Consejos',
+    description: 'Gira la ruleta y obtén un consejo rápido de primeros auxilios.',
+  },
+  {
+    id: 'order-steps',
+    level: 2,
+    title: 'Ordenar los Pasos',
+    description: 'Arrastra y suelta para ordenar los pasos de un procedimiento.',
+  },
+  {
+    id: 'match-definitions',
+    level: 3,
+    title: 'Unir Definiciones',
+    description: 'Une los términos de primeros auxilios con sus definiciones.',
+  },
+  {
+    id: 'symptom-checker',
+    level: 4,
+    title: 'Semáforo de Síntomas',
+    description: 'Clasifica los síntomas por su nivel de gravedad.',
+  },
+  {
+    id: 'memory-game',
+    level: 5,
+    title: 'Juego de Memoria',
+    description: 'Encuentra los pares de cartas relacionadas con emergencias.',
+  },
+];
+
+export const scenarios: Omit<Scenario, 'steps'>[] = [
+    { id: 'fainting', title: 'Desmayo', description: 'Simulación de cómo actuar cuando alguien se desmaya.', icon: React.createElement(UserRound) },
+    { id: 'choking', title: 'Atragantamiento', description: 'Aprende los pasos correctos para ayudar a alguien que se atraganta.', icon: React.createElement(ShieldAlert) },
+    { id: 'seizure', title: 'Convulsiones', description: 'Practica cómo mantener a salvo a alguien durante una convulsión.', icon: React.createElement(Zap) },
+];
+
+export const quizTopics: QuizTopic[] = [
+    { id: 'cpr', title: 'RCP', description: 'Pon a prueba tus conocimientos sobre Reanimación Cardiopulmonar.', icon: React.createElement(HeartPulse) },
+    { id: 'burns', title: 'Quemaduras', description: '¿Sabes cómo tratar diferentes tipos de quemaduras?', icon: React.createElement(Flame) },
+    { id: 'fractures', title: 'Fracturas', description: 'Evalúa tu conocimiento sobre inmovilización y cuidado de fracturas.', icon: React.createElement(Bone) },
+    { id: 'stroke', title: 'ACV', description: 'Reconoce los signos de un Accidente Cerebrovascular.', icon: React.createElement(Brain) },
+    { id: 'asthma', title: 'Ataque de Asma', description: 'Aprende a asistir durante un ataque de asma.', icon: React.createElement(Wind) },
 ];
