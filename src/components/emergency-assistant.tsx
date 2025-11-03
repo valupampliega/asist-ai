@@ -11,6 +11,8 @@ import {
   Zap,
   ShieldAlert,
   UserRound,
+  Volume2,
+  LoaderCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,7 +24,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Card, CardContent } from '@/components/ui/card';
-import { getEmergencyInstructionsAction } from '@/app/actions';
+import { getEmergencyInstructionsAction, textToSpeechAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -61,6 +63,7 @@ const AssistantIcon = () => (
 
 export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
   const [isPending, startTransition] = useTransition();
+  const [audioState, setAudioState] = useState<{ [key: number]: { loading: boolean; audio: string | null } }>({});
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const [locale, setLocale] = useState('es');
@@ -115,6 +118,30 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     processNewMessage(values.prompt);
   };
+
+  const handlePlayAudio = async (text: string, index: number) => {
+    if (audioState[index]?.audio) {
+      new Audio(audioState[index].audio!).play();
+      return;
+    }
+    
+    setAudioState(prev => ({ ...prev, [index]: { loading: true, audio: null } }));
+    
+    const result = await textToSpeechAction({ text });
+
+    if (result.success && result.data) {
+      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: result.data.audio } }));
+      new Audio(result.data.audio).play();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error de audio',
+        description: result.error,
+      });
+      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: null } }));
+    }
+  };
+
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -206,7 +233,23 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                   <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                     <CardContent className="p-4 flex items-start gap-3">
                       {message.role === 'assistant' && <AssistantIcon />}
-                      <div className="prose prose-sm dark:prose-invert max-w-none pt-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                      <div className="prose prose-sm dark:prose-invert max-w-none pt-1 flex-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                      {message.role === 'assistant' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-muted-foreground w-8 h-8"
+                          onClick={() => handlePlayAudio(message.content, index)}
+                          disabled={audioState[index]?.loading}
+                        >
+                          {audioState[index]?.loading ? (
+                            <LoaderCircle className="size-4 animate-spin" />
+                          ) : (
+                            <Volume2 className="size-4" />
+                          )}
+                          <span className="sr-only">Leer en voz alta</span>
+                        </Button>
+                      )}
                     </CardContent>
                   </Card>
                 </motion.div>

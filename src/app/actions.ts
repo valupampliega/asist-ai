@@ -8,6 +8,10 @@ import {
   generateQuizQuestions,
   GenerateQuizQuestionsInput,
 } from '@/ai/flows/generate-quiz-questions';
+import {
+  textToSpeech,
+  TextToSpeechInput,
+} from '@/ai/flows/text-to-speech';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
@@ -35,6 +39,19 @@ export async function generateQuizQuestionsAction(
     return {
       success: false,
       error: 'Failed to generate quiz questions. Please try again.',
+    };
+  }
+}
+
+export async function textToSpeechAction(input: TextToSpeechInput) {
+  try {
+    const output = await textToSpeech(input);
+    return { success: true, data: output };
+  } catch (error) {
+    console.error('Text-to-speech error:', error);
+    return {
+      success: false,
+      error: 'No se pudo generar el audio. Inténtalo de nuevo.',
     };
   }
 }
