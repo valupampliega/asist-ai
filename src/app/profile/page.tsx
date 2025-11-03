@@ -70,7 +70,7 @@ export default function ProfilePage() {
         </TabsList>
 
         <TabsContent value="personal">
-          <Card>
+          <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>Información Personal y Médica</CardTitle>
               <CardDescription>
@@ -111,7 +111,7 @@ export default function ProfilePage() {
         </TabsContent>
 
         <TabsContent value="contacts">
-          <Card>
+          <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>Contactos de Emergencia</CardTitle>
               <CardDescription>
@@ -136,7 +136,7 @@ export default function ProfilePage() {
         </TabsContent>
 
         <TabsContent value="logs">
-          <Card>
+          <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>Registro de Eventos de Emergencia</CardTitle>
               <CardDescription>

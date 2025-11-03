@@ -98,7 +98,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   return (
     <div className="space-y-6">
       {messages.length === 0 ? (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden shadow-lg">
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-3">
               <Sparkles className="size-6 text-primary" />
@@ -135,7 +135,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                <Card className={cn(message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                   <CardContent className="p-4 flex items-start gap-3">
                     {message.role === 'assistant' && <Sparkles className="size-5 text-primary shrink-0 mt-1" />}
                     <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
@@ -148,7 +148,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       )}
 
       {isPending && (
-        <Card className="bg-muted">
+        <Card className="bg-muted shadow-lg">
           <CardContent className="p-4">
             <div className="flex items-center gap-2">
               <Loader className="size-4 animate-spin" />

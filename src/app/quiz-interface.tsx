@@ -86,7 +86,7 @@ export function QuizInterface() {
 
   if (quizState === 'selecting') {
     return (
-      <Card>
+      <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Selecciona un Tema</CardTitle>
           <CardDescription>
@@ -115,7 +115,7 @@ export function QuizInterface() {
 
   if (quizState === 'loading') {
     return (
-      <Card className="flex flex-col items-center justify-center p-12">
+      <Card className="flex flex-col items-center justify-center p-12 shadow-lg">
         <Loader className="mb-4 size-8 animate-spin text-primary" />
         <p className="text-lg text-muted-foreground">
           Generando tu prueba...
@@ -127,7 +127,7 @@ export function QuizInterface() {
   if (quizState === 'results') {
     const isSuccess = (score / questions.length) >= 0.8;
     return (
-      <Card>
+      <Card className="shadow-lg">
         <CardHeader className="items-center text-center">
             <Award className={cn("size-12 mb-4", isSuccess ? "text-green-500" : "text-destructive")} />
             <CardTitle className="text-2xl">¡Prueba Completada!</CardTitle>
@@ -172,7 +172,7 @@ export function QuizInterface() {
   const currentQuestion = questions[currentQuestionIndex];
   
   return (
-    <Card>
+    <Card className="shadow-lg">
       <CardHeader>
         <Progress value={progress} className="mb-4" />
         <CardTitle>Pregunta {currentQuestionIndex + 1} de {questions.length}</CardTitle>

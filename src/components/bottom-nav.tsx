@@ -30,7 +30,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               className={cn(
                 'relative flex flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
                 isCenterButton && '-translate-y-6',
-                !isCenterButton && isActive ? 'text-primary' : 'hover:text-foreground'
+                !isCenterButton && (isActive ? 'text-primary' : 'hover:text-foreground')
               )}
             >
               <div
@@ -38,8 +38,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
                   'flex items-center justify-center',
                   isCenterButton
                     ? 'size-20 rounded-full border bg-background shadow-lg'
-                    : 'size-12 rounded-full',
-                  isCenterButton && isActive && 'border-primary/50'
+                    : 'rounded-full p-3'
                 )}
               >
                 <div
@@ -52,10 +51,12 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
                   {item.icon}
                 </div>
               </div>
-              <span className={cn(
-                'text-xs font-medium', 
-                isCenterButton ? (isActive ? 'text-primary' : 'text-foreground') : ''
-              )}>
+              <span
+                className={cn(
+                  'text-xs font-medium',
+                  isCenterButton ? (isActive ? 'text-primary' : 'text-foreground') : ''
+                )}
+              >
                 {item.label}
               </span>
             </Link>
