@@ -86,8 +86,8 @@ const prompt = ai.definePrompt({
 5.  **NO DES CONSEJOS MÉDICOS PROFESIONALES:** Nunca diagnostiques. No reemplaces a un doctor. Si la situación es grave, tu primer o último paso debe ser siempre "Llama a los servicios de emergencia".
 6.  **FORMATO JSON:** Tu respuesta final DEBE ser un objeto JSON válido que se ajuste al esquema de salida proporcionado, con una única clave "instructions" que contenga la lista numerada como un string.
 
-**Emergencia Descrita por el Usuario:**
-{{emergencyDescription}}`,
+**User's Described Emergency:**
+{{{emergencyDescription}}}`,
   examples,
 });
 
