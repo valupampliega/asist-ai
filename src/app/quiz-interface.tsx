@@ -1,212 +1,115 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Loader, Award, Repeat, CheckCircle, XCircle, Swords } from 'lucide-react';
+import { Award, CheckCircle, School } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { learningContent } from '@/lib/data';
-import type { QuizQuestion } from '@/lib/types';
-import { generateQuizQuestionsAction } from './actions';
-import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 
-type QuizState = 'selecting' | 'loading' | 'active' | 'results';
+const progressItems = {
+  main: [
+    { title: 'Tutorial Interactivo', completed: true },
+    { title: 'Mapa de Juegos', completed: true },
+  ],
+  scenarios: [
+    { title: 'Desafío: Desmayo', completed: true },
+    { title: 'Desafío: Atragantamiento', completed: true },
+    { title: 'Desafío: Convulsiones', completed: true },
+    { title: 'Desafío: RCP', completed: true },
+  ],
+};
+
+function ProgressItem({ title, completed }: { title: string; completed: boolean }) {
+  return (
+    <div className="flex items-center gap-3">
+      <CheckCircle
+        className={`size-6 ${
+          completed ? 'text-green-500' : 'text-muted-foreground'
+        }`}
+      />
+      <span
+        className={`font-medium ${
+          completed ? 'text-foreground' : 'text-muted-foreground'
+        }`}
+      >
+        {title}
+      </span>
+    </div>
+  );
+}
 
 export function QuizInterface() {
-  const [quizState, setQuizState] = useState<QuizState>('selecting');
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswers, setUserAnswers] = useState<string[]>([]);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const { toast } = useToast();
+  const totalItems =
+    progressItems.main.length + progressItems.scenarios.length;
+  const completedItems =
+    progressItems.main.filter((i) => i.completed).length +
+    progressItems.scenarios.filter((i) => i.completed).length;
+  const progressPercentage = (completedItems / totalItems) * 100;
 
-  const startQuiz = (topicContent: string) => {
-    setQuizState('loading');
-    startTransition(async () => {
-      const result = await generateQuizQuestionsAction({
-        content: topicContent,
-        numQuestions: 5,
-      });
-      if (result.success && result.data) {
-        setQuestions(result.data.questions);
-        setQuizState('active');
-        setCurrentQuestionIndex(0);
-        setUserAnswers([]);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: result.error,
-        });
-        setQuizState('selecting');
-      }
-    });
-  };
-
-  const handleNextQuestion = () => {
-    if (selectedAnswer) {
-      setUserAnswers([...userAnswers, selectedAnswer]);
-      setSelectedAnswer(null);
-      if (currentQuestionIndex < questions.length - 1) {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
-      } else {
-        setQuizState('results');
-      }
-    }
-  };
-  
-  const resetQuiz = () => {
-    setQuizState('selecting');
-    setQuestions([]);
-    setCurrentQuestionIndex(0);
-    setUserAnswers([]);
-    setSelectedAnswer(null);
-  };
-
-  const score = userAnswers.reduce((acc, answer, index) => {
-    return answer === questions[index].correctAnswer ? acc + 1 : acc;
-  }, 0);
-  
-  const progress = (currentQuestionIndex / questions.length) * 100;
-
-  if (quizState === 'selecting') {
-    return (
+  return (
+    <div className="space-y-8">
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Selecciona un Tema</CardTitle>
+          <div className="flex items-center gap-3">
+            <Award className="size-8 text-primary" />
+            <CardTitle>Tu Progreso</CardTitle>
+          </div>
           <CardDescription>
-            Elige un tema para poner a prueba tus conocimientos.
+            Completa todas las lecciones y quizzes para convertirte en un experto.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {learningContent.map((topic) => (
-            <Button
-              key={topic.title}
-              variant="outline"
-              className="h-auto justify-start gap-4 p-4 text-left"
-              onClick={() => startQuiz(topic.steps.join(' '))}
-            >
-              <span className="text-primary">{topic.icon}</span>
-              <div>
-                <p className="font-semibold">{topic.title}</p>
-                <p className="text-sm text-muted-foreground">{topic.shortDescription}</p>
+        <CardContent className="space-y-6">
+          <div>
+            <div className="mb-2 flex justify-between font-medium">
+              <span>Progreso General</span>
+              <span>
+                {completedItems}/{totalItems}
+              </span>
+            </div>
+            <Progress value={progressPercentage} />
+          </div>
+          <div className="space-y-4">
+            {progressItems.main.map((item) => (
+              <ProgressItem key={item.title} {...item} />
+            ))}
+            <div>
+              <h4 className="mt-6 mb-3 font-semibold">Desafíos de Escenario</h4>
+              <div className="space-y-4">
+                {progressItems.scenarios.map((item) => (
+                  <ProgressItem key={item.title} {...item} />
+                ))}
               </div>
-            </Button>
-          ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
-    );
-  }
-
-  if (quizState === 'loading') {
-    return (
-      <Card className="flex flex-col items-center justify-center p-12 shadow-lg">
-        <Loader className="mb-4 size-8 animate-spin text-primary" />
-        <p className="text-lg text-muted-foreground">
-          Generando tu prueba...
-        </p>
-      </Card>
-    );
-  }
-  
-  if (quizState === 'results') {
-    const isSuccess = (score / questions.length) >= 0.8;
-    return (
-      <Card className="shadow-lg">
-        <CardHeader className="items-center text-center">
-            <Award className={cn("size-12 mb-4", isSuccess ? "text-green-500" : "text-destructive")} />
-            <CardTitle className="text-2xl">¡Prueba Completada!</CardTitle>
-            <CardDescription>Obtuviste</CardDescription>
-            <p className="text-4xl font-bold">{score} / {questions.length}</p>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-4">
-            {questions.map((q, index) => (
-              <li key={index} className="rounded-md border p-4">
-                <p className="mb-2 font-medium">{q.question}</p>
-                <div className="flex items-center gap-2 text-sm">
-                  {userAnswers[index] === q.correctAnswer ? (
-                    <CheckCircle className="size-4 text-green-500" />
-                  ) : (
-                    <XCircle className="size-4 text-destructive" />
-                  )}
-                  <span className={cn(userAnswers[index] !== q.correctAnswer && "line-through text-muted-foreground")}>
-                    Tu respuesta: {userAnswers[index]}
-                  </span>
-                </div>
-                {userAnswers[index] !== q.correctAnswer && (
-                  <div className="flex items-center gap-2 text-sm mt-1">
-                    <CheckCircle className="size-4 text-green-500" />
-                    <span>Respuesta correcta: {q.correctAnswer}</span>
+      
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <School className="size-6 text-primary" />
+          <h3 className="font-headline text-2xl font-bold">Lecciones Interactivas</h3>
+        </div>
+        <Card className="shadow-lg">
+          <CardContent className="p-4">
+            <Button variant="ghost" className="w-full justify-between h-auto p-2">
+                <div className="flex items-center gap-4 text-left">
+                  <div className="bg-green-100 rounded-full p-2">
+                    <CheckCircle className="size-6 text-green-600" />
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-        <CardFooter className="justify-center">
-            <Button onClick={resetQuiz}>
-                <Repeat className="mr-2 size-4" />
-                Hacer Otra Prueba
+                  <div>
+                    <p className="font-bold">Tutorial Interactivo</p>
+                    <p className="text-sm text-muted-foreground">Aprende lo básico de una manera interactiva.</p>
+                  </div>
+                </div>
             </Button>
-        </CardFooter>
-      </Card>
-    )
-  }
-
-  const currentQuestion = questions[currentQuestionIndex];
-  
-  return (
-    <Card className="shadow-lg">
-      <CardHeader>
-        <Progress value={progress} className="mb-4" />
-        <CardTitle>Pregunta {currentQuestionIndex + 1} de {questions.length}</CardTitle>
-        <CardDescription className="text-lg">{currentQuestion.question}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <AnimatePresence mode="wait">
-        <motion.div
-            key={currentQuestionIndex}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-        >
-          <RadioGroup 
-            value={selectedAnswer ?? ''} 
-            onValueChange={setSelectedAnswer}
-            className="space-y-3"
-          >
-            {currentQuestion.options.map((option, index) => (
-              <Label key={index} className="flex items-center gap-4 rounded-md border p-4 hover:bg-muted/50 cursor-pointer has-[[data-state=checked]]:border-primary">
-                <RadioGroupItem value={option} id={`option-${index}`} />
-                <span>{option}</span>
-              </Label>
-            ))}
-          </RadioGroup>
-        </motion.div>
-        </AnimatePresence>
-      </CardContent>
-      <CardFooter>
-        <Button onClick={handleNextQuestion} disabled={!selectedAnswer}>
-          {currentQuestionIndex < questions.length - 1 ? 'Siguiente Pregunta' : 'Finalizar Prueba'}
-        </Button>
-      </CardFooter>
-    </Card>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
