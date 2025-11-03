@@ -17,45 +17,39 @@ interface BottomNavProps {
 
 export function BottomNav({ items, pathname }: BottomNavProps) {
   return (
-    <nav className="sticky bottom-0 z-10 block border-t border-border bg-card/80 backdrop-blur-sm">
-      <div className="mx-auto grid h-20 max-w-md grid-cols-3 items-center justify-around">
+    <nav className="sticky bottom-0 z-10 block border-t bg-card/80 backdrop-blur-sm">
+      <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center justify-around">
         {items.map((item) => {
           const isActive = pathname === item.href;
           const isCenterButton = item.href === '/';
+
+          if (isCenterButton) {
+            return (
+              <div key={item.href} className="relative flex justify-center">
+                <Link
+                  href={item.href}
+                  className="absolute -top-8 flex size-16 flex-col items-center justify-center gap-1 rounded-full border bg-background shadow-md"
+                >
+                  <div className="text-primary [&>svg]:size-6">{item.icon}</div>
+                  <span className="text-xs font-medium text-primary">
+                    {item.label}
+                  </span>
+                </Link>
+              </div>
+            );
+          }
 
           return (
             <Link
               href={item.href}
               key={item.href}
               className={cn(
-                'relative flex flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
-                isCenterButton && '-translate-y-6',
-                !isCenterButton && (isActive ? 'text-primary' : 'hover:text-foreground')
+                'flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
+                isActive ? 'text-primary' : 'hover:text-foreground'
               )}
             >
-              <div
-                className={cn(
-                  'flex items-center justify-center',
-                  !isCenterButton && 'rounded-full p-3'
-                )}
-              >
-                <div
-                  className={cn(
-                    '[&>svg]:size-6',
-                    isCenterButton && 'text-primary'
-                  )}
-                >
-                  {item.icon}
-                </div>
-              </div>
-              <span
-                className={cn(
-                  'text-xs font-medium',
-                  isCenterButton && item.label ? 'text-primary' : ''
-                )}
-              >
-                {item.label}
-              </span>
+              <div className="[&>svg]:size-6">{item.icon}</div>
+              <span className="text-xs font-medium">{item.label}</span>
             </Link>
           );
         })}
