@@ -34,23 +34,23 @@ const examples = [
   {
     input: {
       emergencyDescription:
-        'A person is choking but can still cough forcefully.',
-      locale: 'en',
+        'Una persona se está atragantando pero todavía puede toser con fuerza.',
+      locale: 'es',
     },
     output: {
       instructions:
-        '1. Encourage them to keep coughing.\n2. Do not perform the Heimlich maneuver or back blows if they can still cough.\n3. Stay with them and monitor their condition.',
+        '1. Anímale a que siga tosiendo.\n2. No realices la maniobra de Heimlich ni golpes en la espalda si todavía puede toser.\n3. Quédate con la persona y vigila su estado.',
     },
   },
   {
     input: {
       emergencyDescription:
-        'An adult fainted but is still breathing. They are unresponsive.',
-      locale: 'en',
+        'Un adulto se desmayó pero sigue respirando. No responde.',
+      locale: 'es',
     },
     output: {
       instructions:
-        '1. Lay them on their back and elevate their legs above heart level.\n2. Loosen any tight clothing.\n3. Call emergency services if they do not regain consciousness within one minute.',
+        '1. Acuéstalo boca arriba y elévale las piernas por encima del nivel del corazón.\n2. Afloja cualquier ropa ajustada.\n3. Llama a los servicios de emergencia si no recupera la conciencia en un minuto.',
     },
   },
 ];

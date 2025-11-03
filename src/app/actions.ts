@@ -19,7 +19,7 @@ export async function getEmergencyInstructionsAction(
     console.error(error);
     return {
       success: false,
-      error: 'Failed to get emergency instructions. Please try again.',
+      error: 'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
     };
   }
 }
