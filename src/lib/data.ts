@@ -68,7 +68,7 @@ export const learningContent = [
     shortDescription: 'Respondiendo a una breve pérdida de conciencia.',
     description:
       'El desmayo es una pérdida temporal de la conciencia causada por una disminución del flujo sanguíneo al cerebro. Generalmente es breve.',
-    steps:- [
+    steps: [
       'Si una persona se siente mareada o a punto de desmayarse, ayúdela a acostarse o a sentarse con la cabeza entre las rodillas.',
       'Si la persona ya se ha desmayado, colóquela boca arriba.',
       'Verifique que esté respirando. Si no respira, llame a emergencias y comience la RCP.',
