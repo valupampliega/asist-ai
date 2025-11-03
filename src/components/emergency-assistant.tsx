@@ -128,12 +128,12 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                 <Button 
                   key={action.label} 
                   variant="outline" 
-                  className="h-auto items-start justify-start gap-2 p-3 text-base flex-wrap"
+                  className="h-auto items-center justify-start gap-2 p-3 text-base"
                   onClick={() => handleQuickAction(action.prompt)}
                   disabled={isPending}
                 >
-                  {React.cloneElement(action.icon, {className: "size-5 text-primary"})}
-                  <span className="flex-shrink text-left">{action.label}</span>
+                  {React.cloneElement(action.icon, {className: "size-5 text-primary flex-shrink-0"})}
+                  <span className="truncate text-left">{action.label}</span>
                 </Button>
               ))}
             </div>
