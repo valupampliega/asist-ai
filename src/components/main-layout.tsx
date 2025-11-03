@@ -13,7 +13,6 @@ import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
 import { Button } from './ui/button';
 import { useUser } from '@/firebase';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
@@ -39,7 +38,7 @@ const centerNavItem = {
     ),
   };
 
-function AuthAwareLayout({ children }: { children: React.ReactNode }) {
+export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const isLoggedIn = !isUserLoading && !!user;
@@ -85,13 +84,4 @@ function AuthAwareLayout({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
-}
-
-
-export function MainLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <FirebaseClientProvider>
-      <AuthAwareLayout>{children}</AuthAwareLayout>
-    </FirebaseClientProvider>
-  )
 }
