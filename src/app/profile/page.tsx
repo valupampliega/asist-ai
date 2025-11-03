@@ -19,6 +19,9 @@ import {
   Save,
   Settings,
   User as UserIcon,
+  PlusCircle,
+  History,
+  LogOut,
 } from 'lucide-react';
 
 export default function ProfilePage() {
@@ -39,7 +42,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-2xl p-4 md:p-8">
+    <div className="container mx-auto max-w-2xl p-4 md:p-8 space-y-8">
       <Card className="shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Mi Perfil</CardTitle>
@@ -133,7 +136,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="pt-4">
-              <Button type="submit" size="lg" className="w-full h-12 text-base" variant="secondary">
+              <Button type="submit" size="lg" className="w-full h-12 text-base">
                 <Save className="mr-2" />
                 Guardar Perfil
               </Button>
@@ -141,6 +144,55 @@ export default function ProfilePage() {
           </form>
         </CardContent>
       </Card>
+
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle>Contactos de Emergencia</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground text-sm mb-4 border-b pb-4">No has añadido contactos.</p>
+          <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+            <div className="space-y-1">
+              <Label htmlFor="contactName" className="text-xs">Nombre</Label>
+              <Input id="contactName" placeholder="Ej: Mamá" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="contactPhone" className="text-xs">Teléfono</Label>
+              <Input id="contactPhone" type="tel" placeholder="1122334455" />
+            </div>
+            <Button variant="outline" size="icon" className="h-10 w-10 text-primary border-primary hover:bg-primary/10">
+              <PlusCircle className="h-5 w-5" />
+              <span className="sr-only">Añadir contacto</span>
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <History className="h-6 w-6 text-primary"/>
+            Historial de Emergencias
+          </CardTitle>
+          <p className="text-sm text-muted-foreground pt-1">
+            Aquí se registran los eventos de emergencia activados desde la app.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <p className="text-center text-muted-foreground py-4">
+            No hay eventos de emergencia registrados.
+          </p>
+        </CardContent>
+      </Card>
+      
+      <div className="pb-8">
+        <Button variant="destructive" size="lg" className="w-full h-12 text-base">
+          <LogOut className="mr-2" />
+          Cerrar Sesión
+        </Button>
+      </div>
     </div>
   );
 }
+
+    
