@@ -185,7 +185,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
       
-      <div className="pb-8">
+      <div>
         <Button variant="destructive" size="lg" className="w-full h-12 text-base">
           <LogOut className="mr-2" />
           Cerrar Sesión
@@ -194,5 +194,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
