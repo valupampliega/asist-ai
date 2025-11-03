@@ -17,7 +17,7 @@ interface BottomNavProps {
 
 export function BottomNav({ items, pathname }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm">
+    <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
       <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center justify-around">
         {items.map((item) => {
           const isActive = pathname === item.href;
