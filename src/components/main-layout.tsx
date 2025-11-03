@@ -67,12 +67,12 @@ function AuthAwareLayout({ children }: { children: React.ReactNode }) {
               {isLoggedIn ? (
                 <>
                   <User className="mr-2" />
-                  {userName}
+                  <span className="text-sm">{userName}</span>
                 </>
               ) : (
                 <>
                   <LogIn className="mr-2" />
-                  Iniciar Sesión
+                  <span className="text-sm">Iniciar Sesión</span>
                 </>
               )}
             </Link>

@@ -65,7 +65,7 @@ function LoggedOutBanner() {
       <AlertTitle className="font-bold">
         ¡Regístrate para guardar tu progreso!
       </AlertTitle>
-      <AlertDescription className="text-yellow-700 dark:text-yellow-300">
+      <AlertDescription className="text-yellow-700 dark:text-yellow-300 text-sm">
         Estás jugando como invitado.{' '}
         <Link href="/login" className="font-semibold underline hover:text-yellow-900 dark:hover:text-yellow-100">
           Crea una cuenta
@@ -107,7 +107,7 @@ export function QuizInterface() {
         <CardHeader>
           <div className="flex items-center gap-3">
             <Award className="size-8 text-primary" />
-            <CardTitle>Tu Progreso</CardTitle>
+            <CardTitle className="text-2xl">Tu Progreso</CardTitle>
           </div>
           <CardDescription>
             Completa todas las lecciones y quizzes para convertirte en un
@@ -129,7 +129,7 @@ export function QuizInterface() {
               <ProgressItem key={item.title} {...item} completed={!!user && item.completed}/>
             ))}
             <div>
-              <h4 className="mt-6 mb-3 font-semibold text-sm">
+              <h4 className="mt-6 mb-3 font-semibold text-lg">
                 Desafíos de Escenario
               </h4>
               <div className="space-y-4">
@@ -145,7 +145,7 @@ export function QuizInterface() {
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <School className="size-6 text-primary" />
-          <h3 className="font-headline text-2xl font-bold">
+          <h3 className="font-headline text-xl font-bold">
             Lecciones Interactivas
           </h3>
         </div>

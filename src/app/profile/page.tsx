@@ -205,7 +205,7 @@ export default function ProfilePage() {
     <div className="container mx-auto max-w-2xl p-4 md:p-8">
       <Card className="shadow-lg mb-8">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Mi Perfil</CardTitle>
+          <CardTitle className="text-2xl">Mi Perfil</CardTitle>
           <Button variant="ghost" size="icon">
             <Settings className="h-5 w-5" />
             <span className="sr-only">Ajustes</span>
@@ -307,7 +307,7 @@ export default function ProfilePage() {
 
       <Card className="shadow-lg mb-8">
         <CardHeader>
-          <CardTitle>Contactos de Emergencia</CardTitle>
+          <CardTitle className="text-xl">Contactos de Emergencia</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -331,12 +331,12 @@ export default function ProfilePage() {
           <form onSubmit={handleSubmitNewContact(handleAddContact)} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 mt-6 pt-4 border-t">
             <div className="space-y-1">
               <Label htmlFor="contactName" className="text-xs">Nombre</Label>
-              <Input id="contactName" placeholder="Ej: Mamá" {...registerNewContact('name')} />
+              <Input id="contactName" placeholder="Ej: Mamá" {...registerNewContact('name')} className="text-sm" />
               {newContactErrors.name && <p className="text-destructive text-xs">{newContactErrors.name.message}</p>}
             </div>
             <div className="space-y-1">
               <Label htmlFor="contactPhone" className="text-xs">Teléfono</Label>
-              <Input id="contactPhone" type="tel" placeholder="1122334455" {...registerNewContact('phone')} />
+              <Input id="contactPhone" type="tel" placeholder="1122334455" {...registerNewContact('phone')} className="text-sm" />
               {newContactErrors.phone && <p className="text-destructive text-xs">{newContactErrors.phone.message}</p>}
             </div>
             <Button type="submit" variant="outline" size="icon" className="h-10 w-10 text-primary border-primary hover:bg-primary/10">
@@ -349,7 +349,7 @@ export default function ProfilePage() {
 
       <Card className="shadow-lg mb-8">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-xl">
             <History className="h-6 w-6 text-primary"/>
             Historial de Emergencias
           </CardTitle>

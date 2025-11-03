@@ -110,6 +110,7 @@ export default function LoginPage() {
                 type="email" 
                 placeholder="tu@correo.com" 
                 {...register('email')}
+                className="text-sm"
               />
               {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
             </div>
@@ -120,10 +121,11 @@ export default function LoginPage() {
                 type="password" 
                 placeholder="" 
                 {...register('password')}
+                className="text-sm"
               />
               {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
             </div>
-            <Button type="submit" className="w-full h-11" disabled={isLoading}>
+            <Button type="submit" className="w-full h-11 text-sm" disabled={isLoading}>
               {isLoading ? (
                 <Loader2 className="mr-2 animate-spin" />
               ) : (
