@@ -12,6 +12,8 @@ import {
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
 import { Button } from './ui/button';
+import { useUser } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
@@ -36,11 +38,18 @@ const navItems = [
   { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
 ];
 
-export function MainLayout({ children }: { children: React.ReactNode }) {
+function AuthAwareLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Assume the user is logged in to show the profile page correctly.
-  const isLoggedIn = true; 
-  const userName = 'Valentina';
+  const { user, isUserLoading } = useUser();
+  const isLoggedIn = !isUserLoading && !!user;
+  const userName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Usuario';
+
+  const bottomNavItems = [
+    ...navItems.slice(0, 1),
+    navItems[1],
+    ...navItems.slice(2),
+    { href: '/profile', label: 'Perfil', icon: <User /> },
+  ];
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -54,7 +63,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <span className="font-headline text-2xl font-semibold">AsistAI</span>
           </Link>
           <Button variant="ghost" asChild>
-            <Link href="/profile">
+            <Link href={isLoggedIn ? "/profile" : "/login"}>
               {isLoggedIn ? (
                 <>
                   <User className="mr-2" />
@@ -72,8 +81,17 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       </header>
       <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">{children}</main>
       <div className="md:hidden">
-        <BottomNav items={navItems} pathname={pathname} />
+        <BottomNav items={bottomNavItems} pathname={pathname} />
       </div>
     </div>
   );
+}
+
+
+export function MainLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <FirebaseClientProvider>
+      <AuthAwareLayout>{children}</AuthAwareLayout>
+    </FirebaseClientProvider>
+  )
 }

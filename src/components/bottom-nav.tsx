@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { useUser } from '@/firebase';
 
 type NavItem = {
   href: string;
@@ -16,18 +18,26 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ items, pathname }: BottomNavProps) {
+  const { user, isUserLoading } = useUser();
+  const isLoggedIn = !isUserLoading && !!user;
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
-      <div className="mx-auto grid h-20 max-w-md grid-cols-3 items-center justify-around">
+      <div className="mx-auto grid h-20 max-w-md grid-cols-4 items-center justify-around">
         {items.map((item) => {
           const isActive = pathname === item.href;
           const isCenterButton = item.href === '/';
+          
+          let href = item.href;
+          if (item.href === '/profile') {
+            href = isLoggedIn ? '/profile' : '/login';
+          }
 
           if (isCenterButton) {
             return (
               <div key={item.href} className="relative flex justify-center">
                 <Link
-                  href={item.href}
+                  href={href}
                   className="absolute -translate-y-6 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-2 border-primary/50 bg-card shadow-lg"
                 >
                   <div className="text-primary [&>svg]:size-8">{item.icon}</div>
@@ -41,7 +51,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
 
           return (
             <Link
-              href={item.href}
+              href={href}
               key={item.href}
               className={cn(
                 'flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
