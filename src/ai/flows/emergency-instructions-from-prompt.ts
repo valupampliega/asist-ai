@@ -32,31 +32,6 @@ export type EmergencyInstructionsOutput = z.infer<
   typeof EmergencyInstructionsOutputSchema
 >;
 
-const examples = [
-  {
-    input: {
-      emergencyDescription:
-        'Una persona se está atragantando pero todavía puede toser con fuerza.',
-      locale: 'es',
-    },
-    output: {
-      instructions:
-        '1. Anímale a que siga tosiendo.\n2. No realices la maniobra de Heimlich ni golpes en la espalda si todavía puede toser.\n3. Quédate con la persona y vigila su estado.',
-    },
-  },
-  {
-    input: {
-      emergencyDescription:
-        'Un adulto se desmayó pero sigue respirando. No responde.',
-      locale: 'es',
-    },
-    output: {
-      instructions:
-        '1. Acuéstalo boca arriba y elévale las piernas por encima del nivel del corazón.\n2. Afloja cualquier ropa ajustada.\n3. Llama a los servicios de emergencia si no recupera la conciencia en un minuto.',
-    },
-  },
-];
-
 export async function getEmergencyInstructions(
   input: EmergencyInstructionsInput
 ): Promise<EmergencyInstructionsOutput> {
@@ -76,10 +51,19 @@ const prompt = ai.definePrompt({
 4.  **DO NOT CONVERSE:** Do not greet, apologize, welcome, or say "I hope this helps." Only provide the instructions.
 5.  **NO PROFESSIONAL MEDICAL ADVICE:** Never diagnose. Do not replace a doctor. If the situation is serious, your first or last step should always be "Call emergency services."
 6.  **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema, with a single "instructions" key containing the numbered list as a string.
+
+**Examples for language consistency:**
+
+*   **Example 1:**
+    *   **User Input:** "Una persona se está atragantando pero todavía puede toser con fuerza."
+    *   **Expected Output (if locale is 'es'):** "1. Anímale a que siga tosiendo.\\n2. No realices la maniobra de Heimlich ni golpes en la espalda si todavía puede toser.\\n3. Quédate con la persona y vigila su estado."
+
+*   **Example 2:**
+    *   **User Input:** "Un adulto se desmayó pero sigue respirando. No responde."
+    *   **Expected Output (if locale is 'es'):** "1. Acuéstalo boca arriba y elévale las piernas por encima del nivel del corazón.\\n2. Afloja cualquier ropa ajustada.\\n3. Llama a los servicios de emergencia si no recupera la conciencia en un minuto."
 `,
   prompt: `**User's Described Emergency:**
 {{{emergencyDescription}}}`,
-  examples,
 });
 
 const emergencyInstructionsFlow = ai.defineFlow(
