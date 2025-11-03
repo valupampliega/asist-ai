@@ -45,7 +45,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
                   className={cn(
                     '[&>svg]:size-6',
                     isCenterButton && '[&>svg]:size-8',
-                    isCenterButton && isActive && 'text-primary'
+                    isCenterButton && 'text-primary'
                   )}
                 >
                   {item.icon}
@@ -54,7 +54,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               <span
                 className={cn(
                   'text-xs font-medium',
-                  isCenterButton ? (isActive ? 'text-primary' : 'text-foreground') : ''
+                  isCenterButton ? 'text-primary' : ''
                 )}
               >
                 {item.label}
