@@ -38,7 +38,9 @@ const navItems = [
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isLoggedIn = false; //TODO: Replace with real auth state
+  // Assume the user is logged in to show the profile page correctly.
+  const isLoggedIn = true; 
+  const userName = 'Valentina';
 
   return (
     <div className="flex h-dvh flex-col bg-background">
@@ -54,7 +56,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" asChild>
             <Link href="/profile">
               {isLoggedIn ? (
-                <User />
+                <>
+                  <User className="mr-2" />
+                  {userName}
+                </>
               ) : (
                 <>
                   <LogIn className="mr-2" />
