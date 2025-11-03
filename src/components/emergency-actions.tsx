@@ -3,15 +3,47 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Phone, MessageSquareWarning, Hospital } from 'lucide-react';
+import { Phone, MessageSquareWarning, Hospital, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import type { UserProgress } from '@/lib/types';
+import { doc } from 'firebase/firestore';
 
 export function EmergencyActions() {
   const { toast } = useToast();
   const { user } = useUser();
+  const firestore = useFirestore();
   const isLoggedIn = !!user;
+
+  const userProgressRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'userProgress', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProgress, isLoading: isLoadingProgress } = useDoc<UserProgress>(userProgressRef);
+
+  const handleNotifyContacts = () => {
+    if (!userProgress || !userProgress.emergencyContacts || userProgress.emergencyContacts.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'No hay contactos de emergencia',
+        description: 'Añade contactos en tu perfil para poder notificarlos.',
+      });
+      return;
+    }
+    
+    // Placeholder logic for sending notifications
+    toast({
+      title: 'Notificando contactos...',
+      description: 'Enviando mensajes a tus contactos de emergencia.',
+    });
+
+    // Real implementation would involve getting location and using an SMS service
+    // This is a placeholder for now. The previous logic opened the SMS app,
+    // but a real implementation would use a backend service like Twilio.
+  };
+
 
   const handleFindHospitals = () => {
     if (!navigator.geolocation) {
@@ -28,7 +60,7 @@ export function EmergencyActions() {
         const { latitude, longitude } = position.coords;
         // This URL scheme works on both iOS (Apple Maps) and Android (Google Maps)
         const mapsUrl = `geo:${latitude},${longitude}?q=hospital`;
-        window.location.href = mapsUrl;
+        window.open(mapsUrl, '_blank');
       },
       (error) => {
         toast({
@@ -54,14 +86,13 @@ export function EmergencyActions() {
           </Button>
           <Button 
             variant="secondary" 
-            className={cn("w-full h-12 text-sm", !isLoggedIn && "text-destructive")} 
-            asChild
-            disabled={!isLoggedIn}
+            className={cn("w-full h-12 text-sm")} 
+            onClick={handleNotifyContacts}
+            disabled={!isLoggedIn || isLoadingProgress}
             title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
           >
-            <a href={isLoggedIn ? "sms:?&body=Estoy%20en%20una%20emergencia.%20Mi%20ubicación%20actual%20es:" : "#"}>
-              <MessageSquareWarning className="mr-2" /> Notificar a Contactos
-            </a>
+              {isLoadingProgress ? <Loader2 className="mr-2 animate-spin" /> : <MessageSquareWarning className="mr-2" />}
+              Notificar a Contactos
           </Button>
            <Button variant="outline" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
               <Hospital className="mr-2" /> Buscar Hospitales

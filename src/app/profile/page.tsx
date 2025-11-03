@@ -36,7 +36,10 @@ import {
   Trash2,
   Loader2,
 } from 'lucide-react';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { UserProgress } from '@/lib/types';
+
 
 const profileSchema = z.object({
   profile: z.object({
@@ -53,6 +56,7 @@ const profileSchema = z.object({
   }),
   emergencyContacts: z.array(
     z.object({
+      id: z.string().optional(),
       name: z.string().min(1, 'El nombre es requerido'),
       phone: z.string().min(1, 'El teléfono es requerido'),
     })
@@ -68,11 +72,18 @@ const newContactSchema = z.object({
 type NewContactFormData = z.infer<typeof newContactSchema>;
 
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading: isAuthLoading } = useUser();
+  const firestore = useFirestore();
   const auth = useAuth();
-  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+
+  const userProgressRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'userProgress', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProgress, isLoading: isProfileLoading } = useDoc<UserProgress>(userProgressRef);
 
   const {
     register,
@@ -83,18 +94,7 @@ export default function ProfilePage() {
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      profile: {
-        fullName: '',
-        dni: '',
-        dateOfBirth: '',
-        address: '',
-        mobilePhone: '',
-        landlinePhone: '',
-        healthInsurance: '',
-        insuranceMemberId: '',
-        bloodType: '',
-        preExistingCondition: '',
-      },
+      profile: { fullName: '' },
       emergencyContacts: [],
     },
   });
@@ -114,23 +114,27 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    async function loadUserData() {
-      if (user) {
-        setIsLoading(true);
-        const userProgress = await getUserProgress(user.uid);
-        if (userProgress) {
-          reset({
-            profile: userProgress.profile,
-            emergencyContacts: userProgress.emergencyContacts || [],
-          });
-        }
-        setIsLoading(false);
-      }
+    if (userProgress) {
+        const profileData = userProgress.profile || {};
+        const emergencyContactsData = userProgress.emergencyContacts || [];
+        
+        reset({
+            profile: {
+                fullName: profileData.fullName || '',
+                dni: profileData.dni || '',
+                dateOfBirth: profileData.dateOfBirth || '',
+                address: profileData.address || '',
+                mobilePhone: profileData.mobilePhone || '',
+                landlinePhone: profileData.landlinePhone || '',
+                healthInsurance: profileData.healthInsurance || '',
+                insuranceMemberId: profileData.insuranceMemberId || '',
+                bloodType: profileData.bloodType || '',
+                preExistingCondition: profileData.preExistingCondition || '',
+            },
+            emergencyContacts: emergencyContactsData,
+        });
     }
-    if (!isUserLoading) {
-        loadUserData();
-    }
-  }, [user, isUserLoading, reset]);
+  }, [userProgress, reset]);
 
 
   const handleProfileSave: SubmitHandler<ProfileFormData> = async (data) => {
@@ -158,7 +162,7 @@ export default function ProfilePage() {
     const newContact: EmergencyContact = { name: data.name, phone: data.phone };
     try {
       await addEmergencyContact(user.uid, newContact);
-      append(newContact);
+      // append(newContact); // Firestore listener will handle the UI update
       resetNewContact({ name: '', phone: '' });
       toast({
         title: 'Contacto añadido',
@@ -178,7 +182,7 @@ export default function ProfilePage() {
     const contactToRemove = fields[index];
     try {
       await removeEmergencyContact(user.uid, contactToRemove as EmergencyContact);
-      remove(index);
+      // remove(index); // Firestore listener will handle the UI update
       toast({
         title: 'Contacto eliminado',
         description: `${contactToRemove.name} ha sido eliminado de tus contactos de emergencia.`,
@@ -191,11 +195,13 @@ export default function ProfilePage() {
       });
     }
   };
+  
+  const userName = userProgress?.profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Valentina';
 
-  if (isLoading || isUserLoading) {
+  if (isAuthLoading || isProfileLoading) {
     return (
-      <div className="container mx-auto max-w-2xl p-4 md:p-8 flex justify-center items-center">
-        <Loader2 className="h-12 w-12 animate-spin" />
+      <div className="container mx-auto max-w-2xl p-4 md:p-8 flex justify-center items-center h-[80vh]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
@@ -213,12 +219,12 @@ export default function ProfilePage() {
         <CardContent>
           <div className="flex flex-col items-center space-y-2 pb-8 pt-4">
             <Avatar className="h-24 w-24">
-              <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'Usuario'} />
+              <AvatarImage src={user?.photoURL || ''} alt={userName} />
               <AvatarFallback>
                 <UserIcon className="h-12 w-12" />
               </AvatarFallback>
             </Avatar>
-            <h2 className="text-xl font-bold">Valentina</h2>
+            <h2 className="text-xl font-bold">{userName}</h2>
             <p className="text-sm text-muted-foreground">{user?.email}</p>
           </div>
 
