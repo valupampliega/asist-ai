@@ -3,7 +3,7 @@ import { HeartPulse, Wind, ShieldAlert, UserRound } from 'lucide-react';
 
 export const learningContent = [
   {
-    title: 'RCP (Reanimación Cardiopulmonar)',
+    title: 'Instrucciones de RCP',
     icon: React.createElement(HeartPulse),
     shortDescription: 'Compresiones torácicas solo con las manos.',
     description:
@@ -18,7 +18,7 @@ export const learningContent = [
     note: 'Esta guía es para RCP solo con las manos en adultos. Los procedimientos para niños y bebés son diferentes.',
   },
   {
-    title: 'Atragantamiento (Compresiones Abdominales)',
+    title: 'Asfixia / Atragantamiento',
     icon: React.createElement(Wind),
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
@@ -33,7 +33,7 @@ export const learningContent = [
     note: 'Si la persona queda inconsciente, comience la RCP.',
   },
   {
-    title: 'Respuesta a Convulsiones',
+    title: 'Convulsiones',
     icon: React.createElement(ShieldAlert),
     shortDescription: 'Mantener a alguien seguro durante una convulsión.',
     description:
@@ -49,7 +49,7 @@ export const learningContent = [
     note: 'Después de la convulsión, sea tranquilizador y calmado, ya que la persona puede estar confundida.',
   },
   {
-    title: 'Desmayo (Síncope)',
+    title: 'Desmayo',
     icon: React.createElement(UserRound),
     shortDescription: 'Respondiendo a una breve pérdida de conciencia.',
     description:
