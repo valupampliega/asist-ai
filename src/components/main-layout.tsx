@@ -17,7 +17,10 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-  {
+  { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
+];
+
+const centerNavItem = {
     href: '/',
     label: 'Chat',
     icon: (
@@ -34,9 +37,7 @@ const navItems = [
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
     ),
-  },
-  { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
-];
+  };
 
 function AuthAwareLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -44,12 +45,18 @@ function AuthAwareLayout({ children }: { children: React.ReactNode }) {
   const isLoggedIn = !isUserLoading && !!user;
   const userName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Usuario';
 
-  const bottomNavItems = [
-    ...navItems.slice(0, 1),
-    navItems[1],
-    ...navItems.slice(2),
-    { href: '/profile', label: 'Perfil', icon: <User /> },
-  ];
+  const bottomNavItems = isLoggedIn
+    ? [
+        navItems[0],
+        centerNavItem,
+        navItems[1],
+        { href: '/profile', label: 'Perfil', icon: <User /> },
+      ]
+    : [
+        navItems[0],
+        centerNavItem,
+        navItems[1],
+      ];
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
