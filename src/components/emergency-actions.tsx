@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Phone, MessageSquareWarning, Hospital } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
 
 export function EmergencyActions() {
   const { toast } = useToast();
-  // Asumimos que no está logueado por defecto. Esto debería venir del estado de autenticación.
-  const isLoggedIn = false; 
+  const { user } = useUser();
+  const isLoggedIn = !!user;
 
   const handleFindHospitals = () => {
     if (!navigator.geolocation) {
@@ -25,8 +26,9 @@ export function EmergencyActions() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=hospitales+cerca+de+${latitude},${longitude}`;
-        window.open(mapsUrl, '_blank');
+        // This URL scheme works on both iOS (Apple Maps) and Android (Google Maps)
+        const mapsUrl = `geo:${latitude},${longitude}?q=hospital`;
+        window.location.href = mapsUrl;
       },
       (error) => {
         toast({
