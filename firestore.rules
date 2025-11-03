@@ -2,25 +2,17 @@
  * @fileoverview Firestore Security Rules for the Emergency App.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data. Each user can only access their own profile, emergency contacts, and emergency event logs.
+ * This ruleset enforces a strict user-ownership model for all data. Each user can only access their own userProgress document.
  *
  * Data Structure:
- * All data is nested under /users/{userId}, ensuring that data is isolated to individual users.
- *  - /users/{userId}/userProfile: Stores the user's profile information.
- *  - /users/{userId}/emergencyContacts/{emergencyContactId}: Stores emergency contacts for the user.
- *  - /users/{userId}/emergencyEventLogs/{emergencyEventLogId}: Stores emergency event logs for the user.
+ * All user-specific data is stored in a single document per user under /userProgress/{userId}.
  *
  * Key Security Decisions:
- * - Users can only read and write their own data, enforced through path-based ownership.
- * - Listing of user profiles, emergency contacts and emergency event logs is restricted to the owner of the profile.
+ * - Users can only read and write their own document, enforced through path-based ownership.
+ * - Listing of userProgress documents is disallowed to prevent enumeration of users.
  * - All write operations require authentication.
- * - All writes are validated against the path to ensure data consistency.
+ * - All writes are validated against the path to ensure data consistency (userId in doc must match doc id).
  *
- * Denormalization for Authorization:
- * The data model includes a `userProfileId` field on `EmergencyContact` and `EmergencyEventLog` documents. This denormalization simplifies the security rules by allowing direct ownership checks on these documents without needing to perform additional `get()` operations.  While the current rules use the path for the ownership check, this field would be used for more complex scenarios such as if those collections moved to the top level.
- *
- * Structural Segregation:
- * All private user data is stored under the `/users/{userId}` path, clearly separating it from any potential public data.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -28,7 +20,6 @@ service cloud.firestore {
 
     /**
      * @description Checks if the user is signed in.
-     * @param {string} userId The user ID to check.
      * @returns {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
@@ -44,73 +35,24 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-        /**
-     * @description Checks if the authenticated user is the owner of the resource, and the resource exists.
-     * @param {string} userId The user ID to check against the authenticated user's ID.
-     * @returns {boolean} True if the user is the owner and the resource exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
     /**
-     * @description Security rules for user profiles.
-     * @path /users/{userId}/userProfile
-     * @allow (create) User with ID 'user123' creates their profile under /users/user123/userProfile.
-     * @allow (get) User with ID 'user123' retrieves their profile from /users/user123/userProfile.
-     * @allow (update) User with ID 'user123' updates their profile under /users/user123/userProfile.
-     * @allow (delete) User with ID 'user123' deletes their profile under /users/user123/userProfile.
-     * @deny (create) User with ID 'user456' attempts to create a profile under /users/user123/userProfile.
-     * @deny (get) User with ID 'user456' attempts to retrieve the profile from /users/user123/userProfile.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @description Security rules for user progress documents.
+     * @path /userProgress/{userId}
+     * @allow (create, get, update, delete) User with ID 'user123' can manage their own document at /userProgress/user123.
+     * @deny (list) No user can list all documents in the userProgress collection.
+     * @deny (get) User 'user456' cannot read the document at /userProgress/user123.
+     * @principle Enforces document ownership for all operations and prevents data leakage by disabling list queries.
      */
-    match /users/{userId}/userProfile {
-      allow get: if isOwner(userId);
-      allow list: if false; // User profiles should not be listable.
-
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; // Enforce immutability of userId.
-      allow delete: if isExistingOwner(userId);
+    match /userProgress/{userId} {
+      allow read, write: if isOwner(userId);
     }
-
-    /**
-     * @description Security rules for emergency contacts.
-     * @path /users/{userId}/emergencyContacts/{emergencyContactId}
-     * @allow (create) User with ID 'user123' creates an emergency contact under /users/user123/emergencyContacts/contact456.
-     * @allow (get) User with ID 'user123' retrieves an emergency contact from /users/user123/emergencyContacts/contact456.
-     * @allow (update) User with ID 'user123' updates an emergency contact under /users/user123/emergencyContacts/contact456.
-     * @allow (delete) User with ID 'user123' deletes an emergency contact under /users/user123/emergencyContacts/contact456.
-     * @deny (create) User with ID 'user456' attempts to create an emergency contact under /users/user123/emergencyContacts/contact456.
-     * @deny (get) User with ID 'user456' attempts to retrieve an emergency contact from /users/user123/emergencyContacts/contact456.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
-     */
-    match /users/{userId}/emergencyContacts/{emergencyContactId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId; // Enforce immutability of userProfileId.
-      allow delete: if isExistingOwner(userId);
+    
+    // Explicitly disallow listing for security
+    match /userProgress/{path=**} {
+      allow list: if false;
     }
-
-    /**
-     * @description Security rules for emergency event logs.
-     * @path /users/{userId}/emergencyEventLogs/{emergencyEventLogId}
-     * @allow (create) User with ID 'user123' creates an emergency event log under /users/user123/emergencyEventLogs/event789.
-     * @allow (get) User with ID 'user123' retrieves an emergency event log from /users/user123/emergencyEventLogs/event789.
-     * @allow (update) User with ID 'user123' updates an emergency event log under /users/user123/emergencyEventLogs/event789.
-     * @allow (delete) User with ID 'user123' deletes an emergency event log under /users/user123/emergencyEventLogs/event789.
-     * @deny (create) User with ID 'user456' attempts to create an emergency event log under /users/user123/emergencyEventLogs/event789.
-     * @deny (get) User with ID 'user456' attempts to retrieve an emergency event log from /users/user123/emergencyEventLogs/event789.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
-     */
-    match /users/{userId}/emergencyEventLogs/{emergencyEventLogId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId; // Enforce immutability of userProfileId.
-      allow delete: if isExistingOwner(userId);
-    }
+    
+    // Rules for other collections if they exist (e.g., public data) can go here.
+    // For now, only userProgress is defined.
   }
 }

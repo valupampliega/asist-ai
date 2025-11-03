@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useForm, useFieldArray, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { auth } from '@/firebase/config';
 import {
   getUserProgress,
   updateUserProfile,
@@ -28,7 +27,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import {
-  Calendar as CalendarIcon,
   Save,
   Settings,
   User as UserIcon,
@@ -38,7 +36,7 @@ import {
   Trash2,
   Loader2,
 } from 'lucide-react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { useUser, useAuth } from '@/firebase';
 
 const profileSchema = z.object({
   profile: z.object({
@@ -70,7 +68,8 @@ const newContactSchema = z.object({
 type NewContactFormData = z.infer<typeof newContactSchema>;
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
@@ -115,24 +114,24 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        const userProgress = await getUserProgress(currentUser.uid);
+    async function loadUserData() {
+      if (user) {
+        setIsLoading(true);
+        const userProgress = await getUserProgress(user.uid);
         if (userProgress) {
           reset({
             profile: userProgress.profile,
             emergencyContacts: userProgress.emergencyContacts || [],
           });
         }
-      } else {
-        setUser(null);
-        // Opcional: Redirigir a la página de login si no hay usuario
+        setIsLoading(false);
       }
-      setIsLoading(false);
-    });
-    return () => unsubscribe();
-  }, [reset]);
+    }
+    if (!isUserLoading) {
+        loadUserData();
+    }
+  }, [user, isUserLoading, reset]);
+
 
   const handleProfileSave: SubmitHandler<ProfileFormData> = async (data) => {
     if (!user) return;
@@ -178,7 +177,7 @@ export default function ProfilePage() {
     if (!user) return;
     const contactToRemove = fields[index];
     try {
-      await removeEmergencyContact(user.uid, contactToRemove);
+      await removeEmergencyContact(user.uid, contactToRemove as EmergencyContact);
       remove(index);
       toast({
         title: 'Contacto eliminado',
@@ -193,7 +192,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return (
       <div className="container mx-auto max-w-2xl p-4 md:p-8 flex justify-center items-center">
         <Loader2 className="h-12 w-12 animate-spin" />
@@ -373,5 +372,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    

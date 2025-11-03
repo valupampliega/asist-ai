@@ -63,7 +63,7 @@ export async function getUserProgress(
 }
 
 /**
- * Updates the user's profile data.
+ * Updates the user's profile data within the userProgress document.
  * @param userId The user's unique ID.
  * @param profileData The partial profile data to update.
  */
@@ -72,9 +72,19 @@ export async function updateUserProfile(
   profileData: Partial<UserProfile>
 ): Promise<void> {
   const userDocRef = doc(db, 'userProgress', userId);
-  await updateDoc(userDocRef, {
-    profile: profileData,
-  });
+  const userDocSnap = await getDoc(userDocRef);
+  
+  if (!userDocSnap.exists()) {
+    await getUserProgress(userId); // Ensure document exists
+  }
+
+  // To update nested object fields, we need to use dot notation
+  const updateData: { [key: string]: any } = {};
+  for (const [key, value] of Object.entries(profileData)) {
+    updateData[`profile.${key}`] = value;
+  }
+
+  await updateDoc(userDocRef, updateData);
 }
 
 /**
