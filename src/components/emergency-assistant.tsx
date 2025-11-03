@@ -4,7 +4,14 @@ import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mic, Loader, Heart, Wind, ShieldAlert, UserRound } from 'lucide-react';
+import {
+  Mic,
+  Loader,
+  HeartPulse,
+  Zap,
+  ShieldAlert,
+  UserRound,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -26,9 +33,17 @@ const formSchema = z.object({
 });
 
 const quickActions = [
-  { label: 'Atragantamiento', icon: <ShieldAlert />, prompt: 'Alguien se está atragantando' },
-  { label: 'RCP', icon: <Heart />, prompt: 'Cómo hacer RCP' },
-  { label: 'Convulsión', icon: <Wind />, prompt: 'Alguien está teniendo una convulsión' },
+  {
+    label: 'Atragantamiento',
+    icon: <ShieldAlert />,
+    prompt: 'Alguien se está atragantando',
+  },
+  { label: 'RCP', icon: <HeartPulse />, prompt: 'Cómo hacer RCP' },
+  {
+    label: 'Convulsión',
+    icon: <Zap />,
+    prompt: 'Alguien está teniendo una convulsión',
+  },
   { label: 'Desmayo', icon: <UserRound />, prompt: 'Alguien se desmayó' },
 ];
 
