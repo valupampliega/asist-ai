@@ -66,7 +66,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="fixed top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-16">
-        <div className="mx-auto flex max-w-4xl items-center justify-between">
+        <div className="mx-auto flex h-full max-w-4xl items-center justify-between">
           <Link
             href="/"
             className="flex items-center gap-2 text-foreground transition-colors hover:text-primary"
@@ -79,11 +79,11 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               {isLoggedIn ? (
                 <>
                   <User />
-                  <span className="text-sm">{userName}</span>
+                  <span className="text-sm">Valentina</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="mr-2" />
+                  <LogIn />
                   <span className="text-sm">Iniciar Sesión</span>
                 </>
               )}
