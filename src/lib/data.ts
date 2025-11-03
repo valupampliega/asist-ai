@@ -18,6 +18,7 @@ export const learningContent = [
     shortDescription: 'Compresiones torácicas solo con las manos.',
     description:
       'La Reanimación Cardiopulmonar (RCP) es crucial durante un paro cardíaco. Estas instrucciones se basan en las guías de la American Heart Association (AHA) para RCP realizada por un rescatador no profesional en adultos.',
+    images: ['/rcp-1.jpg', '/rcp-2.jpg'],
     steps: [
       'Verifique la seguridad del lugar. Luego, verifique si la persona responde. Tóquela en el hombro y pregunte en voz alta: "¿Se encuentra bien?".',
       'Si no responde y no respira o solo jadea, llame inmediatamente a los servicios de emergencia (107) o pida a otra persona que lo haga. Si hay un Desfibrilador Externo Automático (DEA) disponible, pida que lo traigan.',
@@ -35,6 +36,7 @@ export const learningContent = [
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
       'Las compresiones abdominales (maniobra de Heimlich) pueden desalojar un objeto de la vía aérea de una persona consciente que se está atragantando. Estas pautas siguen las recomendaciones de la Cruz Roja.',
+    images: ['/asfixia-1.jpg', '/asfixia-2.jpg'],
     steps: [
       'Si la persona puede toser con fuerza, anímela a seguir tosiendo.',
       'Si la persona no puede respirar, toser o hablar, pida a alguien que llame a emergencias (107).',
@@ -51,6 +53,7 @@ export const learningContent = [
     shortDescription: 'Mantener a alguien seguro durante una convulsión.',
     description:
       'Saber cómo responder a una convulsión puede prevenir lesiones. El objetivo principal es mantener a la persona segura hasta que la convulsión termine.',
+    images: ['/convulsiones-1.jpg', '/convulsiones-2.jpg'],
     steps: [
       'Mantenga la calma y acompañe a la persona.',
       'Retire del área cualquier objeto duro o afilado para prevenir lesiones.',
@@ -68,10 +71,11 @@ export const learningContent = [
     shortDescription: 'Respondiendo a una breve pérdida de conciencia.',
     description:
       'El desmayo es una pérdida temporal de la conciencia causada por una disminución del flujo sanguíneo al cerebro. Generalmente es breve.',
+    images: ['/desmayo-1.jpg', '/desmayo-2.jpg'],
     steps: [
       'Si una persona se siente mareada o a punto de desmayarse, ayúdela a acostarse o a sentarse con la cabeza entre las rodillas.',
       'Si la persona ya se ha desmayado, colóquela boca arriba.',
-      'Verifique que esté respirando. Si no respira, llame a emergencias y comience la RCP.',
+      'Verifique que esté respirando. Si no respira, llame a emergencias (107) y comience la RCP.',
       'Si está respirando, eleve sus piernas por encima del nivel del corazón (unos 30 cm) para mejorar el flujo sanguíneo al cerebro, a menos que sospeche una lesión en la cabeza, cuello o espalda.',
       'Afloje cualquier ropa apretada (cinturones, collares).',
       'La persona debería recuperar la conciencia en aproximadamente un minuto. Si no lo hace, llame a emergencias (107).',

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Accordion,
   AccordionContent,
@@ -40,6 +41,22 @@ function LoggedInContent() {
               <AccordionContent>
                 <div className="prose prose-sm max-w-none dark:prose-invert">
                   <p>{item.description}</p>
+
+                  {item.images && item.images.length > 0 && (
+                    <div className="my-4 grid grid-cols-2 gap-2 not-prose">
+                      {item.images.map((src, imgIndex) => (
+                        <div key={imgIndex} className="relative aspect-video w-full overflow-hidden rounded-md">
+                          <Image
+                            src={src}
+                            alt={`${item.title} - Paso ${imgIndex + 1}`}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <h3 className="font-headline text-lg">Pasos:</h3>
                   <ol>
                     {item.steps.map((step, stepIndex) => (
