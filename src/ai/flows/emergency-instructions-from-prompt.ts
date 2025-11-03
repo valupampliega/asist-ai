@@ -25,7 +25,7 @@ const EmergencyInstructionsOutputSchema = z.object({
   instructions: z
     .string()
     .describe(
-      'Instrucciones paso a paso para la situación de emergencia.'
+      'Step-by-step instructions for the emergency situation.'
     ),
 });
 export type EmergencyInstructionsOutput = z.infer<
