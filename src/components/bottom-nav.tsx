@@ -28,7 +28,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               <div key={item.href} className="relative flex justify-center">
                 <Link
                   href={item.href}
-                  className="absolute -translate-y-6 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-2 border-background bg-card shadow-lg"
+                  className="absolute -translate-y-6 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-2 border-primary/50 bg-card shadow-lg"
                 >
                   <div className="text-primary [&>svg]:size-8">{item.icon}</div>
                   <span className="text-xs font-medium text-primary">
