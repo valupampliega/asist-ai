@@ -261,3 +261,5 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     </div>
   );
 }
+
+    
