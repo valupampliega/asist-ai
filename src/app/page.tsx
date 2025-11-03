@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 p-4 md:p-8">
-        <div className="flex flex-col gap-8 pb-8">
+        <div className="flex flex-col gap-8 pb-24">
           <EmergencyAssistant messages={messages} setMessages={setMessages} />
           <EmergencyActions />
         </div>
