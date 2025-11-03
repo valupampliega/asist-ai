@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   UserRound,
   Volume2,
+  Pause,
   LoaderCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,14 @@ interface EmergencyAssistantProps {
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
+interface AudioState {
+  [key: number]: {
+    loading: boolean;
+    audio: HTMLAudioElement | null;
+    playing: boolean;
+  };
+}
+
 const AssistantIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 5.25L13.1466 8.32617L16.25 9.5L13.1466 10.6738L12 13.75L10.8534 10.6738L7.75 9.5L10.8534 8.32617L12 5.25Z" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -63,14 +72,14 @@ const AssistantIcon = () => (
 
 export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
   const [isPending, startTransition] = useTransition();
-  const [audioState, setAudioState] = useState<{ [key: number]: { loading: boolean; audio: string | null } }>({});
+  const [audioState, setAudioState] = useState<AudioState>({});
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
-  const [locale, setLocale] = useState('es');
+  const [language, setLanguage] = useState('es');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setLocale(window.navigator.language);
+      setLanguage(window.navigator.language.split('-')[0]);
     }
   }, []);
 
@@ -81,6 +90,20 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     },
   });
 
+  // Stop any currently playing audio
+  const stopAllAudio = (exceptIndex: number = -1) => {
+    Object.keys(audioState).forEach((key) => {
+      const index = parseInt(key, 10);
+      if (index !== exceptIndex && audioState[index]?.playing) {
+        audioState[index].audio?.pause();
+        setAudioState((prev) => ({
+          ...prev,
+          [index]: { ...prev[index], playing: false },
+        }));
+      }
+    });
+  };
+
   const processNewMessage = (prompt: string) => {
     const userMessage: Message = { role: 'user', content: prompt };
     setMessages((prev) => [...prev, userMessage]);
@@ -89,7 +112,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     startTransition(async () => {
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
-        locale: locale,
+        language: language,
       });
 
       if (result.success && result.data) {
@@ -120,25 +143,38 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   };
 
   const handlePlayAudio = async (text: string, index: number) => {
-    if (audioState[index]?.audio) {
-      new Audio(audioState[index].audio!).play();
+    stopAllAudio(index);
+    const currentAudio = audioState[index]?.audio;
+
+    if (currentAudio) {
+      if (audioState[index].playing) {
+        currentAudio.pause();
+        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false } }));
+      } else {
+        currentAudio.play();
+        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: true } }));
+      }
       return;
     }
     
-    setAudioState(prev => ({ ...prev, [index]: { loading: true, audio: null } }));
+    setAudioState(prev => ({ ...prev, [index]: { loading: true, audio: null, playing: false } }));
     
     const result = await textToSpeechAction({ text });
 
     if (result.success && result.data) {
-      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: result.data.audio } }));
-      new Audio(result.data.audio).play();
+      const newAudio = new Audio(result.data.audio);
+      newAudio.onended = () => {
+        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false } }));
+      };
+      newAudio.play();
+      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: newAudio, playing: true } }));
     } else {
       toast({
         variant: 'destructive',
         title: 'Error de audio',
         description: result.error,
       });
-      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: null } }));
+      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: null, playing: false } }));
     }
   };
 
@@ -151,6 +187,13 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       });
     }
   }, [messages]);
+
+  // Cleanup audio on component unmount
+  useEffect(() => {
+    return () => {
+      stopAllAudio();
+    };
+  }, [audioState]);
 
   return (
     <div className="flex h-full flex-col">
@@ -244,6 +287,8 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                         >
                           {audioState[index]?.loading ? (
                             <LoaderCircle className="size-4 animate-spin" />
+                          ) : audioState[index]?.playing ? (
+                            <Pause className="size-4" />
                           ) : (
                             <Volume2 className="size-4" />
                           )}
