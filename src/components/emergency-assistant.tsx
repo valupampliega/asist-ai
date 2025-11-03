@@ -111,7 +111,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   }, [messages]);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col h-full">
       {messages.length === 0 ? (
         <Card className="overflow-hidden shadow-lg">
           <CardContent className="p-6">
@@ -123,7 +123,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
               Describe una situación médica a continuación. Esta IA es una guía, no un sustituto del consejo médico profesional.
             </p>
             <p className="mb-4 text-center font-medium text-muted-foreground">¿Cómo puedo ayudarte?</p>
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-2 gap-3">
               {quickActions.map(action => (
                 <Button 
                   key={action.label} 
@@ -138,7 +138,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
               ))}
             </div>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6">
                 <FormField
                   control={form.control}
                   name="prompt"
