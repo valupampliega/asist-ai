@@ -8,6 +8,7 @@ import {
   Gamepad2,
   LogIn,
   User,
+  Loader2,
 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
@@ -49,6 +50,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         centerNavItem,
         navItems[1],
       ];
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-dvh w-full items-center justify-center bg-background">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">

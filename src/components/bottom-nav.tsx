@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 import { useUser } from '@/firebase';
+import { useEffect, useState } from 'react';
 
 type NavItem = {
   href: string;
@@ -18,6 +19,16 @@ interface BottomNavProps {
 
 export function BottomNav({ items }: BottomNavProps) {
   const { user, isUserLoading } = useUser();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (isUserLoading || !isClient) {
+    return null; // Don't render on server or during initial client load
+  }
+
   const isLoggedIn = !isUserLoading && !!user;
   const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
 
