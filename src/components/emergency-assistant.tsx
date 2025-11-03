@@ -37,6 +37,13 @@ interface EmergencyAssistantProps {
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
+const AssistantIcon = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 5.25L13.1466 8.32617L16.25 9.5L13.1466 10.6738L12 13.75L10.8534 10.6738L7.75 9.5L10.8534 8.32617L12 5.25Z" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M5.25 12L6.39656 15.0762L9.5 16.25L6.39656 17.4238L5.25 20.5L4.10344 17.4238L1 16.25L4.10344 15.0762L5.25 12Z" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+)
+
 export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
   const [isPending, startTransition] = useTransition();
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -109,7 +116,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
         <Card className="overflow-hidden shadow-lg">
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-3">
-              <Sparkles className="size-6 text-primary" />
+              <AssistantIcon />
               <h2 className="font-headline text-xl font-bold">Asistente de Emergencia</h2>
             </div>
             <p className="mb-6 text-muted-foreground">
@@ -178,7 +185,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                 <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
                   <FormControl>
                     <Textarea
-                      placeholder="Describe tu emergencia..."
+                      placeholder="Ej: 'Alguien no responde y no respira'"
                       className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
                       {...field}
                       disabled={isPending}
@@ -194,9 +201,9 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                     type="submit"
                     size="icon"
                     className="w-11 h-11 rounded-full flex-shrink-0"
-                    disabled={isPending || !field.value}
+                    disabled={isPending}
                   >
-                    <Send className="size-5" />
+                    <Mic className="size-5" />
                   </Button>
                 </div>
                 <FormMessage />
