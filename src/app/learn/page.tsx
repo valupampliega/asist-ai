@@ -11,11 +11,10 @@ export default function LearnPage() {
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
       <header className="mb-8">
         <h1 className="font-headline text-4xl font-bold tracking-tight">
-          Learn Emergency Procedures
+          Aprender Procedimientos de Emergencia
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
-          Essential knowledge for critical moments. These guides are available
-          offline.
+          Conocimiento esencial para momentos críticos. Estas guías están disponibles sin conexión.
         </p>
       </header>
 
@@ -31,7 +30,7 @@ export default function LearnPage() {
             <AccordionContent>
               <div className="prose prose-lg max-w-none dark:prose-invert">
                 <p>{item.description}</p>
-                <h3 className="font-headline">Steps:</h3>
+                <h3 className="font-headline">Pasos:</h3>
                 <ol>
                   {item.steps.map((step, stepIndex) => (
                     <li key={stepIndex}>{step}</li>
@@ -39,7 +38,7 @@ export default function LearnPage() {
                 </ol>
                 {item.note && (
                   <p>
-                    <strong>Note:</strong> {item.note}
+                    <strong>Nota:</strong> {item.note}
                   </p>
                 )}
               </div>

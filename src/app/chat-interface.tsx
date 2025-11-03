@@ -22,12 +22,12 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
-  prompt: z.string().min(1, 'Please describe your emergency.'),
+  prompt: z.string().min(1, 'Por favor describe tu emergencia.'),
 });
 
 const initialMessage: Message = {
   role: 'assistant',
-  content: "I am your AI emergency assistant. Describe the situation, and I will provide step-by-step instructions. **Disclaimer: I am an AI assistant. Always call 911 in a critical emergency.**",
+  content: "Soy tu asistente de emergencia IA. Describe la situación y te daré instrucciones paso a paso. **Aviso: Soy un asistente de IA. Llama siempre al 911 en una emergencia crítica.**",
 };
 
 export function ChatInterface() {
@@ -119,7 +119,7 @@ export function ChatInterface() {
               <div className="flex items-center gap-2 rounded-lg bg-muted px-4 py-3">
                 <Loader className="size-4 animate-spin" />
                 <span className="text-sm text-muted-foreground">
-                  Thinking...
+                  Pensando...
                 </span>
               </div>
             </div>
@@ -139,7 +139,7 @@ export function ChatInterface() {
                 <FormItem className="flex-1">
                   <FormControl>
                     <Input
-                      placeholder="e.g., 'Someone is choking'"
+                      placeholder="p. ej., 'Alguien se está atragantando'"
                       {...field}
                       disabled={isPending}
                       autoComplete="off"

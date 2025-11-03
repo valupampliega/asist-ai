@@ -12,7 +12,7 @@ export default function Home() {
       <Card className="rounded-none border-x-0 border-b-0">
         <CardContent className="p-4">
           <p className="mb-2 text-center text-sm font-semibold text-muted-foreground">
-            Quick Actions
+            Acciones Rápidas
           </p>
           <div className="grid grid-cols-3 gap-2">
             <Button
@@ -22,7 +22,7 @@ export default function Home() {
             >
               <a href="tel:911">
                 <Phone className="size-5" />
-                <span className="text-xs">Call 911</span>
+                <span className="text-xs">Llamar 911</span>
               </a>
             </Button>
             <Button
@@ -30,9 +30,9 @@ export default function Home() {
               className="h-auto flex-col gap-1 py-2"
               asChild
             >
-              <a href="sms:?&body=I%20am%20in%20an%20emergency.%20My%20current%20location%20is:">
+              <a href="sms:?&body=Estoy%20en%20una%20emergencia.%20Mi%20ubicación%20actual%20es:">
                 <MessageSquareWarning className="size-5" />
-                <span className="text-xs">Notify Contacts</span>
+                <span className="text-xs">Notificar</span>
               </a>
             </Button>
             <Button
@@ -46,7 +46,7 @@ export default function Home() {
                 rel="noopener noreferrer"
               >
                 <Hospital className="size-5" />
-                <span className="text-xs">Find Hospital</span>
+                <span className="text-xs">Hospital</span>
               </a>
             </Button>
           </div>

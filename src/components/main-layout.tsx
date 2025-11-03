@@ -24,9 +24,9 @@ import { BottomNav } from '@/components/bottom-nav';
 
 const navItems = [
   { href: '/', label: 'Chat', icon: <MessageCircle /> },
-  { href: '/learn', label: 'Learn', icon: <BookOpen /> },
-  { href: '/quiz', label: 'Quiz', icon: <Award /> },
-  { href: '/profile', label: 'Profile', icon: <User /> },
+  { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
+  { href: '/quiz', label: 'Prueba', icon: <Award /> },
+  { href: '/profile', label: 'Perfil', icon: <User /> },
 ];
 
 export function MainLayout({ children }: { children: React.ReactNode }) {

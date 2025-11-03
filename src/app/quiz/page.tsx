@@ -5,10 +5,10 @@ export default function QuizPage() {
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
       <header className="mb-8 text-center">
         <h1 className="font-headline text-4xl font-bold tracking-tight">
-          Test Your Knowledge
+          Pon a Prueba tu Conocimiento
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
-          Reinforce your learning with interactive quizzes.
+          Refuerza tu aprendizaje con pruebas interactivas.
         </p>
       </header>
       <QuizInterface />

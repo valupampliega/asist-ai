@@ -88,9 +88,9 @@ export function QuizInterface() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Select a Topic</CardTitle>
+          <CardTitle>Selecciona un Tema</CardTitle>
           <CardDescription>
-            Choose a topic to test your knowledge on.
+            Elige un tema para poner a prueba tus conocimientos.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -118,7 +118,7 @@ export function QuizInterface() {
       <Card className="flex flex-col items-center justify-center p-12">
         <Loader className="mb-4 size-8 animate-spin text-primary" />
         <p className="text-lg text-muted-foreground">
-          Generating your quiz...
+          Generando tu prueba...
         </p>
       </Card>
     );
@@ -130,8 +130,8 @@ export function QuizInterface() {
       <Card>
         <CardHeader className="items-center text-center">
             <Award className={cn("size-12 mb-4", isSuccess ? "text-green-500" : "text-destructive")} />
-            <CardTitle className="text-2xl">Quiz Complete!</CardTitle>
-            <CardDescription>You scored</CardDescription>
+            <CardTitle className="text-2xl">¡Prueba Completada!</CardTitle>
+            <CardDescription>Obtuviste</CardDescription>
             <p className="text-4xl font-bold">{score} / {questions.length}</p>
         </CardHeader>
         <CardContent>
@@ -146,13 +146,13 @@ export function QuizInterface() {
                     <XCircle className="size-4 text-destructive" />
                   )}
                   <span className={cn(userAnswers[index] !== q.correctAnswer && "line-through text-muted-foreground")}>
-                    Your answer: {userAnswers[index]}
+                    Tu respuesta: {userAnswers[index]}
                   </span>
                 </div>
                 {userAnswers[index] !== q.correctAnswer && (
                   <div className="flex items-center gap-2 text-sm mt-1">
                     <CheckCircle className="size-4 text-green-500" />
-                    <span>Correct answer: {q.correctAnswer}</span>
+                    <span>Respuesta correcta: {q.correctAnswer}</span>
                   </div>
                 )}
               </li>
@@ -162,7 +162,7 @@ export function QuizInterface() {
         <CardFooter className="justify-center">
             <Button onClick={resetQuiz}>
                 <Repeat className="mr-2 size-4" />
-                Take Another Quiz
+                Hacer Otra Prueba
             </Button>
         </CardFooter>
       </Card>
@@ -175,7 +175,7 @@ export function QuizInterface() {
     <Card>
       <CardHeader>
         <Progress value={progress} className="mb-4" />
-        <CardTitle>Question {currentQuestionIndex + 1} of {questions.length}</CardTitle>
+        <CardTitle>Pregunta {currentQuestionIndex + 1} de {questions.length}</CardTitle>
         <CardDescription className="text-lg">{currentQuestion.question}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -204,7 +204,7 @@ export function QuizInterface() {
       </CardContent>
       <CardFooter>
         <Button onClick={handleNextQuestion} disabled={!selectedAnswer}>
-          {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Finish Quiz'}
+          {currentQuestionIndex < questions.length - 1 ? 'Siguiente Pregunta' : 'Finalizar Prueba'}
         </Button>
       </CardFooter>
     </Card>
