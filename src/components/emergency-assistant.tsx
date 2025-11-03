@@ -41,6 +41,13 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   const [isPending, startTransition] = useTransition();
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const [locale, setLocale] = useState('es');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setLocale(window.navigator.language);
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -56,7 +63,8 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
 
     startTransition(async () => {
       const result = await getEmergencyInstructionsAction({
-        prompt: prompt,
+        emergencyDescription: prompt,
+        locale: locale,
       });
 
       if (result.success && result.data) {
