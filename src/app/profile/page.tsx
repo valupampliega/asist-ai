@@ -31,8 +31,11 @@ export default function ProfilePage() {
     birthDate: '1995-08-20',
     address: 'Calle Falsa 123',
     phone: '600123456',
-    emergencyContact: 'Juan Pérez',
-    emergencyPhone: '600654321',
+    landline: '911234567',
+    medicalInsurance: 'Sanitas',
+    insuranceId: '0123456789',
+    bloodType: 'O+',
+    preexistingConditions: 'Ninguna',
   };
 
   return (
@@ -62,7 +65,7 @@ export default function ProfilePage() {
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Personales
               </h3>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Nombre y Apellido</Label>
                   <Input id="fullName" defaultValue={userData.fullName} />
@@ -71,12 +74,16 @@ export default function ProfilePage() {
                   <Label htmlFor="dni">DNI</Label>
                   <Input id="dni" defaultValue={userData.dni} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="birthDate">Fecha de Nacimiento</Label>
-                  <div className="relative">
-                    <Input id="birthDate" placeholder="dd/mm/aaaa" />
-                    <CalendarIcon className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="birthDate">Fecha de Nacimiento</Label>
+                <div className="relative">
+                  <Input
+                    id="birthDate"
+                    placeholder="dd/mm/aaaa"
+                    defaultValue={new Date(userData.birthDate).toLocaleDateString('es-ES')}
+                  />
+                  <CalendarIcon className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 </div>
               </div>
             </div>
@@ -85,45 +92,50 @@ export default function ProfilePage() {
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos de Contacto
               </h3>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="address">Domicilio</Label>
+                <Input id="address" defaultValue={userData.address} />
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="address">Domicilio</Label>
-                  <Input id="address" defaultValue={userData.address} />
+                  <Label htmlFor="phone">Teléfono Celular</Label>
+                  <Input id="phone" type="tel" defaultValue={userData.phone} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Teléfono</Label>
-                  <Input id="phone" type="tel" defaultValue={userData.phone} />
+                  <Label htmlFor="landline">Teléfono Fijo</Label>
+                  <Input id="landline" type="tel" defaultValue={userData.landline} />
                 </div>
               </div>
             </div>
 
             <div className="space-y-4">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Contacto de Emergencia
+                Datos Médicos
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="emergencyContact">Nombre</Label>
-                  <Input
-                    id="emergencyContact"
-                    defaultValue={userData.emergencyContact}
-                  />
+                  <Label htmlFor="medicalInsurance">Cobertura Médica</Label>
+                  <Input id="medicalInsurance" defaultValue={userData.medicalInsurance} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="emergencyPhone">Teléfono</Label>
-                  <Input
-                    id="emergencyPhone"
-                    type="tel"
-                    defaultValue={userData.emergencyPhone}
-                  />
+                  <Label htmlFor="insuranceId">Número de Afiliado</Label>
+                  <Input id="insuranceId" defaultValue={userData.insuranceId} />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bloodType">Grupo Sanguíneo</Label>
+                <Input id="bloodType" defaultValue={userData.bloodType} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="preexistingConditions">Condiciones Médicas Preexistentes</Label>
+                <Input id="preexistingConditions" defaultValue={userData.preexistingConditions} />
               </div>
             </div>
 
             <div className="pt-4">
-              <Button type="submit" size="lg" className="w-full h-12 text-base">
+              <Button type="submit" size="lg" className="w-full h-12 text-base" variant="secondary">
                 <Save className="mr-2" />
-                Guardar Cambios
+                Guardar Perfil
               </Button>
             </div>
           </form>
