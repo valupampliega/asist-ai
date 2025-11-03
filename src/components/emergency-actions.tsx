@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Phone, MessageSquareWarning, Hospital } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function EmergencyActions() {
   const { toast } = useToast();
@@ -50,8 +51,8 @@ export function EmergencyActions() {
             </a>
           </Button>
           <Button 
-            variant="outline" 
-            className="w-full h-12 text-base" 
+            variant="secondary" 
+            className={cn("w-full h-12 text-base", !isLoggedIn && "text-destructive")} 
             asChild
             disabled={!isLoggedIn}
             title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
