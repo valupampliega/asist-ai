@@ -218,7 +218,7 @@ export default function ProfilePage() {
                 <UserIcon className="h-12 w-12" />
               </AvatarFallback>
             </Avatar>
-            <h2 className="text-xl font-bold">{user?.displayName || 'Usuario'}</h2>
+            <h2 className="text-xl font-bold">Valentina</h2>
             <p className="text-sm text-muted-foreground">{user?.email}</p>
           </div>
 
