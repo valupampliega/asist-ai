@@ -178,7 +178,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
         </Card>
       ) : (
         <>
-          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto pr-2">
+          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto pr-2 no-scrollbar">
             <AnimatePresence>
               {messages.map((message, index) => (
                 <motion.div
