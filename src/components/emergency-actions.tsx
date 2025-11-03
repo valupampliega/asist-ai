@@ -39,7 +39,7 @@ export function EmergencyActions() {
   };
 
   return (
-    <Card>
+    <Card className="shadow-lg">
       <CardContent className="p-6">
         <h3 className="mb-1 font-headline text-xl font-bold">Acciones de Emergencia</h3>
         <p className="mb-4 text-muted-foreground">Acceso rápido a servicios críticos.</p>
