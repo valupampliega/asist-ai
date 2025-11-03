@@ -111,7 +111,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   }, [messages]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex flex-col">
       {messages.length === 0 ? (
         <Card className="overflow-hidden shadow-lg">
           <CardContent className="p-6">
@@ -177,8 +177,8 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           </CardContent>
         </Card>
       ) : (
-        <>
-          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto pr-2 no-scrollbar">
+        <div className="flex flex-col h-full">
+          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2">
             <AnimatePresence>
               {messages.map((message, index) => (
                 <motion.div
@@ -217,7 +217,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
               </motion.div>
             )}
           </div>
-          <div className="mt-4">
+          <div className="mt-auto">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                   <FormField
@@ -256,7 +256,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                 </form>
               </Form>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

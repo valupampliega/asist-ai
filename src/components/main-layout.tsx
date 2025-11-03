@@ -53,7 +53,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="flex-1 overflow-hidden">{children}</main>
+      <main className="flex-1 overflow-y-auto no-scrollbar">{children}</main>
       <div className="md:hidden">
         <BottomNav items={navItems} pathname={pathname} />
       </div>
