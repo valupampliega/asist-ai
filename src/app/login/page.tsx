@@ -57,10 +57,6 @@ export default function LoginPage() {
         setIsSignUp(false); // Switch to login view after successful sign up
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({
-          title: '¡Bienvenido de nuevo!',
-          description: 'Has iniciado sesión correctamente.',
-        });
         router.push('/');
       }
     } catch (error) {
