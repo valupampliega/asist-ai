@@ -4,71 +4,45 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset,
-} from '@/components/ui/sidebar';
-import {
   MessageCircle,
   BookOpen,
-  Award,
-  User,
+  Swords,
+  LogIn,
 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
+import { Button } from './ui/button';
 
 const navItems = [
-  { href: '/', label: 'Chat', icon: <MessageCircle /> },
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-  { href: '/quiz', label: 'Prueba', icon: <Award /> },
-  { href: '/profile', label: 'Perfil', icon: <User /> },
+  { href: '/', label: 'Chat', icon: <MessageCircle /> },
+  { href: '/quiz', label: 'Gamificación', icon: <Swords /> },
 ];
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="p-4">
+    <div className="flex h-dvh flex-col bg-background">
+      <header className="sticky top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-2 text-sidebar-foreground transition-colors hover:text-sidebar-accent-foreground"
+            className="flex items-center gap-2 text-foreground transition-colors hover:text-primary"
           >
             <AppLogo className="size-8" />
             <span className="font-headline text-xl font-semibold">AsistAI</span>
           </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <div className="flex h-dvh flex-col">
-          <main className="flex-1 overflow-y-auto">{children}</main>
-          <BottomNav items={navItems} />
+          <Button variant="ghost" asChild>
+            <Link href="/profile">
+              <LogIn className="mr-2" />
+              Iniciar Sesión
+            </Link>
+          </Button>
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+      </header>
+      <main className="flex-1 overflow-y-auto">{children}</main>
+      <BottomNav items={navItems} pathname={pathname} />
+    </div>
   );
 }

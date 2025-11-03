@@ -3,31 +3,17 @@ import { cn } from "@/lib/utils";
 export function AppLogo({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn("text-primary", className)}
     >
-      <path
-        d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3z"
-        fill="currentColor"
-        fillOpacity="0.2"
-      />
-      <path
-        d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 8v8m-4-4h8"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="group-hover:stroke-primary-foreground"
-      />
+      <rect width="40" height="40" rx="8" fill="currentColor" fillOpacity="0.1"/>
+      <path d="M20 13V27" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M13 20H27" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <g transform="translate(17, 23.5) scale(0.4)">
+        <text x="0" y="0" fill="currentColor" fontSize="10" fontFamily="sans-serif" textAnchor="middle" dominantBaseline="central" fontWeight="bold">AsistAI</text>
+      </g>
     </svg>
   );
 }

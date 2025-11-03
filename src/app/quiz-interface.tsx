@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader, Award, Repeat, CheckCircle, XCircle } from 'lucide-react';
+import { Loader, Award, Repeat, CheckCircle, XCircle, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
