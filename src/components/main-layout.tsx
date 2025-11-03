@@ -8,6 +8,7 @@ import {
   BookOpen,
   Swords,
   LogIn,
+  User,
 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
@@ -21,6 +22,7 @@ const navItems = [
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isLoggedIn = false; //TODO: Replace with real auth state
 
   return (
     <div className="flex h-dvh flex-col bg-background">
@@ -35,14 +37,22 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <Button variant="ghost" asChild>
             <Link href="/profile">
-              <LogIn className="mr-2" />
-              Iniciar Sesión
+              {isLoggedIn ? (
+                <User />
+              ) : (
+                <>
+                  <LogIn className="mr-2" />
+                  Iniciar Sesión
+                </>
+              )}
             </Link>
           </Button>
         </div>
       </header>
       <main className="flex-1 overflow-y-auto">{children}</main>
-      <BottomNav items={navItems} pathname={pathname} />
+      <div className="md:hidden">
+        <BottomNav items={navItems} pathname={pathname} />
+      </div>
     </div>
   );
 }
