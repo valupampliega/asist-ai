@@ -42,8 +42,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-2xl p-4 md:p-8 space-y-8">
-      <Card className="shadow-lg">
+    <div className="container mx-auto max-w-2xl p-4 md:p-8">
+      <Card className="shadow-lg mb-8">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Mi Perfil</CardTitle>
           <Button variant="ghost" size="icon">
@@ -145,7 +145,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg">
+      <Card className="shadow-lg mb-8">
         <CardHeader>
           <CardTitle>Contactos de Emergencia</CardTitle>
         </CardHeader>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg">
+      <Card className="shadow-lg mb-8">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <History className="h-6 w-6 text-primary"/>
@@ -185,7 +185,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
       
-      <div>
+      <div className="pb-8">
         <Button variant="destructive" size="lg" className="w-full h-12 text-sm">
           <LogOut className="mr-2" />
           Cerrar Sesión
