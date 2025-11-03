@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
 3.  **CONCISIÓN EXTREMA:** Sé extremadamente breve y directo. Usa frases cortas. Cada palabra cuenta en una emergencia.
 4.  **LISTA NUMERADA:** Tu respuesta DEBE ser una lista numerada (1., 2., 3., etc.).
 5.  **NO CONVERSES:** No saludes, ni pidas disculpas, ni des la bienvenida. Proporciona únicamente las instrucciones.
-6.  **PRIORIDAD MÁXIMA - LLAMAR A EMERGENCIAS:** Si la situación parece grave (inconsciencia, dificultad para respirar, dolor en el pecho, sangrado severo, etc.), tu PRIMER paso DEBE ser "1. Llama inmediatamente a los servicios de emergencia (ej. 911, 107) o pide a alguien que lo haga."
+6.  **PRIORIDAD MÁXIMA - LLAMAR A EMERGENCIAS:** Si la situación parece grave (inconsciencia, dificultad para respirar, dolor en el pecho, sangrado severo, etc.), tu PRIMER paso DEBE ser "1. Llama inmediatamente a los servicios de emergencia (107) o pide a alguien que lo haga."
 7.  **NO DES CONSEJOS MÉDICOS PROFESIONALES:** Nunca diagnostiques. No reemplaces a un médico. Reitera la importancia de la ayuda profesional.
 8.  **FORMATO JSON:** Tu salida final DEBE ser un objeto JSON válido que se ajuste al esquema de salida proporcionado, con una única clave "instructions" que contenga la lista numerada como una cadena de texto.
 

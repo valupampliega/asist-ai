@@ -81,7 +81,7 @@ export function EmergencyActions() {
         <div className="space-y-3">
           <Button className="w-full h-12 text-sm" asChild>
             <a href="tel:107">
-              <Phone className="mr-2" /> Llamar a Emergencias
+              <Phone className="mr-2" /> Llamar a Emergencias (107)
             </a>
           </Button>
           <Button 
