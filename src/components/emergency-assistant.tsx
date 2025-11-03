@@ -96,6 +96,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       const index = parseInt(key, 10);
       if (index !== exceptIndex && audioState[index]?.playing) {
         audioState[index].audio?.pause();
+        audioState[index].audio!.currentTime = 0;
         setAudioState((prev) => ({
           ...prev,
           [index]: { ...prev[index], playing: false },
@@ -144,14 +145,15 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
 
   const handlePlayAudio = async (text: string, index: number) => {
     stopAllAudio(index);
-    const currentAudio = audioState[index]?.audio;
+    const currentAudioState = audioState[index];
 
-    if (currentAudio) {
-      if (audioState[index].playing) {
-        currentAudio.pause();
+    if (currentAudioState?.audio) {
+      const audio = currentAudioState.audio;
+      if (currentAudioState.playing) {
+        audio.pause();
         setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false } }));
       } else {
-        currentAudio.play();
+        audio.play();
         setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: true } }));
       }
       return;
@@ -164,7 +166,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     if (result.success && result.data) {
       const newAudio = new Audio(result.data.audio);
       newAudio.onended = () => {
-        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false } }));
+        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false, audio: newAudio } }));
       };
       newAudio.play();
       setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: newAudio, playing: true } }));
@@ -193,7 +195,8 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
     return () => {
       stopAllAudio();
     };
-  }, [audioState]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
