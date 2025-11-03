@@ -61,7 +61,7 @@ export default function LoginPage() {
           title: '¡Bienvenido de nuevo!',
           description: 'Has iniciado sesión correctamente.',
         });
-        router.push('/profile');
+        router.push('/');
       }
     } catch (error) {
       const authError = error as AuthError;
