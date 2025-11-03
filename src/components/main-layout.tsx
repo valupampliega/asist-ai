@@ -10,6 +10,7 @@ import { Button } from './ui/button';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
@@ -73,11 +74,11 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <AppLogo className="size-8" />
             <span className="font-headline text-2xl font-semibold">AsistAI</span>
           </Link>
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="hover:bg-transparent">
             <Link href={isLoggedIn ? '/profile' : '/login'}>
               {isLoggedIn ? (
                 <>
-                  <User className="mr-2" />
+                  <User />
                   <span className="text-sm">{userName}</span>
                 </>
               ) : (
