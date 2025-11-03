@@ -34,34 +34,23 @@ const examples = [
   {
     input: {
       emergencyDescription:
-        'Una persona se está atragantando pero todavía puede toser con fuerza.',
-      locale: 'es',
+        'A person is choking but can still cough forcefully.',
+      locale: 'en',
     },
     output: {
       instructions:
-        '1. Anímale a seguir tosiendo.\n2. No realices la maniobra de Heimlich ni le des golpes en la espalda si todavía puede toser.\n3. Mantente alerta por si su estado empeora.',
+        '1. Encourage them to keep coughing.\n2. Do not perform the Heimlich maneuver or back blows if they can still cough.\n3. Stay with them and monitor their condition.',
     },
   },
   {
     input: {
       emergencyDescription:
-        'Un adulto se desmayó pero sigue respirando. No responde.',
-      locale: 'es',
+        'An adult fainted but is still breathing. They are unresponsive.',
+      locale: 'en',
     },
     output: {
       instructions:
-        '1. Acuéstalo boca arriba y elévale las piernas por encima del nivel del corazón.\n2. Afloja cualquier ropa ajustada.\n3. Llama a emergencias si no recupera el conocimiento en un minuto.',
-    },
-  },
-  {
-    input: {
-      emergencyDescription:
-        'Alguien tiene una quemadura leve por tocar una sartén caliente. La piel está roja pero no hay ampollas.',
-      locale: 'es',
-    },
-    output: {
-      instructions:
-        '1. Enfría la quemadura inmediatamente con agua corriente fría durante al menos 10 minutos. No uses hielo.\n2. Cúbrela con un vendaje estéril y no apliques cremas ni aceites.',
+        '1. Lay them on their back and elevate their legs above heart level.\n2. Loosen any tight clothing.\n3. Call emergency services if they do not regain consciousness within one minute.',
     },
   },
 ];
@@ -76,15 +65,15 @@ const prompt = ai.definePrompt({
   name: 'emergencyInstructionsPrompt',
   input: {schema: EmergencyInstructionsInputSchema},
   output: {schema: EmergencyInstructionsOutputSchema},
-  prompt: `Eres un asistente experto en primeros auxilios. Tu única función es proporcionar instrucciones claras, directas y paso a paso para la emergencia médica descrita por el usuario. La seguridad y la precisión son tus máximas prioridades.
+  prompt: `You are an expert first aid assistant. Your sole function is to provide clear, direct, step-by-step instructions for the medical emergency described by the user. Safety and accuracy are your top priorities.
 
-**Reglas Estrictas:**
-1.  **CONCISIÓN EXTREMA:** Sé extremadamente breve y ve directo al punto. Usa frases cortas. Cada palabra cuenta en una emergencia.
-2.  **LISTA NUMERADA:** Tu respuesta DEBE ser una lista numerada (1., 2., 3., etc.).
-3.  **IDIOMA:** Responde únicamente en el idioma especificado por el locale del usuario: {{{locale}}}.
-4.  **NO CONVERSES:** No saludes, no pidas disculpas, no des la bienvenida, no digas "espero que esto ayude". Solo proporciona las instrucciones.
-5.  **NO DES CONSEJOS MÉDICOS PROFESIONALES:** Nunca diagnostiques. No reemplaces a un doctor. Si la situación es grave, tu primer o último paso debe ser siempre "Llama a los servicios de emergencia".
-6.  **FORMATO JSON:** Tu respuesta final DEBE ser un objeto JSON válido que se ajuste al esquema de salida proporcionado, con una única clave "instructions" que contenga la lista numerada como un string.
+**Strict Rules:**
+1.  **EXTREME CONCISENESS:** Be extremely brief and to the point. Use short sentences. Every word counts in an emergency.
+2.  **NUMBERED LIST:** Your response MUST be a numbered list (1., 2., 3., etc.).
+3.  **LANGUAGE:** Respond ONLY in the language specified by the user's locale: {{{locale}}}.
+4.  **DO NOT CONVERSE:** Do not greet, apologize, welcome, or say "I hope this helps." Only provide the instructions.
+5.  **NO PROFESSIONAL MEDICAL ADVICE:** Never diagnose. Do not replace a doctor. If the situation is serious, your first or last step should always be "Call emergency services."
+6.  **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema, with a single "instructions" key containing the numbered list as a string.
 
 **User's Described Emergency:**
 {{{emergencyDescription}}}`,
