@@ -3,17 +3,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  BookOpen,
-  Gamepad2,
-  LogIn,
-  User,
-  Loader2,
-} from 'lucide-react';
+import { BookOpen, Gamepad2, LogIn, User, Loader2 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
 import { Button } from './ui/button';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
@@ -21,37 +17,45 @@ const navItems = [
 ];
 
 const centerNavItem = {
-    href: '/',
-    label: 'Chat',
-    icon: (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
-    ),
-  };
+  href: '/',
+  label: 'Chat',
+  icon: (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  ),
+};
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'userProgress', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile, isLoading: isProfileLoading } =
+    useDoc<UserProfile>(userProfileRef);
+
   const isLoggedIn = !isUserLoading && !!user;
-  const userName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Usuario';
 
-  const bottomNavItems = [
-        navItems[0],
-        centerNavItem,
-        navItems[1],
-      ];
+  const userName =
+    userProfile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Usuario';
 
-  if (isUserLoading) {
+  const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
+
+  if (isUserLoading || (isLoggedIn && isProfileLoading)) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-background">
         <Loader2 className="size-8 animate-spin text-primary" />
@@ -71,7 +75,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <span className="font-headline text-2xl font-semibold">AsistAI</span>
           </Link>
           <Button variant="ghost" asChild>
-            <Link href={isLoggedIn ? "/profile" : "/login"}>
+            <Link href={isLoggedIn ? '/profile' : '/login'}>
               {isLoggedIn ? (
                 <>
                   <User className="mr-2" />
@@ -87,7 +91,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">{children}</main>
+      <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">
+        {children}
+      </main>
       <div className="md:hidden">
         <BottomNav items={bottomNavItems} pathname={pathname} />
       </div>
