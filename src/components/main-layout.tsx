@@ -74,6 +74,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <Link href={isLoggedIn ? "/profile" : "/login"}>
               {isLoggedIn ? (
                 <>
+                  <User className="mr-2" />
                   <span className="text-sm">{userName}</span>
                 </>
               ) : (
