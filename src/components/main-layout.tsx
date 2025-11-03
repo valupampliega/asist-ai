@@ -16,12 +16,92 @@ import { Button } from './ui/button';
 
 const navItems = [
   { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-  { href: '/', label: 'Chat', icon: (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-8">
-      <path d="M16 28C23.732 28 30 21.732 30 14C30 6.26801 23.732 0 16 0C8.26801 0 2 6.26801 2 14C2 16.9373 3.01633 19.6053 4.71358 21.7136C4.94582 22.0188 5.02638 22.426 4.93188 22.8123L4.01322 26.9868C3.76634 28.1408 4.85918 29.2337 6.01322 28.9868L10.1877 28.0681C10.574 27.9736 10.9812 28.0542 11.2864 28.2864C12.8719 29.3512 14.3947 30 16 30Z" fill="currentColor" fillOpacity="0.1"/>
-      <path d="M16 28C23.732 28 30 21.732 30 14C30 6.26801 23.732 0 16 0C8.26801 0 2 6.26801 2 14C2 16.9373 3.01633 19.6053 4.71358 21.7136C4.94582 22.0188 5.02638 22.426 4.93188 22.8123L4.01322 26.9868C3.76634 28.1408 4.85918 29.2337 6.01322 28.9868L10.1877 28.0681C10.574 27.9736 10.9812 28.0542 11.2864 28.2864C12.8719 29.3512 14.3947 30 16 30Z" stroke="currentColor" strokeWidth="2"/>
-    </svg>
-  ) },
+  {
+    href: '/',
+    label: '',
+    icon: (
+      <svg
+        viewBox="0 0 88 88"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="size-20"
+      >
+        <g filter="url(#filter0_d_1_1234)">
+          <circle cx="44" cy="40" r="36" fill="hsl(var(--background))" />
+          <circle
+            cx="44"
+            cy="40"
+            r="35.5"
+            stroke="hsl(var(--border))"
+            strokeOpacity="0.5"
+          />
+        </g>
+        <path
+          d="M44 84C66.0914 84 84 66.0914 84 44C84 21.9086 66.0914 4 44 4C21.9086 4 4 21.9086 4 44C4 51.5224 6.34798 58.4235 10.158 64.0191C10.6358 64.7335 10.7963 65.5999 10.6121 66.4389L8.13674 78.0772C7.55018 80.8931 10.1069 83.4498 12.9228 82.8633L24.5611 80.3879C25.4001 80.2037 26.2665 80.3642 26.9809 80.842C31.5765 83.652 37.4776 85.5 44 85.5"
+          transform="translate(0, -5)"
+          stroke="hsl(var(--primary))"
+          strokeWidth="2"
+        >
+          <animate
+            attributeName="stroke-dasharray"
+            from="0 250"
+            to="250 0"
+            dur="2s"
+            repeatCount="1"
+          />
+        </path>
+        <text
+          x="44"
+          y="38"
+          textAnchor="middle"
+          dy=".3em"
+          fill="hsl(var(--primary))"
+          fontSize="18"
+          fontFamily="inherit"
+          fontWeight="bold"
+        >
+          Chat
+        </text>
+        <defs>
+          <filter
+            id="filter0_d_1_1234"
+            x="0"
+            y="0"
+            width="88"
+            height="88"
+            filterUnits="userSpaceOnUse"
+            colorInterpolationFilters="sRGB"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feColorMatrix
+              in="SourceAlpha"
+              type="matrix"
+              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+              result="hardAlpha"
+            />
+            <feOffset dy="4" />
+            <feGaussianBlur stdDeviation="4" />
+            <feComposite in2="hardAlpha" operator="out" />
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"
+            />
+            <feBlend
+              mode="normal"
+              in2="BackgroundImageFix"
+              result="effect1_dropShadow_1_1234"
+            />
+            <feBlend
+              mode="normal"
+              in="SourceGraphic"
+              in2="effect1_dropShadow_1_1234"
+              result="shape"
+            />
+          </filter>
+        </defs>
+      </svg>
+    ),
+  },
   { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
 ];
 

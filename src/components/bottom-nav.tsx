@@ -36,15 +36,12 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               <div
                 className={cn(
                   'flex items-center justify-center',
-                  isCenterButton
-                    ? 'size-20 rounded-full border bg-background shadow-lg'
-                    : 'rounded-full p-3'
+                  !isCenterButton && 'rounded-full p-3'
                 )}
               >
                 <div
                   className={cn(
                     '[&>svg]:size-6',
-                    isCenterButton && '[&>svg]:size-8',
                     isCenterButton && 'text-primary'
                   )}
                 >
@@ -54,7 +51,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               <span
                 className={cn(
                   'text-xs font-medium',
-                  isCenterButton ? 'text-primary' : ''
+                  isCenterButton && item.label ? 'text-primary' : ''
                 )}
               >
                 {item.label}
