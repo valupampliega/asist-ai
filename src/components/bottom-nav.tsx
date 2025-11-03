@@ -17,8 +17,8 @@ interface BottomNavProps {
 
 export function BottomNav({ items, pathname }: BottomNavProps) {
   return (
-    <nav className="sticky bottom-0 z-10 block border-t bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center justify-around">
+    <nav className="sticky bottom-0 z-10 block border-t border-border bg-card/80 backdrop-blur-sm">
+      <div className="mx-auto grid h-20 max-w-md grid-cols-3 items-center justify-around">
         {items.map((item) => (
           <Link
             href={item.href}
