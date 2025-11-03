@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mic, Loader, Heart, Wind, ShieldAlert, User, Sparkles } from 'lucide-react';
+import { Mic, Loader, Heart, Wind, ShieldAlert, User, Sparkles, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -169,38 +169,40 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="relative mt-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6">
           <FormField
             control={form.control}
             name="prompt"
             render={({ field }) => (
               <FormItem>
-                <FormControl>
-                  <Textarea
-                    placeholder={messages.length > 0 ? 'Describe tu emergencia...' : "Ej: 'Alguien no responde y no respira'"}
-                    className="min-h-[80px] resize-none pr-16"
-                    {...field}
-                    disabled={isPending}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            form.handleSubmit(onSubmit)();
-                        }
-                    }}
-                  />
-                </FormControl>
-                <FormMessage className={cn(messages.length === 0 && "absolute bottom-2 left-3")} />
+                <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
+                  <FormControl>
+                    <Textarea
+                      placeholder="Describe tu emergencia..."
+                      className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                      {...field}
+                      disabled={isPending}
+                      onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              form.handleSubmit(onSubmit)();
+                          }
+                      }}
+                    />
+                  </FormControl>
+                  <Button
+                    type="submit"
+                    size="icon"
+                    className="w-11 h-11 rounded-full flex-shrink-0"
+                    disabled={isPending || !field.value}
+                  >
+                    <Send className="size-5" />
+                  </Button>
+                </div>
+                <FormMessage />
               </FormItem>
             )}
           />
-          <Button 
-            type="submit" 
-            size="icon" 
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full" 
-            disabled={isPending}
-          >
-            <Mic className="size-5" />
-          </Button>
         </form>
       </Form>
     </div>
