@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
 import { useUser } from '@/firebase';
 
 type NavItem = {
@@ -17,7 +16,7 @@ interface BottomNavProps {
   pathname: string;
 }
 
-export function BottomNav({ items, pathname }: BottomNavProps) {
+export function BottomNav({ items }: BottomNavProps) {
   const { user, isUserLoading } = useUser();
   const isLoggedIn = !isUserLoading && !!user;
   const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
@@ -28,7 +27,6 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
       <div className={cn("mx-auto grid h-16 max-w-md items-center justify-around", navGridCols)}>
         {items.map((item, index) => {
-          const isActive = pathname === item.href;
           const isCenterButton = index === centerButtonIndex;
           
           let href = item.href;
@@ -56,10 +54,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
             <Link
               href={href}
               key={item.href}
-              className={cn(
-                'flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
-                isActive ? 'text-foreground font-medium' : 'hover:text-foreground'
-              )}
+              className='flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors hover:text-foreground'
             >
               <div className="[&>svg]:size-6">{item.icon}</div>
               <span className="text-xs">{item.label}</span>
