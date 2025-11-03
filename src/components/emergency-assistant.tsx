@@ -111,7 +111,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   }, [messages]);
 
   return (
-    <div className="space-y-6">
+    <div className="flex h-full flex-col">
       {messages.length === 0 ? (
         <Card className="overflow-hidden shadow-lg">
           <CardContent className="p-6">
@@ -177,82 +177,86 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           </CardContent>
         </Card>
       ) : (
-        <div ref={chatContainerRef} className="space-y-4 max-h-[calc(100vh-250px)] overflow-y-auto pr-2">
-          <AnimatePresence>
-            {messages.map((message, index) => (
+        <>
+          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto pr-2">
+            <AnimatePresence>
+              {messages.map((message, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                    <CardContent className="p-4 flex items-start gap-3">
+                      {message.role === 'assistant' && <AssistantIcon />}
+                      <div className="prose prose-sm dark:prose-invert max-w-none pt-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            {isPending && (
               <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
               >
-                <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
-                  <CardContent className="p-4 flex items-start gap-3">
-                    {message.role === 'assistant' && <AssistantIcon />}
-                    <div className="prose prose-sm dark:prose-invert max-w-none pt-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                <Card className="bg-muted shadow-lg">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <AssistantIcon />
+                      <Loader className="size-4 animate-spin" />
+                      <span className="text-sm text-muted-foreground">
+                        Pensando...
+                      </span>
+                    </div>
                   </CardContent>
                 </Card>
               </motion.div>
-            ))}
-          </AnimatePresence>
-           {isPending && (
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-            >
-              <Card className="bg-muted shadow-lg">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <AssistantIcon />
-                    <Loader className="size-4 animate-spin" />
-                    <span className="text-sm text-muted-foreground">
-                      Pensando...
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-           <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="sticky bottom-4">
-                <FormField
-                  control={form.control}
-                  name="prompt"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
-                        <FormControl>
-                          <Textarea
-                            placeholder="Describe tu emergencia..."
-                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
-                            {...field}
-                            disabled={isPending}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    form.handleSubmit(onSubmit)();
-                                }
-                            }}
-                          />
-                        </FormControl>
-                        <Button
-                          type="submit"
-                          size="icon"
-                          className="w-11 h-11 rounded-full flex-shrink-0"
-                          disabled={isPending || !field.value}
-                        >
-                          <Mic className="size-5" />
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </form>
-            </Form>
-        </div>
+            )}
+          </div>
+          <div className="mt-4">
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)}>
+                  <FormField
+                    control={form.control}
+                    name="prompt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
+                          <FormControl>
+                            <Textarea
+                              placeholder="Describe tu emergencia..."
+                              className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                              {...field}
+                              disabled={isPending}
+                              onKeyDown={(e) => {
+                                  if (e.key === 'Enter' && !e.shiftKey) {
+                                      e.preventDefault();
+                                      form.handleSubmit(onSubmit)();
+                                  }
+                              }}
+                            />
+                          </FormControl>
+                          <Button
+                            type="submit"
+                            size="icon"
+                            className="w-11 h-11 rounded-full flex-shrink-0"
+                            disabled={isPending || !field.value}
+                          >
+                            <Mic className="size-5" />
+                          </Button>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </form>
+              </Form>
+          </div>
+        </>
       )}
     </div>
   );

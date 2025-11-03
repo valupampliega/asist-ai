@@ -9,13 +9,15 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   return (
-    <div className="container mx-auto max-w-4xl p-4 md:p-8 flex flex-col h-full">
-      <div className="grid grid-cols-1 md:grid-cols-3 md:gap-8">
-        <div className="md:col-span-2">
-          <EmergencyAssistant messages={messages} setMessages={setMessages} />
-        </div>
-        <div className="mt-8 md:mt-0">
-          <EmergencyActions />
+    <div className="flex-1 overflow-hidden p-4 md:p-8">
+      <div className="container mx-auto h-full max-w-4xl">
+        <div className="grid h-full grid-cols-1 gap-8 md:grid-cols-3">
+          <div className="flex h-full flex-col md:col-span-2">
+            <EmergencyAssistant messages={messages} setMessages={setMessages} />
+          </div>
+          <div className="mt-8 md:mt-0">
+            <EmergencyActions />
+          </div>
         </div>
       </div>
     </div>
