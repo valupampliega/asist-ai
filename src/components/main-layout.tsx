@@ -44,7 +44,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <header className="sticky top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-16">
+      <header className="fixed top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-16">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link
             href="/"
@@ -70,7 +70,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="flex-1 overflow-y-auto no-scrollbar pb-20 md:pb-0">{children}</main>
+      <main className="flex-1 overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">{children}</main>
       <div className="md:hidden">
         <BottomNav items={navItems} pathname={pathname} />
       </div>
