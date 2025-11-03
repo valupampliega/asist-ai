@@ -58,11 +58,11 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               key={item.href}
               className={cn(
                 'flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors',
-                isActive ? 'text-primary' : 'hover:text-foreground'
+                isActive ? 'text-foreground font-medium' : 'hover:text-foreground'
               )}
             >
               <div className="[&>svg]:size-6">{item.icon}</div>
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className="text-xs">{item.label}</span>
             </Link>
           );
         })}
