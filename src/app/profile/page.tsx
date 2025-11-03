@@ -1,6 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useForm, useFieldArray, SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { auth } from '@/firebase/config';
+import {
+  getUserProgress,
+  updateUserProfile,
+  addEmergencyContact,
+  removeEmergencyContact,
+} from '@/lib/firestore';
+import type { UserProfile, EmergencyContact } from '@/lib/types';
 import {
   Avatar,
   AvatarFallback,
@@ -15,6 +26,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 import {
   Calendar as CalendarIcon,
   Save,
@@ -23,31 +35,171 @@ import {
   PlusCircle,
   History,
   LogOut,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+
+const profileSchema = z.object({
+  profile: z.object({
+    fullName: z.string().min(1, 'El nombre es requerido'),
+    dni: z.string(),
+    dateOfBirth: z.string(),
+    address: z.string(),
+    mobilePhone: z.string(),
+    landlinePhone: z.string(),
+    healthInsurance: z.string(),
+    insuranceMemberId: z.string(),
+    bloodType: z.string(),
+    preExistingCondition: z.string(),
+  }),
+  emergencyContacts: z.array(
+    z.object({
+      name: z.string().min(1, 'El nombre es requerido'),
+      phone: z.string().min(1, 'El teléfono es requerido'),
+    })
+  ),
+});
+
+type ProfileFormData = z.infer<typeof profileSchema>;
+
+const newContactSchema = z.object({
+  name: z.string().min(1, 'El nombre es requerido'),
+  phone: z.string().min(1, 'El teléfono es requerido'),
+});
+type NewContactFormData = z.infer<typeof newContactSchema>;
 
 export default function ProfilePage() {
-  // Mock data for a logged-in user
-  const userData = {
-    name: 'Valentina',
-    email: 'valentinapampliega@hotmail.com',
-    fullName: 'Valentina Pampliega',
-    dni: '12345678A',
-    birthDate: '1995-08-20',
-    address: 'Calle Falsa 123',
-    phone: '600123456',
-    landline: '911234567',
-    medicalInsurance: 'Sanitas',
-    insuranceId: '0123456789',
-    bloodType: 'O+',
-    preexistingConditions: 'Ninguna',
-  };
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
 
-  const [formattedBirthDate, setFormattedBirthDate] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      profile: {
+        fullName: '',
+        dni: '',
+        dateOfBirth: '',
+        address: '',
+        mobilePhone: '',
+        landlinePhone: '',
+        healthInsurance: '',
+        insuranceMemberId: '',
+        bloodType: '',
+        preExistingCondition: '',
+      },
+      emergencyContacts: [],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'emergencyContacts',
+  });
+
+  const {
+    register: registerNewContact,
+    handleSubmit: handleSubmitNewContact,
+    reset: resetNewContact,
+    formState: { errors: newContactErrors },
+  } = useForm<NewContactFormData>({
+    resolver: zodResolver(newContactSchema),
+  });
 
   useEffect(() => {
-    // This ensures date formatting only happens on the client, avoiding hydration errors.
-    setFormattedBirthDate(new Date(userData.birthDate).toLocaleDateString('es-ES'));
-  }, [userData.birthDate]);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        const userProgress = await getUserProgress(currentUser.uid);
+        if (userProgress) {
+          reset({
+            profile: userProgress.profile,
+            emergencyContacts: userProgress.emergencyContacts || [],
+          });
+        }
+      } else {
+        setUser(null);
+        // Opcional: Redirigir a la página de login si no hay usuario
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, [reset]);
+
+  const handleProfileSave: SubmitHandler<ProfileFormData> = async (data) => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      await updateUserProfile(user.uid, data.profile);
+      toast({
+        title: 'Perfil guardado',
+        description: 'Tu información ha sido actualizada correctamente.',
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al guardar',
+        description: 'No se pudo actualizar tu perfil. Inténtalo de nuevo.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleAddContact: SubmitHandler<NewContactFormData> = async (data) => {
+    if (!user) return;
+    const newContact: EmergencyContact = { name: data.name, phone: data.phone };
+    try {
+      await addEmergencyContact(user.uid, newContact);
+      append(newContact);
+      resetNewContact({ name: '', phone: '' });
+      toast({
+        title: 'Contacto añadido',
+        description: `${data.name} ha sido añadido a tus contactos de emergencia.`,
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al añadir contacto',
+        description: 'No se pudo añadir el contacto. Inténtalo de nuevo.',
+      });
+    }
+  };
+
+  const handleRemoveContact = async (index: number) => {
+    if (!user) return;
+    const contactToRemove = fields[index];
+    try {
+      await removeEmergencyContact(user.uid, contactToRemove);
+      remove(index);
+      toast({
+        title: 'Contacto eliminado',
+        description: `${contactToRemove.name} ha sido eliminado de tus contactos de emergencia.`,
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al eliminar contacto',
+        description: 'No se pudo eliminar el contacto. Inténtalo de nuevo.',
+      });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto max-w-2xl p-4 md:p-8 flex justify-center items-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto max-w-2xl p-4 md:p-8">
@@ -62,16 +214,16 @@ export default function ProfilePage() {
         <CardContent>
           <div className="flex flex-col items-center space-y-2 pb-8 pt-4">
             <Avatar className="h-24 w-24">
-              <AvatarImage src="/placeholder-user.jpg" alt={userData.name} />
+              <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'Usuario'} />
               <AvatarFallback>
                 <UserIcon className="h-12 w-12" />
               </AvatarFallback>
             </Avatar>
-            <h2 className="text-xl font-bold">{userData.name}</h2>
-            <p className="text-sm text-muted-foreground">{userData.email}</p>
+            <h2 className="text-xl font-bold">{user?.displayName || 'Usuario'}</h2>
+            <p className="text-sm text-muted-foreground">{user?.email}</p>
           </div>
 
-          <form>
+          <form onSubmit={handleSubmit(handleProfileSave)}>
             <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Personales
@@ -79,22 +231,22 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Nombre y Apellido</Label>
-                  <Input id="fullName" defaultValue={userData.fullName} />
+                  <Input id="fullName" {...register('profile.fullName')} />
+                  {errors.profile?.fullName && <p className="text-destructive text-xs">{errors.profile.fullName.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="dni">DNI</Label>
-                  <Input id="dni" defaultValue={userData.dni} />
+                  <Input id="dni" {...register('profile.dni')} />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="birthDate">Fecha de Nacimiento</Label>
+                <Label htmlFor="dateOfBirth">Fecha de Nacimiento</Label>
                 <div className="relative">
                   <Input
-                    id="birthDate"
-                    placeholder="dd/mm/aaaa"
-                    defaultValue={formattedBirthDate}
+                    id="dateOfBirth"
+                    type="date"
+                    {...register('profile.dateOfBirth')}
                   />
-                  <CalendarIcon className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 </div>
               </div>
             </div>
@@ -105,16 +257,16 @@ export default function ProfilePage() {
               </h3>
               <div className="space-y-2">
                 <Label htmlFor="address">Domicilio</Label>
-                <Input id="address" defaultValue={userData.address} />
+                <Input id="address" {...register('profile.address')} />
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Teléfono Celular</Label>
-                  <Input id="phone" type="tel" defaultValue={userData.phone} />
+                  <Label htmlFor="mobilePhone">Teléfono Celular</Label>
+                  <Input id="mobilePhone" type="tel" {...register('profile.mobilePhone')} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="landline">Teléfono Fijo</Label>
-                  <Input id="landline" type="tel" defaultValue={userData.landline} />
+                  <Label htmlFor="landlinePhone">Teléfono Fijo</Label>
+                  <Input id="landlinePhone" type="tel" {...register('profile.landlinePhone')} />
                 </div>
               </div>
             </div>
@@ -125,28 +277,28 @@ export default function ProfilePage() {
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="medicalInsurance">Cobertura Médica</Label>
-                  <Input id="medicalInsurance" defaultValue={userData.medicalInsurance} />
+                  <Label htmlFor="healthInsurance">Cobertura Médica</Label>
+                  <Input id="healthInsurance" {...register('profile.healthInsurance')} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="insuranceId">Número de Afiliado</Label>
-                  <Input id="insuranceId" defaultValue={userData.insuranceId} />
+                  <Label htmlFor="insuranceMemberId">Número de Afiliado</Label>
+                  <Input id="insuranceMemberId" {...register('profile.insuranceMemberId')} />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="bloodType">Grupo Sanguíneo</Label>
-                <Input id="bloodType" defaultValue={userData.bloodType} />
+                <Input id="bloodType" {...register('profile.bloodType')} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="preexistingConditions">Condiciones Médicas Preexistentes</Label>
-                <Input id="preexistingConditions" defaultValue={userData.preexistingConditions} />
+                <Label htmlFor="preExistingCondition">Condiciones Médicas Preexistentes</Label>
+                <Input id="preExistingCondition" {...register('profile.preExistingCondition')} />
               </div>
             </div>
 
             <div className="pt-4">
-              <Button type="submit" size="lg" className="w-full h-12 text-sm">
-                <Save className="mr-2" />
-                Guardar Perfil
+              <Button type="submit" size="lg" className="w-full h-12 text-sm" disabled={isSaving}>
+                {isSaving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
+                {isSaving ? 'Guardando...' : 'Guardar Perfil'}
               </Button>
             </div>
           </form>
@@ -158,17 +310,36 @@ export default function ProfilePage() {
           <CardTitle>Contactos de Emergencia</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground text-sm mb-4 border-b pb-4">No has añadido contactos.</p>
-          <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+          <div className="space-y-4">
+            {fields.length > 0 ? (
+              fields.map((contact, index) => (
+                <div key={contact.id} className="flex items-center justify-between p-2 rounded-md border">
+                  <div>
+                    <p className="font-medium text-sm">{contact.name}</p>
+                    <p className="text-xs text-muted-foreground">{contact.phone}</p>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => handleRemoveContact(index)}>
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              ))
+            ) : (
+              <p className="text-muted-foreground text-sm text-center py-2">No has añadido contactos.</p>
+            )}
+          </div>
+          
+          <form onSubmit={handleSubmitNewContact(handleAddContact)} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 mt-6 pt-4 border-t">
             <div className="space-y-1">
               <Label htmlFor="contactName" className="text-xs">Nombre</Label>
-              <Input id="contactName" placeholder="Ej: Mamá" />
+              <Input id="contactName" placeholder="Ej: Mamá" {...registerNewContact('name')} />
+              {newContactErrors.name && <p className="text-destructive text-xs">{newContactErrors.name.message}</p>}
             </div>
             <div className="space-y-1">
               <Label htmlFor="contactPhone" className="text-xs">Teléfono</Label>
-              <Input id="contactPhone" type="tel" placeholder="1122334455" />
+              <Input id="contactPhone" type="tel" placeholder="1122334455" {...registerNewContact('phone')} />
+              {newContactErrors.phone && <p className="text-destructive text-xs">{newContactErrors.phone.message}</p>}
             </div>
-            <Button variant="outline" size="icon" className="h-10 w-10 text-primary border-primary hover:bg-primary/10">
+            <Button type="submit" variant="outline" size="icon" className="h-10 w-10 text-primary border-primary hover:bg-primary/10">
               <PlusCircle className="h-5 w-5" />
               <span className="sr-only">Añadir contacto</span>
             </Button>
@@ -194,7 +365,7 @@ export default function ProfilePage() {
       </Card>
       
       <div>
-        <Button variant="destructive" size="lg" className="w-full h-12 text-sm">
+        <Button variant="destructive" size="lg" className="w-full h-12 text-sm" onClick={() => auth.signOut()}>
           <LogOut className="mr-2" />
           Cerrar Sesión
         </Button>
@@ -202,3 +373,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
