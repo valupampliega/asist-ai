@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import {
   Avatar,
   AvatarFallback,
@@ -41,6 +42,13 @@ export default function ProfilePage() {
     preexistingConditions: 'Ninguna',
   };
 
+  const [formattedBirthDate, setFormattedBirthDate] = useState('');
+
+  useEffect(() => {
+    // This ensures date formatting only happens on the client, avoiding hydration errors.
+    setFormattedBirthDate(new Date(userData.birthDate).toLocaleDateString('es-ES'));
+  }, [userData.birthDate]);
+
   return (
     <div className="container mx-auto max-w-2xl p-4 md:p-8">
       <Card className="shadow-lg mb-8">
@@ -63,8 +71,8 @@ export default function ProfilePage() {
             <p className="text-sm text-muted-foreground">{userData.email}</p>
           </div>
 
-          <form className="space-y-8">
-            <div className="space-y-4">
+          <form>
+            <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Personales
               </h3>
@@ -84,14 +92,14 @@ export default function ProfilePage() {
                   <Input
                     id="birthDate"
                     placeholder="dd/mm/aaaa"
-                    defaultValue={new Date(userData.birthDate).toLocaleDateString('es-ES')}
+                    defaultValue={formattedBirthDate}
                   />
                   <CalendarIcon className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos de Contacto
               </h3>
@@ -111,7 +119,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Datos Médicos
               </h3>
