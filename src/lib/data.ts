@@ -13,7 +13,7 @@ import type { Game, Scenario, QuizTopic } from './types';
 
 export const learningContent = [
   {
-    title: 'RCP en Adultos',
+    title: 'Instrucciones de RCP',
     icon: React.createElement(HeartPulse),
     shortDescription: 'Compresiones torácicas solo con las manos.',
     description:
@@ -30,7 +30,7 @@ export const learningContent = [
     note: 'Esta guía es para RCP solo con las manos en adultos. Los procedimientos para niños y lactantes varían. La capacitación formal es altamente recomendada.',
   },
   {
-    title: 'Atragantamiento en Adultos (Consciente)',
+    title: 'Asfixia / Atragantamiento',
     icon: React.createElement(ShieldAlert),
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
@@ -63,7 +63,7 @@ export const learningContent = [
     note: 'La persona puede sentirse confundida o somnolienta después de la convulsión. Quédese con ella hasta que esté completamente alerta.',
   },
   {
-    title: 'Desmayo (Síncope)',
+    title: 'Desmayo',
     icon: React.createElement(UserRound),
     shortDescription: 'Respondiendo a una breve pérdida de conciencia.',
     description:
