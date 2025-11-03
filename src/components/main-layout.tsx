@@ -45,14 +45,7 @@ function AuthAwareLayout({ children }: { children: React.ReactNode }) {
   const isLoggedIn = !isUserLoading && !!user;
   const userName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Usuario';
 
-  const bottomNavItems = isLoggedIn
-    ? [
-        navItems[0],
-        centerNavItem,
-        navItems[1],
-        { href: '/profile', label: 'Perfil', icon: <User /> },
-      ]
-    : [
+  const bottomNavItems = [
         navItems[0],
         centerNavItem,
         navItems[1],

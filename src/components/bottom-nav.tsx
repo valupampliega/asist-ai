@@ -22,12 +22,14 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
   const isLoggedIn = !isUserLoading && !!user;
   const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
 
+  const centerButtonIndex = items.findIndex(item => item.href === '/');
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
-      <div className={cn("mx-auto grid h-20 max-w-md items-center justify-around", navGridCols)}>
-        {items.map((item) => {
+      <div className={cn("mx-auto grid h-16 max-w-md items-center justify-around", navGridCols)}>
+        {items.map((item, index) => {
           const isActive = pathname === item.href;
-          const isCenterButton = item.href === '/';
+          const isCenterButton = index === centerButtonIndex;
           
           let href = item.href;
           if (item.href === '/profile' && !isLoggedIn) {
@@ -37,9 +39,9 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
           if (isCenterButton) {
             return (
               <div key={item.href} className="relative flex justify-center">
-                <Link
+                 <Link
                   href={href}
-                  className="absolute -translate-y-6 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-2 border-primary/50 bg-card shadow-lg"
+                  className="absolute -translate-y-8 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-4 border-background bg-card shadow-lg"
                 >
                   <div className="text-primary [&>svg]:size-8">{item.icon}</div>
                   <span className="text-xs font-medium text-primary">
