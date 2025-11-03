@@ -70,10 +70,12 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="flex-1 overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">{children}</main>
-      <div className="md:hidden">
-        <BottomNav items={navItems} pathname={pathname} />
-      </div>
+      <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">{children}</main>
+      {pathname !== '/profile' && (
+        <div className="md:hidden">
+          <BottomNav items={navItems} pathname={pathname} />
+        </div>
+      )}
     </div>
   );
 }
