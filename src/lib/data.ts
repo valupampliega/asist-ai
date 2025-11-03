@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeartPulse, Wind, ShieldAlert, UserRound } from 'lucide-react';
+import { HeartPulse, Zap, ShieldAlert, UserRound } from 'lucide-react';
 
 export const learningContent = [
   {
@@ -19,7 +19,7 @@ export const learningContent = [
   },
   {
     title: 'Asfixia / Atragantamiento',
-    icon: React.createElement(Wind),
+    icon: React.createElement(ShieldAlert),
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
       'Las compresiones abdominales (la maniobra de Heimlich) pueden desalojar un objeto de la vía aérea de una persona que se está atragantando.',
@@ -34,7 +34,7 @@ export const learningContent = [
   },
   {
     title: 'Convulsiones',
-    icon: React.createElement(ShieldAlert),
+    icon: React.createElement(Zap),
     shortDescription: 'Mantener a alguien seguro durante una convulsión.',
     description:
       'Saber cómo responder a una convulsión puede prevenir lesiones y garantizar que la persona reciba la atención que necesita.',
