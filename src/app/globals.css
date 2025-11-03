@@ -115,3 +115,8 @@
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
+
+/* Hide Next.js development indicator */
+#__next_prefetch_indicator__ {
+  display: none !important;
+}
