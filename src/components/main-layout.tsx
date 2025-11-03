@@ -24,39 +24,33 @@ const navItems = [
         viewBox="0 0 88 88"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="size-20"
+        className="size-24"
       >
         <g filter="url(#filter0_d_1_1234)">
           <circle cx="44" cy="40" r="36" fill="hsl(var(--background))" />
-          <circle
-            cx="44"
-            cy="40"
-            r="35.5"
-            stroke="hsl(var(--border))"
-            strokeOpacity="0.5"
-          />
+          <circle cx="44" cy="40" r="35.5" stroke="hsl(var(--primary))" strokeOpacity="0.5" />
         </g>
         <path
-          d="M44 84C66.0914 84 84 66.0914 84 44C84 21.9086 66.0914 4 44 4C21.9086 4 4 21.9086 4 44C4 51.5224 6.34798 58.4235 10.158 64.0191C10.6358 64.7335 10.7963 65.5999 10.6121 66.4389L8.13674 78.0772C7.55018 80.8931 10.1069 83.4498 12.9228 82.8633L24.5611 80.3879C25.4001 80.2037 26.2665 80.3642 26.9809 80.842C31.5765 83.652 37.4776 85.5 44 85.5"
-          transform="translate(0, -5)"
+          d="M52.7999 32.3333C52.7999 34.4881 51.088 36.2 48.9332 36.2H39.0665C36.9117 36.2 35.1999 34.4881 35.1999 32.3333V28.4667C35.1999 26.3119 36.9117 24.6 39.0665 24.6H48.9332C51.088 24.6 52.7999 26.3119 52.7999 28.4667V32.3333Z"
           stroke="hsl(var(--primary))"
           strokeWidth="2"
-        >
-          <animate
-            attributeName="stroke-dasharray"
-            from="0 250"
-            to="250 0"
-            dur="2s"
-            repeatCount="1"
-          />
-        </path>
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M39.0666 36.1999L37.2458 40.3541C36.757 41.4458 37.8383 42.6187 38.9083 42.1999L43.0499 40.3999"
+          stroke="hsl(var(--primary))"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <text
           x="44"
-          y="38"
+          y="50"
           textAnchor="middle"
           dy=".3em"
           fill="hsl(var(--primary))"
-          fontSize="18"
+          fontSize="14"
           fontFamily="inherit"
           fontWeight="bold"
         >
