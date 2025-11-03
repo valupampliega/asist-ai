@@ -1,0 +1,200 @@
+'use client';
+
+import React, { useState, useRef, useEffect, useTransition } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Mic, Loader, Heart, Wind, ShieldAlert, User, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from '@/components/ui/form';
+import { Card, CardContent } from '@/components/ui/card';
+import { getEmergencyInstructionsAction } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { Message } from '@/lib/types';
+
+const formSchema = z.object({
+  prompt: z.string().min(1, 'Por favor describe tu emergencia.'),
+});
+
+const quickActions = [
+  { label: 'Atragantamiento', icon: <ShieldAlert />, prompt: 'Alguien se está atragantando' },
+  { label: 'RCP', icon: <Heart />, prompt: 'Cómo hacer RCP' },
+  { label: 'Convulsión', icon: <Wind />, prompt: 'Alguien está teniendo una convulsión' },
+  { label: 'Desmayo', icon: <User />, prompt: 'Alguien se desmayó' },
+];
+
+interface EmergencyAssistantProps {
+  messages: Message[];
+  setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
+}
+
+export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
+  const [isPending, startTransition] = useTransition();
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      prompt: '',
+    },
+  });
+
+  const processNewMessage = (prompt: string) => {
+    const userMessage: Message = { role: 'user', content: prompt };
+    setMessages((prev) => [...prev, userMessage]);
+    form.reset();
+
+    startTransition(async () => {
+      const result = await getEmergencyInstructionsAction({
+        prompt: prompt,
+      });
+
+      if (result.success && result.data) {
+        const assistantMessage: Message = {
+          role: 'assistant',
+          content: result.data.instructions,
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: result.error,
+        });
+        setMessages((prev) =>
+          prev.filter((msg) => msg.content !== userMessage.content)
+        );
+      }
+    });
+  };
+
+  const handleQuickAction = (prompt: string) => {
+    processNewMessage(prompt);
+  };
+  
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    processNewMessage(values.prompt);
+  };
+
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [messages]);
+
+  return (
+    <div className="space-y-6">
+      {messages.length === 0 ? (
+        <Card className="overflow-hidden">
+          <CardContent className="p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <Sparkles className="size-6 text-primary" />
+              <h2 className="font-headline text-xl font-bold">Asistente de Emergencia</h2>
+            </div>
+            <p className="mb-6 text-muted-foreground">
+              Describe una situación médica a continuación. Esta IA es una guía, no un sustituto del consejo médico profesional.
+            </p>
+            <p className="mb-4 text-center font-medium text-muted-foreground">¿Cómo puedo ayudarte?</p>
+            <div className="grid grid-cols-2 gap-3">
+              {quickActions.map(action => (
+                <Button 
+                  key={action.label} 
+                  variant="outline" 
+                  className="h-auto justify-start gap-2 p-3 text-base"
+                  onClick={() => handleQuickAction(action.prompt)}
+                  disabled={isPending}
+                >
+                  {React.cloneElement(action.icon, {className: "size-5 text-primary"})}
+                  <span>{action.label}</span>
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <div ref={chatContainerRef} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+          <AnimatePresence>
+            {messages.map((message, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Card className={cn(message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                  <CardContent className="p-4 flex items-start gap-3">
+                    {message.role === 'assistant' && <Sparkles className="size-5 text-primary shrink-0 mt-1" />}
+                    <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {isPending && (
+        <Card className="bg-muted">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Loader className="size-4 animate-spin" />
+              <span className="text-sm text-muted-foreground">
+                Pensando...
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="relative mt-6">
+          <FormField
+            control={form.control}
+            name="prompt"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <Textarea
+                    placeholder={messages.length > 0 ? 'Describe tu emergencia...' : "Ej: 'Alguien no responde y no respira'"}
+                    className="min-h-[80px] resize-none pr-16"
+                    {...field}
+                    disabled={isPending}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            form.handleSubmit(onSubmit)();
+                        }
+                    }}
+                  />
+                </FormControl>
+                <FormMessage className={cn(messages.length === 0 && "absolute bottom-2 left-3")} />
+              </FormItem>
+            )}
+          />
+          <Button 
+            type="submit" 
+            size="icon" 
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full" 
+            disabled={isPending}
+          >
+            <Mic className="size-5" />
+          </Button>
+        </form>
+      </Form>
+    </div>
+  );
+}
