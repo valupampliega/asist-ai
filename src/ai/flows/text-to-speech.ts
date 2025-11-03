@@ -6,22 +6,13 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
 import wav from 'wav';
-
-export const TextToSpeechInputSchema = z.object({
-  text: z.string().describe('The text to convert to speech.'),
-});
-export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
-
-export const TextToSpeechOutputSchema = z.object({
-  audio: z
-    .string()
-    .describe(
-      "A data URI representing the WAV audio file, e.g., 'data:audio/wav;base64,...'"
-    ),
-});
-export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
+import {
+  TextToSpeechInputSchema,
+  TextToSpeechOutputSchema,
+  type TextToSpeechInput,
+  type TextToSpeechOutput,
+} from '@/lib/types';
 
 /**
  * Converts PCM audio data to a base64-encoded WAV string.

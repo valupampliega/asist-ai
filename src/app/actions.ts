@@ -8,10 +8,8 @@ import {
   generateQuizQuestions,
   GenerateQuizQuestionsInput,
 } from '@/ai/flows/generate-quiz-questions';
-import {
-  textToSpeech,
-  TextToSpeechInput,
-} from '@/ai/flows/text-to-speech';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
+import type { TextToSpeechInput } from '@/lib/types';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
@@ -23,7 +21,8 @@ export async function getEmergencyInstructionsAction(
     console.error(error);
     return {
       success: false,
-      error: 'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
+      error:
+        'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
     };
   }
 }
