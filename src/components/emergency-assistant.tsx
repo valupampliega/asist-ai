@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mic, Loader, Heart, Wind, ShieldAlert, User, Sparkles, Send } from 'lucide-react';
+import { Mic, Loader, Heart, Wind, ShieldAlert, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -29,7 +29,7 @@ const quickActions = [
   { label: 'Atragantamiento', icon: <ShieldAlert />, prompt: 'Alguien se está atragantando' },
   { label: 'RCP', icon: <Heart />, prompt: 'Cómo hacer RCP' },
   { label: 'Convulsión', icon: <Wind />, prompt: 'Alguien está teniendo una convulsión' },
-  { label: 'Desmayo', icon: <User />, prompt: 'Alguien se desmayó' },
+  { label: 'Desmayo', icon: <UserRound />, prompt: 'Alguien se desmayó' },
 ];
 
 interface EmergencyAssistantProps {
@@ -123,7 +123,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
               Describe una situación médica a continuación. Esta IA es una guía, no un sustituto del consejo médico profesional.
             </p>
             <p className="mb-4 text-center font-medium text-muted-foreground">¿Cómo puedo ayudarte?</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 mb-6">
               {quickActions.map(action => (
                 <Button 
                   key={action.label} 
@@ -137,10 +137,47 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                 </Button>
               ))}
             </div>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <FormField
+                  control={form.control}
+                  name="prompt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
+                        <FormControl>
+                          <Textarea
+                            placeholder="Ej: 'Alguien no responde y no respira'"
+                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                            {...field}
+                            disabled={isPending}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    form.handleSubmit(onSubmit)();
+                                }
+                            }}
+                          />
+                        </FormControl>
+                        <Button
+                          type="submit"
+                          size="icon"
+                          className="w-11 h-11 rounded-full flex-shrink-0"
+                          disabled={isPending}
+                        >
+                          <Mic className="size-5" />
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
           </CardContent>
         </Card>
       ) : (
-        <div ref={chatContainerRef} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+        <div ref={chatContainerRef} className="space-y-4 max-h-[calc(100vh-250px)] overflow-y-auto pr-2">
           <AnimatePresence>
             {messages.map((message, index) => (
               <motion.div
@@ -152,66 +189,71 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
               >
                 <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                   <CardContent className="p-4 flex items-start gap-3">
-                    {message.role === 'assistant' && <Sparkles className="size-5 text-primary shrink-0 mt-1" />}
-                    <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                    {message.role === 'assistant' && <AssistantIcon />}
+                    <div className="prose prose-sm dark:prose-invert max-w-none pt-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
           </AnimatePresence>
+           {isPending && (
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+            >
+              <Card className="bg-muted shadow-lg">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <AssistantIcon />
+                    <Loader className="size-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Pensando...
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+           <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="sticky bottom-4">
+                <FormField
+                  control={form.control}
+                  name="prompt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
+                        <FormControl>
+                          <Textarea
+                            placeholder="Describe tu emergencia..."
+                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
+                            {...field}
+                            disabled={isPending}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    form.handleSubmit(onSubmit)();
+                                }
+                            }}
+                          />
+                        </FormControl>
+                        <Button
+                          type="submit"
+                          size="icon"
+                          className="w-11 h-11 rounded-full flex-shrink-0"
+                          disabled={isPending || !field.value}
+                        >
+                          <Mic className="size-5" />
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
         </div>
       )}
-
-      {isPending && (
-        <Card className="bg-muted shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <Loader className="size-4 animate-spin" />
-              <span className="text-sm text-muted-foreground">
-                Pensando...
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6">
-          <FormField
-            control={form.control}
-            name="prompt"
-            render={({ field }) => (
-              <FormItem>
-                <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
-                  <FormControl>
-                    <Textarea
-                      placeholder="Ej: 'Alguien no responde y no respira'"
-                      className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0"
-                      {...field}
-                      disabled={isPending}
-                      onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              form.handleSubmit(onSubmit)();
-                          }
-                      }}
-                    />
-                  </FormControl>
-                  <Button
-                    type="submit"
-                    size="icon"
-                    className="w-11 h-11 rounded-full flex-shrink-0"
-                    disabled={isPending}
-                  >
-                    <Mic className="size-5" />
-                  </Button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </form>
-      </Form>
     </div>
   );
 }
