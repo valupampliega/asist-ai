@@ -47,21 +47,21 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" asChild className="hover:bg-transparent">
             <Link href={isLoggedIn ? '/profile' : '/login'}>
               {isLoggedIn ? (
-                <>
+                <div className="flex items-center gap-2">
                   <User />
                   <span className="text-sm">{userName}</span>
-                </>
+                </div>
               ) : (
-                <>
+                <div className="flex items-center gap-2">
                   <LogIn />
                   <span className="text-sm">Iniciar Sesión</span>
-                </>
+                </div>
               )}
             </Link>
           </Button>
         </div>
       </header>
-      <main className="overflow-y-auto no-scrollbar pt-20 pb-20 md:pb-0" style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}>
+      <main className="overflow-y-auto no-scrollbar pb-20 md:pb-0" style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}>
         {children}
       </main>
     </div>
