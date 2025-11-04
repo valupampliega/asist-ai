@@ -17,12 +17,12 @@ export async function getEmergencyInstructionsAction(
   try {
     const output = await getEmergencyInstructions(input);
     return { success: true, data: output };
-  } catch (error) {
-    console.error(error);
+  } catch (error: any) {
+    console.error('Error in getEmergencyInstructionsAction:', error);
     return {
       success: false,
       error:
-        'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
+        error.message || 'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
     };
   }
 }
