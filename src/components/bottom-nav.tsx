@@ -32,14 +32,12 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
   const isLoggedIn = !isUserLoading && !!user;
   const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
 
-  const centerButtonIndex = items.findIndex(item => item.href === '/');
-
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
       <div className={cn("mx-auto grid h-16 max-w-md items-center justify-around", navGridCols)}>
-        {items.map((item, index) => {
-          const isCenterButton = item.href === '/';
+        {items.map((item) => {
           const isActive = pathname === item.href;
+          const isCenterButton = item.href === '/';
           
           let href = item.href;
           if (item.href === '/profile' && !isLoggedIn) {
