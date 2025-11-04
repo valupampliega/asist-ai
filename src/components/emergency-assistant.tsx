@@ -421,10 +421,7 @@ export function EmergencyAssistant({
                       {message.role === 'assistant' && <AssistantIcon />}
                       <div
                         className={cn(
-                          'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
-                          message.role === 'user'
-                            ? 'text-muted-foreground'
-                            : 'text-secondary-foreground'
+                          'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1 text-foreground'
                         )}
                         dangerouslySetInnerHTML={{
                           __html: message.content
