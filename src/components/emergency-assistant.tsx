@@ -65,11 +65,37 @@ interface AudioState {
 }
 
 const AssistantIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 5.25L13.1466 8.32617L16.25 9.5L13.1466 10.6738L12 13.75L10.8534 10.6738L7.75 9.5L10.8534 8.32617L12 5.25Z" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M5.25 6.39656L9.5 16.25L6.39656 17.4238L5.25 20.5L4.10344 17.4238L1 16.25L4.10344 15.0762L5.25 12Z" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-)
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M12 4L13.8492 9.15076L19 11L13.8492 12.8492L12 18L10.1508 12.8492L5 11L10.1508 9.15076L12 4Z"
+      stroke="hsl(var(--primary))"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18 6L17 8"
+      stroke="hsl(var(--primary))"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 17L6 19"
+      stroke="hsl(var(--primary))"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 
 export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
   const [isPending, startTransition] = useTransition();
