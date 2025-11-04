@@ -14,28 +14,22 @@ import type { TextToSpeechInput, Message } from '@/lib/types';
 import { learningContent } from '@/lib/data';
 import { logEmergencyChat } from '@/lib/firestore';
 import { findNearbyHospitals } from '@/ai/flows/find-nearby-hospitals';
+import { classifyEmergency } from '@/ai/flows/classify-emergency';
 
 export async function getEmergencyInstructionsAction(
-  input: EmergencyInstructionsInput
+  input: Omit<EmergencyInstructionsInput, 'topicId'>
 ): Promise<{ success: true; data: EmergencyInstructionOutput } | { success: false; error: string }> {
   try {
-    const lowerCasePrompt = input.emergencyDescription.toLowerCase();
-    let relevantContent = '';
+    // Step 1: Classify the emergency to get a topicId
+    const classificationResult = await classifyEmergency({
+      emergencyDescription: input.emergencyDescription,
+    });
+    const { topicId } = classificationResult;
 
-    // Attempt to find a relevant topic from the learning content
-    const topic = learningContent.find(c =>
-      c.title.toLowerCase().includes(lowerCasePrompt) ||
-      c.shortDescription.toLowerCase().includes(lowerCasePrompt) ||
-      lowerCasePrompt.includes(c.title.toLowerCase().split(' ')[0])
-    );
-
-    if (topic) {
-      relevantContent = `Título: ${topic.title}. Descripción: ${topic.description}. Pasos: ${topic.steps.map(s => s.text).join('. ')}. Nota: ${topic.note || ''}`;
-    }
-
+    // Step 2: Call the instruction flow with the determined topicId
     const output = await getEmergencyInstructions({
       ...input,
-      knowledgeBase: relevantContent, // Pass the validated content to the AI
+      topicId,
     });
 
     return { success: true, data: output };
