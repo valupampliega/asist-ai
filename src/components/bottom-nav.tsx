@@ -25,7 +25,7 @@ export function BottomNav({ items }: BottomNavProps) {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm">
-      <div className={cn("mx-auto grid h-full max-w-md items-center justify-around pt-4", navGridCols)}>
+      <div className={cn("mx-auto grid max-w-md items-center justify-around pt-4 pb-4", navGridCols)}>
         {items.map((item) => {
           const isActive = pathname === item.href;
           const isCenterButton = item.href === '/';
