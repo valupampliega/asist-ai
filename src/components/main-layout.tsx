@@ -24,7 +24,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const isLoggedIn = !isUserLoading && !!user;
 
   const userName =
-    userProfile?.fullName?.split(' ')[0] ||
+    userProfile?.profile?.fullName?.split(' ')[0] ||
     user?.displayName?.split(' ')[0] ||
     'Valentina';
 
@@ -72,7 +72,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="overflow-y-auto no-scrollbar pb-20 pt-20 md:pb-0">
+      <main 
+        className="overflow-y-auto no-scrollbar pb-20 md:pb-0"
+        style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}
+      >
         {children}
       </main>
     </div>
