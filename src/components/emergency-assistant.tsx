@@ -15,6 +15,7 @@ import {
   Pause,
   LoaderCircle,
   Send,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -114,6 +115,9 @@ export function EmergencyAssistant({
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
+  const [assistantSteps, setAssistantSteps] = useState<string[]>([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -140,9 +144,10 @@ export function EmergencyAssistant({
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
     form.reset();
+    setAssistantSteps([]);
+    setCurrentStepIndex(0);
 
     startTransition(async () => {
-      // Log the start of the chat if it's the first message
       let currentLogId = logId;
       if (user && !logId) {
         const logResult = await logEmergencyChatAction({
@@ -162,20 +167,23 @@ export function EmergencyAssistant({
       });
 
       if (result.success && result.data) {
-        const assistantMessage: Message = {
-          role: 'assistant',
-          content: result.data.instructions,
-        };
-        const finalMessages = [...currentMessages, assistantMessage];
-        setMessages(finalMessages);
+        // Split the instructions into steps
+        const steps = result.data.instructions.split(/\n|\\n/).filter(s => s.trim().length > 0);
+        setAssistantSteps(steps);
 
-        // Update the log with the full history
-        if (user && currentLogId) {
-          await logEmergencyChatAction({
-            userId: user.uid,
-            logId: currentLogId,
-            chatHistory: finalMessages,
-          });
+        // Add only the first step as a message
+        if (steps.length > 0) {
+            const firstStepMessage: Message = { role: 'assistant', content: steps[0] };
+            const finalMessages = [...currentMessages, firstStepMessage];
+            setMessages(finalMessages);
+
+            if (user && currentLogId) {
+                await logEmergencyChatAction({
+                  userId: user.uid,
+                  logId: currentLogId,
+                  chatHistory: finalMessages,
+                });
+              }
         }
       } else {
         toast({
@@ -188,6 +196,26 @@ export function EmergencyAssistant({
         );
       }
     });
+  };
+
+  const handleNextStep = () => {
+    if (currentStepIndex < assistantSteps.length - 1) {
+        const nextStepIndex = currentStepIndex + 1;
+        const nextStepContent = assistantSteps[nextStepIndex];
+        const nextStepMessage: Message = { role: 'assistant', content: nextStepContent };
+
+        const updatedHistory = [...messages, nextStepMessage];
+        setMessages(updatedHistory);
+        setCurrentStepIndex(nextStepIndex);
+        
+        if (user && logId) {
+            logEmergencyChatAction({
+              userId: user.uid,
+              logId: logId,
+              chatHistory: updatedHistory,
+            });
+        }
+    }
   };
 
   const handleQuickAction = (prompt: string) => {
@@ -310,7 +338,7 @@ export function EmergencyAssistant({
         behavior: 'smooth',
       });
     }
-  }, [messages]);
+  }, [messages, assistantSteps]);
 
   useEffect(() => {
     return () => {
@@ -318,6 +346,9 @@ export function EmergencyAssistant({
       recognitionRef.current?.stop();
     };
   }, []);
+  
+  const isGuideActive = assistantSteps.length > 0;
+  const isGuideFinished = currentStepIndex >= assistantSteps.length - 1;
 
   return (
     <div className="flex h-full flex-col">
@@ -489,55 +520,80 @@ export function EmergencyAssistant({
             )}
           </div>
           <div className="mt-auto pt-4">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
-                <FormField
-                  control={form.control}
-                  name="prompt"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
-                        <FormControl>
-                          <Textarea
-                            placeholder={
-                              isListening ? 'Escuchando...' : 'Describe tu emergencia...'
-                            }
-                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
-                            {...field}
-                            disabled={isPending}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                form.handleSubmit(onSubmit)();
-                              }
-                            }}
-                          />
-                        </FormControl>
-                        <Button
-                          type={field.value ? 'submit' : 'button'}
-                          size="icon"
-                          className={cn(
-                            'w-11 h-11 rounded-full flex-shrink-0',
-                            isListening ? 'bg-destructive hover:bg-destructive/90' : ''
-                          )}
-                          onClick={!field.value ? handleVoiceInput : undefined}
-                          disabled={isPending}
-                        >
-                          {isListening ? (
-                            <Pause className="size-5" />
-                          ) : field.value ? (
-                            <Send className="size-5" />
-                          ) : (
-                            <Mic className="size-5" />
-                          )}
+            {isGuideActive ? (
+                <div className="space-y-3">
+                    <div className="text-center text-sm font-medium text-muted-foreground">
+                        Paso {currentStepIndex + 1} de {assistantSteps.length}
+                    </div>
+                    {!isGuideFinished && (
+                        <Button className="w-full h-12 text-base" onClick={handleNextStep}>
+                            Siguiente Paso <ArrowRight className="ml-2" />
                         </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </form>
-            </Form>
+                    )}
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => {
+                        setMessages([]);
+                        setAssistantSteps([]);
+                        setCurrentStepIndex(0);
+                        setLogId(null);
+                      }}
+                    >
+                      Empezar de Nuevo
+                    </Button>
+                </div>
+            ) : (
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <FormField
+                    control={form.control}
+                    name="prompt"
+                    render={({ field }) => (
+                        <FormItem>
+                        <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
+                            <FormControl>
+                            <Textarea
+                                placeholder={
+                                isListening ? 'Escuchando...' : 'Describe tu emergencia...'
+                                }
+                                className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
+                                {...field}
+                                disabled={isPending}
+                                onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    form.handleSubmit(onSubmit)();
+                                }
+                                }}
+                            />
+                            </FormControl>
+                            <Button
+                            type={field.value ? 'submit' : 'button'}
+                            size="icon"
+                            className={cn(
+                                'w-11 h-11 rounded-full flex-shrink-0',
+                                isListening ? 'bg-destructive hover:bg-destructive/90' : ''
+                            )}
+                            onClick={!field.value ? handleVoiceInput : undefined}
+                            disabled={isPending}
+                            >
+                            {isListening ? (
+                                <Pause className="size-5" />
+                            ) : field.value ? (
+                                <Send className="size-5" />
+                            ) : (
+                                <Mic className="size-5" />
+                            )}
+                            </Button>
+                        </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </form>
+                </Form>
+            )}
           </div>
         </div>
       )}

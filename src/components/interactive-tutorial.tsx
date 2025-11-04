@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { tutorialSteps } from '@/lib/tutorial';
 import type { Message } from '@/lib/types';
-import { ArrowRight, CheckCircle, UserRound } from 'lucide-react';
+import { ArrowRight, CheckCircle, UserRound, Check } from 'lucide-react';
 
 interface InteractiveTutorialProps {
   onComplete: () => void;
@@ -50,13 +50,14 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [userOptions, setUserOptions] = useState<string[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Start the tutorial
     const firstStep = tutorialSteps[0];
     setMessages([{ role: 'assistant', content: firstStep.assistantMessage }]);
-    setUserOptions(firstStep.userOptions);
+    setTimeout(() => setUserOptions(firstStep.userOptions), 500);
   }, []);
 
   useEffect(() => {
@@ -67,30 +68,32 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
         behavior: 'smooth',
       });
     }
-  }, [messages]);
+  }, [messages, showOptions]);
 
   const handleOptionSelect = (option: string) => {
     // Add user's choice to messages
     setMessages(prev => [...prev, { role: 'user', content: option }]);
     setUserOptions([]); // Hide options while assistant "thinks"
+    setShowOptions(false);
 
     setTimeout(() => {
-      const nextStepIndex = currentStep + 1;
-      if (nextStepIndex < tutorialSteps.length) {
-        const nextStep = tutorialSteps[nextStepIndex];
-        // Add assistant's response
-        setMessages(prev => [...prev, { role: 'assistant', content: nextStep.assistantMessage }]);
-        
-        if (!nextStep.isLastStep) {
-          // Show new options
-          setUserOptions(nextStep.userOptions);
-        } else {
-            // Last step
-            setIsCompleted(true);
+        const nextStepIndex = currentStep + 1;
+        if (nextStepIndex < tutorialSteps.length) {
+            const nextStep = tutorialSteps[nextStepIndex];
+            setMessages(prev => [...prev, { role: 'assistant', content: nextStep.assistantMessage }]);
+            
+            if (nextStep.userOptions && nextStep.userOptions.length > 0) {
+                setTimeout(() => {
+                    setUserOptions(nextStep.userOptions);
+                    setShowOptions(true);
+                }, 500);
+            } else if (nextStep.isLastStep) {
+                setIsCompleted(true);
+            }
+
+            setCurrentStep(nextStepIndex);
         }
-        setCurrentStep(nextStepIndex);
-      }
-    }, 1000); // Simulate thinking delay
+      }, 1000); // Simulate thinking delay
   };
 
   return (
@@ -114,9 +117,9 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
             >
               <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-secondary' : 'bg-muted')}>
                 <CardContent className="p-4 flex items-start gap-3">
-                  {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary" />}
+                  {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary mt-1" />}
                   {message.role === 'assistant' && <AssistantIcon />}
-                  <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-secondary-foreground' : 'text-muted-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                  <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-secondary-foreground' : 'text-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
                 </CardContent>
               </Card>
             </motion.div>
@@ -151,12 +154,13 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
              <h3 className="text-lg font-bold text-green-800 dark:text-green-300">¡Tutorial Completado!</h3>
              <p className="text-sm text-green-700 dark:text-green-400 mb-4">Ya estás listo para usar el asistente por tu cuenta.</p>
              <Button onClick={onComplete}>
-               Hecho
+               Finalizar Tutorial <Check className="ml-2" />
              </Button>
            </motion.div>
         ) : (
             <div className="flex flex-col gap-2">
-                {userOptions.map((option, index) => (
+                <AnimatePresence>
+                {showOptions && userOptions.map((option, index) => (
                     <motion.div
                         key={index}
                         initial={{ opacity: 0, y: 20 }}
@@ -165,13 +169,15 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
                     >
                         <Button
                         variant="outline"
-                        className="w-full justify-start text-left h-auto py-3"
+                        className="w-full justify-between items-center text-left h-auto py-3"
                         onClick={() => handleOptionSelect(option)}
                         >
-                        {option}
+                        <span>{option}</span>
+                        <ArrowRight className="size-4" />
                         </Button>
                     </motion.div>
                 ))}
+                </AnimatePresence>
           </div>
         )}
       </div>
