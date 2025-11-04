@@ -8,14 +8,21 @@ import {
   addDoc,
   collection,
   serverTimestamp,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  limit,
 } from 'firebase/firestore';
-import {db} from '@/firebase/config';
+import { db } from '@/firebase/config';
 import type {
   UserProfile,
   EmergencyContact,
   QuizScores,
   EmergencyLog,
   UserProgress,
+  Message,
+  EmergencyChatLog,
 } from './types';
 
 const defaultUserProgress: Omit<UserProgress, 'userId'> = {
@@ -86,7 +93,7 @@ export async function updateUserProfile(
 ): Promise<void> {
   const userDocRef = doc(db, 'userProgress', userId);
   const userDocSnap = await getDoc(userDocRef);
-  
+
   if (!userDocSnap.exists()) {
     await getUserProgress(userId); // Ensure document exists
   }
@@ -139,7 +146,7 @@ export async function removeEmergencyContact(
 export async function updateUserQuizScore(
   userId: string,
   topic: string,
-  score: {score: number; total: number}
+  score: { score: number; total: number }
 ): Promise<void> {
   const userDocRef = doc(db, 'userProgress', userId);
   await updateDoc(userDocRef, {
@@ -147,16 +154,42 @@ export async function updateUserQuizScore(
   });
 }
 
-/**
- * Logs an emergency event to the database.
- * @param logData The data for the emergency log.
- */
-export async function logEmergencyEventInDb(
-  logData: Omit<EmergencyLog, 'timestamp' | 'id'>
-): Promise<void> {
-  const logCollectionRef = collection(db, 'emergencyLogs');
-  await addDoc(logCollectionRef, {
-    ...logData,
-    timestamp: serverTimestamp(),
-  });
+interface LogEmergencyChatParams {
+  userId: string;
+  logId?: string;
+  initialPrompt?: string;
+  chatHistory?: Message[];
 }
+
+export async function logEmergencyChat({
+  userId,
+  logId,
+  initialPrompt,
+  chatHistory,
+}: LogEmergencyChatParams): Promise<string> {
+  const logsCollectionRef = collection(
+    db,
+    'userProgress',
+    userId,
+    'emergencyChatLogs'
+  );
+
+  if (logId) {
+    // Update existing log
+    const logDocRef = doc(logsCollectionRef, logId);
+    await updateDoc(logDocRef, { chatHistory });
+    return logId;
+  } else {
+    // Create new log
+    const newLogData: Omit<EmergencyChatLog, 'id'> = {
+      userId,
+      startedAt: serverTimestamp(),
+      initialPrompt: initialPrompt || 'Chat iniciado sin descripción',
+      chatHistory: chatHistory || [],
+    };
+    const docRef = await addDoc(logsCollectionRef, newLogData);
+    return docRef.id;
+  }
+}
+
+    

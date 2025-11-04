@@ -6,50 +6,17 @@
       "type": "object",
       "description": "Represents a user's profile, storing personal and medical information, emergency contacts, and app settings.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "User's first name."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "User's last name."
-        },
-        "email": {
-          "type": "string",
-          "description": "User's email address.",
-          "format": "email"
-        },
-        "dateOfBirth": {
-          "type": "string",
-          "description": "User's date of birth.",
-          "format": "date-time"
-        },
-        "medicalInformation": {
-          "type": "string",
-          "description": "User's medical information (e.g., allergies, conditions)."
-        },
-        "emergencyContactIds": {
-          "type": "array",
-          "description": "References to EmergencyContact entities. (Relationship: UserProfile 1:N EmergencyContact)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "language": {
-          "type": "string",
-          "description": "Preferred language setting for the app."
-        }
-      },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email"
-      ]
+        "fullName": { "type": "string" },
+        "dni": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date" },
+        "address": { "type": "string" },
+        "mobilePhone": { "type": "string" },
+        "landlinePhone": { "type": "string" },
+        "healthInsurance": { "type": "string" },
+        "insuranceMemberId": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "preExistingCondition": { "type": "string" }
+      }
     },
     "EmergencyContact": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -57,98 +24,82 @@
       "type": "object",
       "description": "Represents an emergency contact associated with a user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the EmergencyContact entity."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N EmergencyContact)"
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the emergency contact."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "Phone number of the emergency contact."
-        },
-        "relationship": {
-          "type": "string",
-          "description": "Relationship to the user (e.g., parent, spouse)."
-        }
+        "name": { "type": "string" },
+        "phone": { "type": "string" }
       },
-      "required": [
-        "id",
-        "userProfileId",
-        "name",
-        "phoneNumber"
-      ]
+      "required": ["name", "phone"]
     },
-    "EmergencyEventLog": {
+    "QuizScores": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "EmergencyEventLog",
+      "title": "QuizScores",
       "type": "object",
-      "description": "Represents a log of an emergency event, including chat history and user location.",
+      "description": "A map of quiz scores for a user.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "score": { "type": "number" },
+          "total": { "type": "number" }
+        },
+        "required": ["score", "total"]
+      }
+    },
+    "UserProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProgress",
+      "type": "object",
+      "description": "Stores all progress and profile information for a single user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the EmergencyEventLog entity."
+        "userId": { "type": "string" },
+        "profile": { "$ref": "#/entities/UserProfile" },
+        "emergencyContacts": {
+          "type": "array",
+          "items": { "$ref": "#/entities/EmergencyContact" }
         },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N EmergencyEventLog)"
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of the emergency event.",
-          "format": "date-time"
-        },
+        "quizScores": { "$ref": "#/entities/QuizScores" },
+        "completedScenarioTopics": { "type": "array", "items": { "type": "string" } },
+        "completedGames": { "type": "array", "items": { "type": "string" } },
+        "tutorialCompleted": { "type": "boolean" }
+      },
+      "required": ["userId"]
+    },
+    "EmergencyChatLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EmergencyChatLog",
+      "type": "object",
+      "description": "Log of a single emergency chat session.",
+      "properties": {
+        "userId": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "initialPrompt": { "type": "string" },
         "chatHistory": {
-          "type": "string",
-          "description": "Chat history during the emergency event."
-        },
-        "location": {
-          "type": "string",
-          "description": "Location of the user during the emergency event."
-        },
-        "actionsTaken": {
-          "type": "string",
-          "description": "Actions taken during the emergency event (e.g., called emergency services, notified contacts)."
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string", "enum": ["user", "assistant"] },
+              "content": { "type": "string" }
+            },
+            "required": ["role", "content"]
+          }
         }
       },
-      "required": [
-        "id",
-        "userProfileId",
-        "timestamp"
-      ]
+      "required": ["userId", "startedAt"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "google.com"
-    ]
+    "providers": ["password", "google.com"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/userProgress/{userId}",
-        "definition": {
-          "entityName": "UserProgress",
-          "schema": {
-            "$ref": "#/backend/entities/UserProgress"
-          },
-          "description": "Stores user progress information, including profile and game data. Secured by path-based ownership. All documents share the same security requirements: accessible only to the user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
+    "structure": {
+      "/userProgress/{userId}": {
+        "schema": "UserProgress",
+        "description": "Stores all progress and profile information for a single user. Secured by path-based ownership."
+      },
+      "/userProgress/{userId}/emergencyChatLogs/{logId}": {
+        "schema": "EmergencyChatLog",
+        "description": "Stores the history of a single emergency chat session for a user. Secured by path-based ownership."
       }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, adhering to the principles of DBAC (Database-Based Access Control) and QAPs (Rules are not Filters). User profiles, emergency contacts, and emergency event logs are stored in a single document per user under the `userProgress` collection to maintain a homogeneous security posture. Authorization is based on path-based ownership, where each user has exclusive access to their data.\n\n**Authorization Independence (Denormalization):** All user-related data is stored in a single document, which simplifies security rules and avoids `get()` calls in security rules.\n\n**QAPs (Rules are not Filters):** The structure supports secure `get` operations on a user's own progress document. Listing all user progress documents is disallowed for security reasons.\n\n**Structure Rationale:**\n\n*   `/userProgress/{userId}`: Stores all progress and profile information for a single user, leveraging path-based ownership for security."
+    }
   }
 }
+    

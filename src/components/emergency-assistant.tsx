@@ -26,11 +26,16 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Card, CardContent } from '@/components/ui/card';
-import { getEmergencyInstructionsAction, textToSpeechAction } from '@/app/actions';
+import {
+  getEmergencyInstructionsAction,
+  logEmergencyChatAction,
+  textToSpeechAction,
+} from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Message } from '@/lib/types';
+import { useUser } from '@/firebase';
 
 const formSchema = z.object({
   prompt: z.string().min(1, 'Por favor describe tu emergencia.'),
@@ -96,11 +101,15 @@ const AssistantIcon = () => (
   </svg>
 );
 
-
-export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistantProps) {
+export function EmergencyAssistant({
+  messages,
+  setMessages,
+}: EmergencyAssistantProps) {
+  const { user } = useUser();
   const [isPending, startTransition] = useTransition();
   const [audioState, setAudioState] = useState<AudioState>({});
   const [isListening, setIsListening] = useState(false);
+  const [logId, setLogId] = useState<string | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
@@ -128,10 +137,26 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
 
   const processNewMessage = (prompt: string) => {
     const userMessage: Message = { role: 'user', content: prompt };
-    setMessages((prev) => [...prev, userMessage]);
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
     form.reset();
 
     startTransition(async () => {
+      // Log the start of the chat if it's the first message
+      let currentLogId = logId;
+      if (user && !logId) {
+        const logResult = await logEmergencyChatAction({
+          userId: user.uid,
+          initialPrompt: prompt,
+        });
+        if (logResult.success && logResult.logId) {
+          currentLogId = logResult.logId;
+          setLogId(currentLogId);
+        } else {
+          console.error('Failed to create log:', logResult.error);
+        }
+      }
+
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
       });
@@ -141,7 +166,17 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           role: 'assistant',
           content: result.data.instructions,
         };
-        setMessages((prev) => [...prev, assistantMessage]);
+        const finalMessages = [...currentMessages, assistantMessage];
+        setMessages(finalMessages);
+
+        // Update the log with the full history
+        if (user && currentLogId) {
+          await logEmergencyChatAction({
+            userId: user.uid,
+            logId: currentLogId,
+            chatHistory: finalMessages,
+          });
+        }
       } else {
         toast({
           variant: 'destructive',
@@ -158,7 +193,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
   const handleQuickAction = (prompt: string) => {
     processNewMessage(prompt);
   };
-  
+
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     processNewMessage(values.prompt);
   };
@@ -171,32 +206,50 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       const audio = currentAudioState.audio;
       if (currentAudioState.playing) {
         audio.pause();
-        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false } }));
+        setAudioState((prev) => ({
+          ...prev,
+          [index]: { ...prev[index], playing: false },
+        }));
       } else {
         audio.play();
-        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: true } }));
+        setAudioState((prev) => ({
+          ...prev,
+          [index]: { ...prev[index], playing: true },
+        }));
       }
       return;
     }
-    
-    setAudioState(prev => ({ ...prev, [index]: { loading: true, audio: null, playing: false } }));
-    
+
+    setAudioState((prev) => ({
+      ...prev,
+      [index]: { loading: true, audio: null, playing: false },
+    }));
+
     const result = await textToSpeechAction({ text });
 
     if (result.success && result.data) {
       const newAudio = new Audio(result.data.audio);
       newAudio.onended = () => {
-        setAudioState(prev => ({ ...prev, [index]: { ...prev[index], playing: false, audio: newAudio } }));
+        setAudioState((prev) => ({
+          ...prev,
+          [index]: { ...prev[index], playing: false, audio: newAudio },
+        }));
       };
       newAudio.play();
-      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: newAudio, playing: true } }));
+      setAudioState((prev) => ({
+        ...prev,
+        [index]: { loading: false, audio: newAudio, playing: true },
+      }));
     } else {
       toast({
         variant: 'destructive',
         title: 'Error de audio',
         description: result.error,
       });
-      setAudioState(prev => ({ ...prev, [index]: { loading: false, audio: null, playing: false } }));
+      setAudioState((prev) => ({
+        ...prev,
+        [index]: { loading: false, audio: null, playing: false },
+      }));
     }
   };
 
@@ -207,7 +260,8 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
       return;
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({
         variant: 'destructive',
@@ -272,22 +326,29 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-3">
               <AssistantIcon />
-              <h2 className="font-headline text-2xl font-bold">Asistente de Emergencia</h2>
+              <h2 className="font-headline text-2xl font-bold">
+                Asistente de Emergencia
+              </h2>
             </div>
             <p className="mb-6 text-sm text-muted-foreground">
-              Describe una situación médica a continuación. Esta IA es una guía, no un sustituto del consejo médico profesional.
+              Describe una situación médica a continuación. Esta IA es una guía,
+              no un sustituto del consejo médico profesional.
             </p>
-            <p className="mb-4 text-center font-medium text-muted-foreground text-sm">¿Cómo puedo ayudarte?</p>
+            <p className="mb-4 text-center font-medium text-muted-foreground text-sm">
+              ¿Cómo puedo ayudarte?
+            </p>
             <div className="grid grid-cols-2 gap-3">
-              {quickActions.map(action => (
-                <Button 
-                  key={action.label} 
-                  variant="outline" 
+              {quickActions.map((action) => (
+                <Button
+                  key={action.label}
+                  variant="outline"
                   className="h-auto items-center justify-start gap-2 p-3 text-sm"
                   onClick={() => handleQuickAction(action.prompt)}
                   disabled={isPending}
                 >
-                  {React.cloneElement(action.icon, {className: "size-5 text-primary flex-shrink-0"})}
+                  {React.cloneElement(action.icon, {
+                    className: 'size-5 text-primary flex-shrink-0',
+                  })}
                   <span className="truncate text-left">{action.label}</span>
                 </Button>
               ))}
@@ -302,26 +363,39 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                       <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
                         <FormControl>
                           <Textarea
-                            placeholder={isListening ? "Escuchando..." : "Ej: 'Alguien no responde y no respira'"}
+                            placeholder={
+                              isListening
+                                ? 'Escuchando...'
+                                : "Ej: 'Alguien no responde y no respira'"
+                            }
                             className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
                             {...field}
                             disabled={isPending}
                             onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    form.handleSubmit(onSubmit)();
-                                }
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                form.handleSubmit(onSubmit)();
+                              }
                             }}
                           />
                         </FormControl>
                         <Button
-                           type={field.value ? 'submit' : 'button'}
-                           size="icon"
-                           className={cn("w-11 h-11 rounded-full flex-shrink-0", isListening ? "bg-destructive hover:bg-destructive/90" : "")}
-                           onClick={!field.value ? handleVoiceInput : undefined}
-                           disabled={isPending}
+                          type={field.value ? 'submit' : 'button'}
+                          size="icon"
+                          className={cn(
+                            'w-11 h-11 rounded-full flex-shrink-0',
+                            isListening ? 'bg-destructive hover:bg-destructive/90' : ''
+                          )}
+                          onClick={!field.value ? handleVoiceInput : undefined}
+                          disabled={isPending}
                         >
-                          {isListening ? <Pause className="size-5" /> : field.value ? <Send className="size-5" /> : <Mic className="size-5" />}
+                          {isListening ? (
+                            <Pause className="size-5" />
+                          ) : field.value ? (
+                            <Send className="size-5" />
+                          ) : (
+                            <Mic className="size-5" />
+                          )}
                         </Button>
                       </div>
                       <FormMessage />
@@ -334,7 +408,10 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
         </Card>
       ) : (
         <div className="flex flex-1 flex-col">
-          <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2">
+          <div
+            ref={chatContainerRef}
+            className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2"
+          >
             <AnimatePresence>
               {messages.map((message, index) => (
                 <motion.div
@@ -344,11 +421,30 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-muted' : 'bg-secondary')}>
+                  <Card
+                    className={cn(
+                      'shadow-lg',
+                      message.role === 'user' ? 'bg-muted' : 'bg-secondary'
+                    )}
+                  >
                     <CardContent className="p-4 flex items-start gap-3">
-                      {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary" />}
+                      {message.role === 'user' && (
+                        <UserRound className="flex-shrink-0 text-primary" />
+                      )}
                       {message.role === 'assistant' && <AssistantIcon />}
-                      <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-muted-foreground' : 'text-secondary-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />').replace(/\\n/g, '<br />') }} />
+                      <div
+                        className={cn(
+                          'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
+                          message.role === 'user'
+                            ? 'text-muted-foreground'
+                            : 'text-secondary-foreground'
+                        )}
+                        dangerouslySetInnerHTML={{
+                          __html: message.content
+                            .replace(/\n/g, '<br />')
+                            .replace(/\\n/g, '<br />'),
+                        }}
+                      />
                       {message.role === 'assistant' && (
                         <Button
                           variant="ghost"
@@ -374,9 +470,9 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
             </AnimatePresence>
             {isPending && (
               <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
               >
                 <Card className="bg-muted shadow-lg">
                   <CardContent className="p-4">
@@ -394,46 +490,59 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
           </div>
           <div className="mt-auto pt-4">
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                  <FormField
-                    control={form.control}
-                    name="prompt"
-                    render={({ field }) => (
-                      <FormItem>
-                        <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
-                          <FormControl>
-                            <Textarea
-                              placeholder={isListening ? "Escuchando..." : "Describe tu emergencia..."}
-                              className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
-                              {...field}
-                              disabled={isPending}
-                              onKeyDown={(e) => {
-                                  if (e.key === 'Enter' && !e.shiftKey) {
-                                      e.preventDefault();
-                                      form.handleSubmit(onSubmit)();
-                                  }
-                              }}
-                            />
-                          </FormControl>
-                          <Button
-                            type={field.value ? 'submit' : 'button'}
-                            size="icon"
-                            className={cn("w-11 h-11 rounded-full flex-shrink-0", isListening ? "bg-destructive hover:bg-destructive/90" : "")}
-                            onClick={!field.value ? handleVoiceInput : undefined}
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <FormField
+                  control={form.control}
+                  name="prompt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
+                        <FormControl>
+                          <Textarea
+                            placeholder={
+                              isListening ? 'Escuchando...' : 'Describe tu emergencia...'
+                            }
+                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
+                            {...field}
                             disabled={isPending}
-                          >
-                           {isListening ? <Pause className="size-5" /> : field.value ? <Send className="size-5" /> : <Mic className="size-5" />}
-                          </Button>
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </form>
-              </Form>
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                form.handleSubmit(onSubmit)();
+                              }
+                            }}
+                          />
+                        </FormControl>
+                        <Button
+                          type={field.value ? 'submit' : 'button'}
+                          size="icon"
+                          className={cn(
+                            'w-11 h-11 rounded-full flex-shrink-0',
+                            isListening ? 'bg-destructive hover:bg-destructive/90' : ''
+                          )}
+                          onClick={!field.value ? handleVoiceInput : undefined}
+                          disabled={isPending}
+                        >
+                          {isListening ? (
+                            <Pause className="size-5" />
+                          ) : field.value ? (
+                            <Send className="size-5" />
+                          ) : (
+                            <Mic className="size-5" />
+                          )}
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
           </div>
         </div>
       )}
     </div>
   );
 }
+
+    

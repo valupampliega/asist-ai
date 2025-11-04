@@ -9,8 +9,9 @@ import {
   GenerateQuizQuestionsInput,
 } from '@/ai/flows/generate-quiz-questions';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import type { TextToSpeechInput } from '@/lib/types';
+import type { TextToSpeechInput, Message } from '@/lib/types';
 import { learningContent } from '@/lib/data';
+import { logEmergencyChat } from '@/lib/firestore';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
@@ -23,7 +24,8 @@ export async function getEmergencyInstructionsAction(
     return {
       success: false,
       error:
-        error.message || 'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
+        error.message ||
+        'Error al obtener las instrucciones de emergencia. Por favor, inténtalo de nuevo.',
     };
   }
 }
@@ -33,13 +35,19 @@ export async function generateQuizQuestionsAction(
 ) {
   try {
     // Find the relevant content for the topic
-    const topicContent = learningContent.find(c => c.title.toLowerCase().includes(input.topic.toLowerCase()));
-    
+    const topicContent = learningContent.find((c) =>
+      c.title.toLowerCase().includes(input.topic.toLowerCase())
+    );
+
     if (!topicContent) {
       throw new Error(`No content found for topic: ${input.topic}`);
     }
 
-    const contentString = `${topicContent.title}. ${topicContent.description}. Steps: ${topicContent.steps.map(s => s.text).join('. ')}. Note: ${topicContent.note || ''}`;
+    const contentString = `${topicContent.title}. ${
+      topicContent.description
+    }. Steps: ${topicContent.steps
+      .map((s) => s.text)
+      .join('. ')}. Note: ${topicContent.note || ''}`;
 
     const output = await generateQuizQuestions({
       topic: input.topic,
@@ -68,3 +76,25 @@ export async function textToSpeechAction(input: TextToSpeechInput) {
     };
   }
 }
+
+interface LogEmergencyChatInput {
+  userId: string;
+  logId?: string; // Optional: If updating an existing log
+  initialPrompt?: string; // On creation
+  chatHistory?: Message[]; // On update
+}
+
+export async function logEmergencyChatAction(input: LogEmergencyChatInput) {
+  try {
+    const logId = await logEmergencyChat(input);
+    return { success: true, logId };
+  } catch (error) {
+    console.error('Error logging emergency chat:', error);
+    return {
+      success: false,
+      error: 'Failed to log emergency chat.',
+    };
+  }
+}
+
+    

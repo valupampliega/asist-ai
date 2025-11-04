@@ -1,5 +1,6 @@
-import {z} from 'zod';
+import { z } from 'zod';
 import type { ReactNode } from 'react';
+import type { Timestamp } from 'firebase/firestore';
 
 export type Message = {
   role: 'user' | 'assistant';
@@ -57,7 +58,6 @@ export type Scenario = {
   steps: ScenarioStep[];
 };
 
-
 export type QuizTopic = {
   id: string;
   title: string;
@@ -103,10 +103,12 @@ export interface UserProgress {
   tutorialCompleted: boolean;
 }
 
-export interface EmergencyLog {
+export interface EmergencyChatLog {
   id: string;
   userId: string;
-  timestamp: any; // Firestore ServerTimestamp
-  eventType: 'call' | 'sms' | 'hospital_search';
-  details: object;
+  startedAt: Timestamp;
+  initialPrompt: string;
+  chatHistory: Message[];
 }
+
+    

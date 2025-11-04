@@ -2,13 +2,14 @@
  * @fileoverview Firestore Security Rules for the Emergency App.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data. Each user can only access their own userProgress document.
+ * This ruleset enforces a strict user-ownership model for all data. Each user can only access their own userProgress document and its subcollections.
  *
  * Data Structure:
  * All user-specific data is stored in a single document per user under /userProgress/{userId}.
+ * Emergency chat logs are stored in a subcollection under the user's progress document.
  *
  * Key Security Decisions:
- * - Users can only read and write their own document, enforced through path-based ownership.
+ * - Users can only read and write their own document and subcollections, enforced through path-based ownership.
  * - Listing of userProgress documents is disallowed to prevent enumeration of users.
  * - All write operations require authentication.
  * - All writes are validated against the path to ensure data consistency (userId in doc must match doc id).
@@ -45,14 +46,13 @@ service cloud.firestore {
      */
     match /userProgress/{userId} {
       allow read, write: if isOwner(userId);
+
+      // Rules for the emergencyChatLogs subcollection
+      match /emergencyChatLogs/{logId} {
+        allow read, write: if isOwner(userId);
+      }
     }
-    
-    // Explicitly disallow listing for security
-    match /userProgress/{path=**} {
-      allow list: if false;
-    }
-    
-    // Rules for other collections if they exist (e.g., public data) can go here.
-    // For now, only userProgress is defined.
   }
 }
+
+    

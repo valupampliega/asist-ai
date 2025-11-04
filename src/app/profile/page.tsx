@@ -5,17 +5,12 @@ import { useForm, useFieldArray, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  getUserProgress,
   updateUserProfile,
   addEmergencyContact,
   removeEmergencyContact,
 } from '@/lib/firestore';
-import type { UserProfile, EmergencyContact } from '@/lib/types';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar';
+import type { UserProfile, EmergencyContact, EmergencyChatLog } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -35,11 +30,22 @@ import {
   LogOut,
   Trash2,
   Loader2,
+  ChevronRight,
 } from 'lucide-react';
-import { useUser, useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import {
+  useUser,
+  useAuth,
+  useDoc,
+  useFirestore,
+  useMemoFirebase,
+  useCollection,
+  WithId,
+} from '@/firebase';
+import { doc, collection, orderBy, query } from 'firebase/firestore';
 import type { UserProgress } from '@/lib/types';
-
+import Link from 'next/link';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 const profileSchema = z.object({
   profile: z.object({
@@ -83,7 +89,24 @@ export default function ProfilePage() {
     return doc(firestore, 'userProgress', user.uid);
   }, [firestore, user]);
 
-  const { data: userProgress, isLoading: isProfileLoading } = useDoc<UserProgress>(userProgressRef);
+  const { data: userProgress, isLoading: isProfileLoading } =
+    useDoc<UserProgress>(userProgressRef);
+
+  const emergencyLogsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    const logsCollectionRef = collection(
+      firestore,
+      'userProgress',
+      user.uid,
+      'emergencyChatLogs'
+    );
+    return query(logsCollectionRef, orderBy('startedAt', 'desc'));
+  }, [firestore, user]);
+
+  const {
+    data: emergencyLogs,
+    isLoading: areLogsLoading,
+  } = useCollection<WithId<EmergencyChatLog>>(emergencyLogsQuery);
 
   const {
     register,
@@ -115,27 +138,26 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (userProgress) {
-        const profileData = userProgress.profile || {};
-        const emergencyContactsData = userProgress.emergencyContacts || [];
-        
-        reset({
-            profile: {
-                fullName: profileData.fullName || '',
-                dni: profileData.dni || '',
-                dateOfBirth: profileData.dateOfBirth || '',
-                address: profileData.address || '',
-                mobilePhone: profileData.mobilePhone || '',
-                landlinePhone: profileData.landlinePhone || '',
-                healthInsurance: profileData.healthInsurance || '',
-                insuranceMemberId: profileData.insuranceMemberId || '',
-                bloodType: profileData.bloodType || '',
-                preExistingCondition: profileData.preExistingCondition || '',
-            },
-            emergencyContacts: emergencyContactsData,
-        });
+      const profileData = userProgress.profile || {};
+      const emergencyContactsData = userProgress.emergencyContacts || [];
+
+      reset({
+        profile: {
+          fullName: profileData.fullName || '',
+          dni: profileData.dni || '',
+          dateOfBirth: profileData.dateOfBirth || '',
+          address: profileData.address || '',
+          mobilePhone: profileData.mobilePhone || '',
+          landlinePhone: profileData.landlinePhone || '',
+          healthInsurance: profileData.healthInsurance || '',
+          insuranceMemberId: profileData.insuranceMemberId || '',
+          bloodType: profileData.bloodType || '',
+          preExistingCondition: profileData.preExistingCondition || '',
+        },
+        emergencyContacts: emergencyContactsData,
+      });
     }
   }, [userProgress, reset]);
-
 
   const handleProfileSave: SubmitHandler<ProfileFormData> = async (data) => {
     if (!user) return;
@@ -181,7 +203,10 @@ export default function ProfilePage() {
     if (!user) return;
     const contactToRemove = fields[index];
     try {
-      await removeEmergencyContact(user.uid, contactToRemove as EmergencyContact);
+      await removeEmergencyContact(
+        user.uid,
+        contactToRemove as EmergencyContact
+      );
       // remove(index); // Firestore listener will handle the UI update
       toast({
         title: 'Contacto eliminado',
@@ -195,8 +220,11 @@ export default function ProfilePage() {
       });
     }
   };
-  
-  const userName = userProgress?.profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Valentina';
+
+  const userName =
+    userProgress?.profile?.fullName?.split(' ')[0] ||
+    user?.displayName?.split(' ')[0] ||
+    'Valentina';
 
   if (isAuthLoading || isProfileLoading) {
     return (
@@ -207,7 +235,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto max-w-2xl p-4 md:p-8">
+    <div className="container mx-auto max-w-2xl p-4 md:p-8 pb-24 md:pb-8">
       <Card className="shadow-lg mb-8">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-2xl">Mi Perfil</CardTitle>
@@ -237,7 +265,11 @@ export default function ProfilePage() {
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Nombre y Apellido</Label>
                   <Input id="fullName" {...register('profile.fullName')} />
-                  {errors.profile?.fullName && <p className="text-destructive text-xs">{errors.profile.fullName.message}</p>}
+                  {errors.profile?.fullName && (
+                    <p className="text-destructive text-xs">
+                      {errors.profile.fullName.message}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="dni">DNI</Label>
@@ -267,11 +299,19 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="mobilePhone">Teléfono Celular</Label>
-                  <Input id="mobilePhone" type="tel" {...register('profile.mobilePhone')} />
+                  <Input
+                    id="mobilePhone"
+                    type="tel"
+                    {...register('profile.mobilePhone')}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="landlinePhone">Teléfono Fijo</Label>
-                  <Input id="landlinePhone" type="tel" {...register('profile.landlinePhone')} />
+                  <Input
+                    id="landlinePhone"
+                    type="tel"
+                    {...register('profile.landlinePhone')}
+                  />
                 </div>
               </div>
             </div>
@@ -283,11 +323,17 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="healthInsurance">Cobertura Médica</Label>
-                  <Input id="healthInsurance" {...register('profile.healthInsurance')} />
+                  <Input
+                    id="healthInsurance"
+                    {...register('profile.healthInsurance')}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="insuranceMemberId">Número de Afiliado</Label>
-                  <Input id="insuranceMemberId" {...register('profile.insuranceMemberId')} />
+                  <Input
+                    id="insuranceMemberId"
+                    {...register('profile.insuranceMemberId')}
+                  />
                 </div>
               </div>
               <div className="space-y-2">
@@ -295,14 +341,28 @@ export default function ProfilePage() {
                 <Input id="bloodType" {...register('profile.bloodType')} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="preExistingCondition">Condiciones Médicas Preexistentes</Label>
-                <Input id="preExistingCondition" {...register('profile.preExistingCondition')} />
+                <Label htmlFor="preExistingCondition">
+                  Condiciones Médicas Preexistentes
+                </Label>
+                <Input
+                  id="preExistingCondition"
+                  {...register('profile.preExistingCondition')}
+                />
               </div>
             </div>
 
             <div className="pt-4">
-              <Button type="submit" size="lg" className="w-full h-12 text-sm" disabled={isSaving}>
-                {isSaving ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full h-12 text-sm"
+                disabled={isSaving}
+              >
+                {isSaving ? (
+                  <Loader2 className="mr-2 animate-spin" />
+                ) : (
+                  <Save className="mr-2" />
+                )}
                 {isSaving ? 'Guardando...' : 'Guardar Perfil'}
               </Button>
             </div>
@@ -318,33 +378,75 @@ export default function ProfilePage() {
           <div className="space-y-4">
             {fields.length > 0 ? (
               fields.map((contact, index) => (
-                <div key={contact.id} className="flex items-center justify-between p-2 rounded-md border">
+                <div
+                  key={contact.id}
+                  className="flex items-center justify-between p-2 rounded-md border"
+                >
                   <div>
                     <p className="font-medium text-sm">{contact.name}</p>
-                    <p className="text-xs text-muted-foreground">{contact.phone}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {contact.phone}
+                    </p>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => handleRemoveContact(index)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleRemoveContact(index)}
+                  >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
               ))
             ) : (
-              <p className="text-muted-foreground text-sm text-center py-2">No has añadido contactos.</p>
+              <p className="text-muted-foreground text-sm text-center py-2">
+                No has añadido contactos.
+              </p>
             )}
           </div>
-          
-          <form onSubmit={handleSubmitNewContact(handleAddContact)} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 mt-6 pt-4 border-t">
+
+          <form
+            onSubmit={handleSubmitNewContact(handleAddContact)}
+            className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 mt-6 pt-4 border-t"
+          >
             <div className="space-y-1">
-              <Label htmlFor="contactName" className="text-xs">Nombre</Label>
-              <Input id="contactName" placeholder="Ej: Mamá" {...registerNewContact('name')} className="text-sm" />
-              {newContactErrors.name && <p className="text-destructive text-xs">{newContactErrors.name.message}</p>}
+              <Label htmlFor="contactName" className="text-xs">
+                Nombre
+              </Label>
+              <Input
+                id="contactName"
+                placeholder="Ej: Mamá"
+                {...registerNewContact('name')}
+                className="text-sm"
+              />
+              {newContactErrors.name && (
+                <p className="text-destructive text-xs">
+                  {newContactErrors.name.message}
+                </p>
+              )}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="contactPhone" className="text-xs">Teléfono</Label>
-              <Input id="contactPhone" type="tel" placeholder="1122334455" {...registerNewContact('phone')} className="text-sm" />
-              {newContactErrors.phone && <p className="text-destructive text-xs">{newContactErrors.phone.message}</p>}
+              <Label htmlFor="contactPhone" className="text-xs">
+                Teléfono
+              </Label>
+              <Input
+                id="contactPhone"
+                type="tel"
+                placeholder="1122334455"
+                {...registerNewContact('phone')}
+                className="text-sm"
+              />
+              {newContactErrors.phone && (
+                <p className="text-destructive text-xs">
+                  {newContactErrors.phone.message}
+                </p>
+              )}
             </div>
-            <Button type="submit" variant="outline" size="icon" className="h-10 w-10 text-primary border-primary hover:bg-primary/10">
+            <Button
+              type="submit"
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 text-primary border-primary hover:bg-primary/10"
+            >
               <PlusCircle className="h-5 w-5" />
               <span className="sr-only">Añadir contacto</span>
             </Button>
@@ -355,7 +457,7 @@ export default function ProfilePage() {
       <Card className="shadow-lg mb-8">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <History className="h-6 w-6 text-primary"/>
+            <History className="h-6 w-6 text-primary" />
             Historial de Emergencias
           </CardTitle>
           <p className="text-sm text-muted-foreground pt-1">
@@ -363,14 +465,51 @@ export default function ProfilePage() {
           </p>
         </CardHeader>
         <CardContent>
-          <p className="text-center text-muted-foreground py-4 text-sm">
-            No hay eventos de emergencia registrados.
-          </p>
+          {areLogsLoading ? (
+            <div className="flex justify-center items-center py-4">
+              <Loader2 className="animate-spin text-primary" />
+            </div>
+          ) : emergencyLogs && emergencyLogs.length > 0 ? (
+            <div className="space-y-2">
+              {emergencyLogs.map((log) => (
+                <Link
+                  href={`/profile/history/${log.id}`}
+                  key={log.id}
+                  className="block p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <p className="font-semibold text-sm truncate max-w-[200px] md:max-w-md">
+                        {log.initialPrompt}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {format(
+                          log.startedAt.toDate(),
+                          "d 'de' MMMM, yyyy 'a las' HH:mm",
+                          { locale: es }
+                        )}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-muted-foreground py-4 text-sm">
+              No hay eventos de emergencia registrados.
+            </p>
+          )}
         </CardContent>
       </Card>
-      
+
       <div>
-        <Button variant="destructive" size="lg" className="w-full h-12 text-sm" onClick={() => auth.signOut()}>
+        <Button
+          variant="destructive"
+          size="lg"
+          className="w-full h-12 text-sm"
+          onClick={() => auth.signOut()}
+        >
           <LogOut className="mr-2" />
           Cerrar Sesión
         </Button>
@@ -378,3 +517,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+    
