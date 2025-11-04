@@ -72,10 +72,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main
-        className="overflow-y-auto no-scrollbar pb-20 md:pb-0"
-        style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}
-      >
+      <main className="overflow-y-auto no-scrollbar pb-20 pt-20 md:pb-0">
         {children}
       </main>
     </div>
