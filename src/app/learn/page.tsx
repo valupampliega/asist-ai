@@ -40,31 +40,28 @@ function LoggedInContent() {
               </AccordionTrigger>
               <AccordionContent>
                 <div className="prose prose-sm max-w-none dark:prose-invert">
-                  <p>{item.description}</p>
-
-                  {item.images && item.images.length > 0 && (
-                    <div className="my-4 grid grid-cols-2 gap-2 not-prose">
-                      {item.images.map((src, imgIndex) => (
-                        <div key={imgIndex} className="relative aspect-video w-full overflow-hidden rounded-md">
-                          <Image
-                            src={src}
-                            alt={`${item.title} - Paso ${imgIndex + 1}`}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <p className="mb-6">{item.description}</p>
 
                   <h3 className="font-headline text-lg">Pasos:</h3>
-                  <ol>
+                  <ol className="space-y-4">
                     {item.steps.map((step, stepIndex) => (
-                      <li key={stepIndex}>{step}</li>
+                      <li key={stepIndex}>
+                        <span>{step.text}</span>
+                        {step.image && (
+                          <div className="relative mt-2 aspect-video w-full overflow-hidden rounded-md border">
+                             <Image
+                              src={step.image}
+                              alt={`${item.title} - Paso ${stepIndex + 1}`}
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                        )}
+                      </li>
                     ))}
                   </ol>
                   {item.note && (
-                    <p>
+                    <p className="mt-6 border-l-4 border-primary pl-4 text-xs italic">
                       <strong>Nota:</strong> {item.note}
                     </p>
                   )}

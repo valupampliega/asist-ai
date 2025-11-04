@@ -18,15 +18,30 @@ export const learningContent = [
     shortDescription: 'Compresiones torácicas solo con las manos.',
     description:
       'La Reanimación Cardiopulmonar (RCP) es crucial durante un paro cardíaco. Estas instrucciones se basan en las guías de la American Heart Association (AHA) para RCP realizada por un rescatador no profesional en adultos.',
-    images: ['/cpr_step1.png', '/cpr_step2.png'],
     steps: [
-      'Verifique la seguridad del lugar. Luego, verifique si la persona responde. Tóquela en el hombro y pregunte en voz alta: "¿Se encuentra bien?".',
-      'Si no responde y no respira o solo jadea, llame inmediatamente a los servicios de emergencia (107) o pida a otra persona que lo haga. Si hay un Desfibrilador Externo Automático (DEA) disponible, pida que lo traigan.',
-      'Coloque a la persona boca arriba sobre una superficie firme y plana.',
-      'Arrodíllese al costado de la persona. Coloque la base de una mano en el centro del pecho, sobre el esternón. Coloque la otra mano encima de la primera.',
-      'Mantenga los brazos rectos y los hombros directamente sobre sus manos. Empuje con fuerza y rapidez, comprimiendo el pecho al menos 5 cm (2 pulgadas) de profundidad, a un ritmo de 100 a 120 compresiones por minuto.',
-      'Deje que el pecho se eleve por completo entre cada compresión.',
-      'Continúe las compresiones sin interrupción hasta que llegue la ayuda médica, la persona comience a moverse o un DEA esté listo para usar.',
+      {
+        text: 'Verifique la seguridad del lugar. Luego, verifique si la persona responde. Tóquela en el hombro y pregunte en voz alta: "¿Se encuentra bien?".',
+      },
+      {
+        text: 'Si no responde y no respira o solo jadea, llame inmediatamente a los servicios de emergencia (107) o pida a otra persona que lo haga. Si hay un Desfibrilador Externo Automático (DEA) disponible, pida que lo traigan.',
+      },
+      {
+        text: 'Coloque a la persona boca arriba sobre una superficie firme y plana.',
+      },
+      {
+        text: 'Arrodíllese al costado de la persona. Coloque la base de una mano en el centro del pecho, sobre el esternón. Coloque la otra mano encima de la primera.',
+        image: '/cpr_step1.png',
+      },
+      {
+        text: 'Mantenga los brazos rectos y los hombros directamente sobre sus manos. Empuje con fuerza y rapidez, comprimiendo el pecho al menos 5 cm (2 pulgadas) de profundidad, a un ritmo de 100 a 120 compresiones por minuto.',
+        image: '/cpr_step2.png',
+      },
+      {
+        text: 'Deje que el pecho se eleve por completo entre cada compresión.',
+      },
+      {
+        text: 'Continúe las compresiones sin interrupción hasta que llegue la ayuda médica, la persona comience a moverse o un DEA esté listo para usar.',
+      },
     ],
     note: 'Esta guía es para RCP solo con las manos en adultos. Los procedimientos para niños y lactantes varían. La capacitación formal es altamente recomendada.',
   },
@@ -36,14 +51,25 @@ export const learningContent = [
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
       'Las compresiones abdominales (maniobra de Heimlich) pueden desalojar un objeto de la vía aérea de una persona consciente que se está atragantando. Estas pautas siguen las recomendaciones de la Cruz Roja.',
-    images: ['/choking_step1.png', '/choking_step2.png'],
     steps: [
-      'Si la persona puede toser con fuerza, anímela a seguir tosiendo.',
-      'Si la persona no puede respirar, toser o hablar, pida a alguien que llame a emergencias (107).',
-      'Párese detrás de la persona. Dé 5 golpes en la espalda entre los omóplatos con la base de la mano.',
-      'Si eso no funciona, realice 5 compresiones abdominales (maniobra de Heimlich): rodee la cintura con sus brazos, haga un puño y colóquelo justo por encima del ombligo. Agarre el puño con la otra mano y presione bruscamente hacia adentro y hacia arriba.',
-      'Alterne entre 5 golpes en la espalda y 5 compresiones abdominales hasta que el objeto sea expulsado o la persona quede inconsciente.',
-      'Si la persona queda inconsciente, comience la RCP inmediatamente.',
+      { text: 'Si la persona puede toser con fuerza, anímela a seguir tosiendo.' },
+      {
+        text: 'Si la persona no puede respirar, toser o hablar, pida a alguien que llame a emergencias (107).',
+      },
+      {
+        text: 'Párese detrás de la persona. Dé 5 golpes en la espalda entre los omóplatos con la base de la mano.',
+        image: '/choking_step1.png',
+      },
+      {
+        text: 'Si eso no funciona, realice 5 compresiones abdominales (maniobra de Heimlich): rodee la cintura con sus brazos, haga un puño y colóquelo justo por encima del ombligo. Agarre el puño con la otra mano y presione bruscamente hacia adentro y hacia arriba.',
+        image: '/choking_step2.png',
+      },
+      {
+        text: 'Alterne entre 5 golpes en la espalda y 5 compresiones abdominales hasta que el objeto sea expulsado o la persona quede inconsciente.',
+      },
+      {
+        text: 'Si la persona queda inconsciente, comience la RCP inmediatamente.',
+      },
     ],
     note: 'No realice compresiones abdominales en mujeres embarazadas o personas muy obesas. En su lugar, realice compresiones en el pecho.',
   },
@@ -53,15 +79,26 @@ export const learningContent = [
     shortDescription: 'Mantener a alguien seguro durante una convulsión.',
     description:
       'Saber cómo responder a una convulsión puede prevenir lesiones. El objetivo principal es mantener a la persona segura hasta que la convulsión termine.',
-    images: ['/seizure_step1.png', '/seizure_step2.png'],
     steps: [
-      'Mantenga la calma y acompañe a la persona.',
-      'Retire del área cualquier objeto duro o afilado para prevenir lesiones.',
-      'Coloque a la persona en el suelo en un área segura. Gírela suavemente hacia un lado para ayudar a mantener la vía aérea despejada.',
-      'Coloque algo suave y plano, como una chaqueta doblada, debajo de su cabeza.',
-      'Tome el tiempo de la convulsión. Llame a emergencias (107) si dura más de 5 minutos, si ocurre otra convulsión inmediatamente, si la persona tiene dificultad para respirar, está herida, o si es la primera vez que tiene una convulsión.',
-      'Nunca intente sujetar a la persona ni ponga nada en su boca.',
-      'Después de la convulsión, hable con la persona de manera calmada y tranquilizadora mientras recupera la conciencia.',
+      { text: 'Mantenga la calma y acompañe a la persona.' },
+      {
+        text: 'Retire del área cualquier objeto duro o afilado para prevenir lesiones.',
+      },
+      {
+        text: 'Coloque a la persona en el suelo en un área segura. Gírela suavemente hacia un lado para ayudar a mantener la vía aérea despejada.',
+        image: '/seizure_step1.png',
+      },
+      {
+        text: 'Coloque algo suave y plano, como una chaqueta doblada, debajo de su cabeza.',
+        image: '/seizure_step2.png',
+      },
+      {
+        text: 'Tome el tiempo de la convulsión. Llame a emergencias (107) si dura más de 5 minutos, si ocurre otra convulsión inmediatamente, si la persona tiene dificultad para respirar, está herida, o si es la primera vez que tiene una convulsión.',
+      },
+      { text: 'Nunca intente sujetar a la persona ni ponga nada en su boca.' },
+      {
+        text: 'Después de la convulsión, hable con la persona de manera calmada y tranquilizadora mientras recupera la conciencia.',
+      },
     ],
     note: 'La persona puede sentirse confundida o somnolienta después de la convulsión. Quédese con ella hasta que esté completamente alerta.',
   },
@@ -71,15 +108,28 @@ export const learningContent = [
     shortDescription: 'Respondiendo a una breve pérdida de conciencia.',
     description:
       'El desmayo es una pérdida temporal de la conciencia causada por una disminución del flujo sanguíneo al cerebro. Generalmente es breve.',
-    images: ['/fainting_step1.png', '/fainting_step2.png'],
     steps: [
-      'Si una persona se siente mareada o a punto de desmayarse, ayúdela a acostarse o a sentarse con la cabeza entre las rodillas.',
-      'Si la persona ya se ha desmayado, colóquela boca arriba.',
-      'Verifique que esté respirando. Si no respira, llame a emergencias (107) y comience la RCP.',
-      'Si está respirando, eleve sus piernas por encima del nivel del corazón (unos 30 cm) para mejorar el flujo sanguíneo al cerebro, a menos que sospeche una lesión en la cabeza, cuello o espalda.',
-      'Afloje cualquier ropa apretada (cinturones, collares).',
-      'La persona debería recuperar la conciencia en aproximadamente un minuto. Si no lo hace, llame a emergencias (107).',
-      'Una vez que recupere la conciencia, no la deje levantar de inmediato. Debe permanecer acostada o sentada durante al menos 10-15 minutos.',
+      {
+        text: 'Si una persona se siente mareada o a punto de desmayarse, ayúdela a acostarse o a sentarse con la cabeza entre las rodillas.',
+      },
+      {
+        text: 'Si la persona ya se ha desmayado, colóquela boca arriba.',
+        image: '/fainting_step1.png',
+      },
+      {
+        text: 'Verifique que esté respirando. Si no respira, llame a emergencias (107) y comience la RCP.',
+      },
+      {
+        text: 'Si está respirando, eleve sus piernas por encima del nivel del corazón (unos 30 cm) para mejorar el flujo sanguíneo al cerebro, a menos que sospeche una lesión en la cabeza, cuello o espalda.',
+        image: '/fainting_step2.png',
+      },
+      { text: 'Afloje cualquier ropa apretada (cinturones, collares).' },
+      {
+        text: 'La persona debería recuperar la conciencia en aproximadamente un minuto. Si no lo hace, llame a emergencias (107).',
+      },
+      {
+        text: 'Una vez que recupere la conciencia, no la deje levantar de inmediato. Debe permanecer acostada o sentada durante al menos 10-15 minutos.',
+      },
     ],
     note: 'Aunque a menudo no es grave, un desmayo puede indicar un problema médico subyacente. Se debe recomendar a la persona que consulte a un médico.',
   },

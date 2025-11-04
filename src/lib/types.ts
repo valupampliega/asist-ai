@@ -34,6 +34,11 @@ export type Game = {
   description: string;
 };
 
+export type LearningStep = {
+  text: string;
+  image?: string;
+};
+
 export type Scenario = {
   id: string;
   title: string;
