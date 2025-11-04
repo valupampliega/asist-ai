@@ -344,11 +344,11 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-secondary' : 'bg-muted')}>
+                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-muted' : 'bg-secondary')}>
                     <CardContent className="p-4 flex items-start gap-3">
                       {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary" />}
                       {message.role === 'assistant' && <AssistantIcon />}
-                      <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-secondary-foreground' : 'text-muted-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />').replace(/\\n/g, '<br />') }} />
+                      <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-muted-foreground' : 'text-secondary-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />').replace(/\\n/g, '<br />') }} />
                       {message.role === 'assistant' && (
                         <Button
                           variant="ghost"
