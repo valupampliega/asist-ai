@@ -1,17 +1,5 @@
 'use server';
 
-/**
- * @fileOverview AI-powered quiz generator for emergency procedures.
- *
- * This file defines a Genkit flow that generates quiz questions based on
- * provided content related to emergency procedures like CPR, choking, etc.
- *
- * @module src/ai/flows/generate-quiz-questions
- *
- * @exported
- * - `generateQuizQuestions`: A function that generates quiz questions.
- */
-
 import {ai} from '@/ai/genkit';
 import {
   GenerateQuizQuestionsInputSchema,
@@ -20,11 +8,6 @@ import {
   type GenerateQuizQuestionsOutput,
 } from '@/lib/types';
 
-/**
- * Generates quiz questions based on the provided content.
- * @param input The input for generating quiz questions.
- * @returns A promise that resolves to the generated quiz questions.
- */
 export async function generateQuizQuestions(
   input: GenerateQuizQuestionsInput
 ): Promise<GenerateQuizQuestionsOutput> {

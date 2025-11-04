@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -57,16 +56,13 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   const { t, language } = useTranslation();
 
   useEffect(() => {
-    // Start the tutorial
     const firstStep = tutorialSteps[0];
     setMessages([{ role: 'assistant', content: firstStep.assistantMessage[language] }]);
     setTimeout(() => setUserOptions(firstStep.userOptions), 500);
     setShowOptions(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
   useEffect(() => {
-    // Scroll to the bottom of the chat
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
         top: chatContainerRef.current.scrollHeight,
@@ -76,9 +72,8 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   }, [messages, showOptions]);
 
   const handleOptionSelect = (option: LocalizedString) => {
-    // Add user's choice to messages
     setMessages(prev => [...prev, { role: 'user', content: option[language] }]);
-    setUserOptions([]); // Hide options while assistant "thinks"
+    setUserOptions([]); 
     setShowOptions(false);
 
     setTimeout(() => {
@@ -98,7 +93,7 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
 
             setCurrentStep(nextStepIndex);
         }
-      }, 1000); // Simulate thinking delay
+      }, 1000); 
   };
 
   return (

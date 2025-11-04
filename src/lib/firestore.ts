@@ -46,11 +46,6 @@ const defaultUserProgress: Omit<UserProgress, 'userId'> = {
   tutorialCompleted: false,
 };
 
-/**
- * Retrieves a user's progress document, creating it if it doesn't exist.
- * @param userId The user's unique ID.
- * @returns A promise that resolves to the user's progress data.
- */
 export async function getUserProgress(
   userId: string
 ): Promise<UserProgress | null> {
@@ -60,7 +55,6 @@ export async function getUserProgress(
   if (userDocSnap.exists()) {
     return userDocSnap.data() as UserProgress;
   } else {
-    // Document doesn't exist, so create it with a default structure
     const newUserProgress: UserProgress = {
       userId,
       ...defaultUserProgress,
@@ -70,11 +64,6 @@ export async function getUserProgress(
   }
 }
 
-/**
- * Updates a user's progress document with partial data.
- * @param userId The user's unique ID.
- * @param data The partial user progress data to update.
- */
 export async function updateUserProgress(
   userId: string,
   data: Partial<UserProgress>
@@ -83,11 +72,6 @@ export async function updateUserProgress(
   await updateDoc(userDocRef, data);
 }
 
-/**
- * Updates the user's profile data within the userProgress document.
- * @param userId The user's unique ID.
- * @param profileData The partial profile data to update.
- */
 export async function updateUserProfile(
   userId: string,
   profileData: Partial<UserProfile>
@@ -96,10 +80,9 @@ export async function updateUserProfile(
   const userDocSnap = await getDoc(userDocRef);
 
   if (!userDocSnap.exists()) {
-    await getUserProgress(userId); // Ensure document exists
+    await getUserProgress(userId); 
   }
 
-  // To update nested object fields, we need to use dot notation
   const updateData: { [key: string]: any } = {};
   for (const [key, value] of Object.entries(profileData)) {
     updateData[`profile.${key}`] = value;
@@ -108,11 +91,6 @@ export async function updateUserProfile(
   await updateDoc(userDocRef, updateData);
 }
 
-/**
- * Adds a new emergency contact for the user.
- * @param userId The user's unique ID.
- * @param contact The emergency contact to add.
- */
 export async function addEmergencyContact(
   userId: string,
   contact: EmergencyContact
@@ -123,11 +101,6 @@ export async function addEmergencyContact(
   });
 }
 
-/**
- * Removes an emergency contact for the user.
- * @param userId The user's unique ID.
- * @param contact The emergency contact to remove.
- */
 export async function removeEmergencyContact(
   userId: string,
   contact: EmergencyContact
@@ -138,12 +111,6 @@ export async function removeEmergencyContact(
   });
 }
 
-/**
- * Updates the user's score for a specific quiz.
- * @param userId The user's unique ID.
- * @param topic The quiz topic (e.g., "CPR").
- * @param score The new score object.
- */
 export async function updateUserQuizScore(
   userId: string,
   topic: string,
@@ -176,7 +143,6 @@ export async function logEmergencyChat({
   );
 
   if (logId) {
-    // Update existing log
     const logDocRef = doc(logsCollectionRef, logId);
     try {
       await updateDoc(logDocRef, { chatHistory });
@@ -191,7 +157,6 @@ export async function logEmergencyChat({
       throw permissionError;
     }
   } else {
-    // Create new log
     const newLogData: Omit<EmergencyChatLog, 'id'> = {
       userId,
       startedAt: serverTimestamp(),

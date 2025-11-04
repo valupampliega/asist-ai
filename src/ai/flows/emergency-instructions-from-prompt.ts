@@ -1,18 +1,4 @@
 'use server';
-
-/**
- * @fileOverview AsistAI: An intelligent first aid assistant.
- *
- * This file defines the core Genkit flow for AsistAI. It interprets a user's description
- * of a medical emergency, identifies the correct protocol from a validated knowledge base,
- * and provides adaptive, step-by-step guidance in an empathetic and clear manner.
- *
- * @module src/ai/flows/emergency-instructions-from-prompt
- *
- * @exported
- * - `getEmergencyInstructions`: The main function to call the AI flow.
- */
-
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import {
@@ -24,23 +10,18 @@ import {
 } from '@/lib/types';
 import { learningContent } from '@/lib/data';
 
-// The "Magic Prompt": This is where we define AsistAI's personality, rules, and goals.
 const emergencyPrompt = ai.definePrompt({
   name: 'emergencyInstructionsPrompt',
-  // Use a temperature of 0.2 for more deterministic and predictable responses.
   config: { temperature: 0.2 },
-  // Define the input variables the prompt template will use.
   input: {
     schema: EmergencyInstructionsInputSchema.extend({
       knowledgeBase: z.string(),
       language: z.enum(['es', 'en']),
     }),
   },
-  // Define the strict JSON output format we expect from the AI.
   output: {
     schema: EmergencyInstructionOutputSchema,
   },
-  // The prompt template itself, written in Handlebars.
   prompt: `
     You are AsistAI, an intelligent first aid assistant. Your mission is to guide people without medical training through emergency situations calmly and effectively.
     You MUST respond in the user's specified language: {{language}}. All instructions and options must be in this language.
@@ -71,10 +52,6 @@ const emergencyPrompt = ai.definePrompt({
   `,
 });
 
-/**
- * The main Genkit flow for AsistAI.
- * It prepares the knowledge base and calls the master prompt.
- */
 const emergencyInstructionsFlow = ai.defineFlow(
   {
     name: 'emergencyInstructionsFlow',
@@ -82,8 +59,6 @@ const emergencyInstructionsFlow = ai.defineFlow(
     outputSchema: EmergencyInstructionOutputSchema,
   },
   async ({ emergencyDescription, history, language }) => {
-    // Prepare the knowledge base by serializing the data from `src/lib/data.ts`.
-    // This creates a single string for the AI to read in the correct language.
     const knowledgeBase = learningContent
       .map(
         (topic) =>
@@ -95,7 +70,6 @@ const emergencyInstructionsFlow = ai.defineFlow(
       )
       .join('\n\n');
 
-    // Call the "magic prompt" with the prepared data.
     const { output } = await emergencyPrompt({
       knowledgeBase,
       emergencyDescription,
@@ -110,13 +84,6 @@ const emergencyInstructionsFlow = ai.defineFlow(
   }
 );
 
-/**
- * Public-facing function to trigger the AsistAI flow.
- * This is the entry point called by the server action.
- *
- * @param input The user's message, conversation history, and language.
- * @returns A promise that resolves to the AI's structured response.
- */
 export async function getEmergencyInstructions(
   input: EmergencyInstructionsInput
 ): Promise<EmergencyInstructionOutput> {

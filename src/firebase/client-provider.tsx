@@ -23,19 +23,14 @@ export function FirebaseClientProvider({
   const [services, setServices] = useState<FirebaseServices | null>(null);
 
   useEffect(() => {
-    // This effect runs only on the client, after the component has mounted.
-    // This is the correct place to initialize Firebase services.
     const firebaseServices = initializeFirebase();
     setServices(firebaseServices);
-  }, []); // Empty dependency array ensures this runs only once.
+  }, []); 
 
-  // While services are being initialized, we can show a loader or nothing.
-  // This prevents children from rendering prematurely without Firebase context.
   if (!services) {
-    return null; // Or a loading spinner
+    return null; 
   }
 
-  // Once initialized, provide the services to the rest of the app.
   return (
     <FirebaseProvider
       firebaseApp={services.firebaseApp}

@@ -1,13 +1,5 @@
 'use server';
 
-/**
- * @fileOverview An AI agent that classifies an emergency description into a predefined category.
- *
- * - classifyEmergency - A function that returns the most relevant emergency topic ID.
- * - ClassifyEmergencyInputSchema - The input type.
- * - ClassifyEmergencyOutputSchema - The output type.
- */
-
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { quizTopics } from '@/lib/data';

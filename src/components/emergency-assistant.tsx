@@ -348,7 +348,6 @@ export function EmergencyAssistant({
       stopAllAudio();
       recognitionRef.current?.stop();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

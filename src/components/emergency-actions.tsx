@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -66,8 +65,6 @@ export function EmergencyActions() {
         const result = await findNearbyHospitalsAction({ latitude, longitude });
 
         if (result.success && result.url) {
-          // Use window.location.href for better compatibility on mobile, especially iOS.
-          // This avoids popup blockers after async operations.
           window.location.href = result.url;
         } else {
           toast({

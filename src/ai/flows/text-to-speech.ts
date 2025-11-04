@@ -1,9 +1,4 @@
 'use server';
-/**
- * @fileOverview Converts text to speech using Genkit and Google AI.
- *
- * - textToSpeech - Converts a string of text into a base64-encoded WAV audio file.
- */
 
 import {ai} from '@/ai/genkit';
 import wav from 'wav';
@@ -14,14 +9,6 @@ import {
   type TextToSpeechOutput,
 } from '@/lib/types';
 
-/**
- * Converts PCM audio data to a base64-encoded WAV string.
- * @param pcmData The raw PCM audio buffer.
- * @param channels Number of audio channels.
- * @param rate Sample rate.
- * @param sampleWidth Bytes per sample.
- * @returns A promise that resolves to the base64-encoded WAV data.
- */
 async function toWav(
   pcmData: Buffer,
   channels = 1,
