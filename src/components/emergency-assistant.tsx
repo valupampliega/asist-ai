@@ -436,7 +436,7 @@ export function EmergencyAssistant({
                         className={cn(
                           'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
                           message.role === 'user'
-                            ? 'text-muted-foreground'
+                            ? 'text-foreground'
                             : 'text-secondary-foreground'
                         )}
                         dangerouslySetInnerHTML={{
@@ -544,5 +544,3 @@ export function EmergencyAssistant({
     </div>
   );
 }
-
-    

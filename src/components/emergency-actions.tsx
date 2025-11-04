@@ -59,7 +59,7 @@ export function EmergencyActions() {
       (position) => {
         const { latitude, longitude } = position.coords;
         // This URL scheme works on both iOS (Apple Maps) and Android (Google Maps)
-        const mapsUrl = `geo:${latitude},${longitude}?q=hospital`;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=hospital&ll=${latitude},${longitude}`;
         window.open(mapsUrl, '_blank');
       },
       (error) => {
