@@ -57,7 +57,7 @@ export default function RootLayout({
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <FirebaseClientProvider>
-          <div className="flex min-h-dvh flex-col">
+          <div className="relative flex min-h-dvh flex-col bg-background">
             <MainLayout>{children}</MainLayout>
             <BottomNav items={bottomNavItems} />
           </div>

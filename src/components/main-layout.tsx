@@ -37,9 +37,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <>
       <header
-        className="fixed top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-20"
+        className="fixed top-0 left-0 right-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md"
         style={{ height: 'calc(5rem + env(safe-area-inset-top))' }}
       >
         <div
@@ -72,12 +72,12 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
       </header>
-      <main 
-        className="overflow-y-auto no-scrollbar pb-20 md:pb-0"
+      <main
+        className="flex-1 overflow-y-auto no-scrollbar pb-24"
         style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}
       >
         {children}
       </main>
-    </div>
+    </>
   );
 }
