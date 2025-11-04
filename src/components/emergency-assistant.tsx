@@ -344,7 +344,7 @@ export function EmergencyAssistant({ messages, setMessages }: EmergencyAssistant
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                  <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-muted text-foreground' : 'bg-muted')}>
                     <CardContent className="p-4 flex items-start gap-3">
                       {message.role === 'assistant' && <AssistantIcon />}
                       <div className="prose prose-sm dark:prose-invert max-w-none pt-1 flex-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\\n/g, '<br />') }} />
