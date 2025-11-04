@@ -17,7 +17,7 @@ interface BottomNavProps {
   pathname: string;
 }
 
-export function BottomNav({ items }: BottomNavProps) {
+export function BottomNav({ items, pathname }: BottomNavProps) {
   const { user, isUserLoading } = useUser();
   const [isClient, setIsClient] = useState(false);
 
@@ -39,6 +39,7 @@ export function BottomNav({ items }: BottomNavProps) {
       <div className={cn("mx-auto grid h-16 max-w-md items-center justify-around", navGridCols)}>
         {items.map((item, index) => {
           const isCenterButton = index === centerButtonIndex;
+          const isActive = pathname === item.href;
           
           let href = item.href;
           if (item.href === '/profile' && !isLoggedIn) {
@@ -65,7 +66,10 @@ export function BottomNav({ items }: BottomNavProps) {
             <Link
               href={href}
               key={item.href}
-              className='flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors hover:text-foreground'
+              className={cn(
+                'flex h-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground transition-colors hover:text-foreground',
+                isActive && 'text-primary'
+              )}
             >
               <div className="[&>svg]:size-6">{item.icon}</div>
               <span className="text-xs">{item.label}</span>
