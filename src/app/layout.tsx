@@ -4,12 +4,29 @@ import { MainLayout } from '@/components/main-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { BottomNav } from '@/components/bottom-nav';
+import { BookOpen, Gamepad2, MessageCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'AsistAI',
   description: 'Tu guía impulsada por IA para situaciones de emergencia.',
   manifest: '/manifest.webmanifest',
+  icon: '/logo.png',
 };
+
+const navItems = [
+  { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
+  { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
+];
+
+const centerNavItem = {
+  href: '/',
+  label: 'Chat',
+  icon: <MessageCircle />,
+};
+
+const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
+
 
 export default function RootLayout({
   children,
@@ -19,7 +36,6 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/logo.png" sizes="any" />
         <meta name="theme-color" content="#E5484D" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -38,7 +54,9 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          <MainLayout>{children}</MainLayout>
+          <MainLayout>
+            {children}
+          </MainLayout>
         </FirebaseClientProvider>
         <Toaster />
       </body>

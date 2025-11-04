@@ -81,9 +81,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">
         {children}
       </main>
-      <div className="md:hidden">
-        <BottomNav items={bottomNavItems} pathname={pathname} />
-      </div>
+      <BottomNav items={bottomNavItems} pathname={pathname} />
     </div>
   );
 }
