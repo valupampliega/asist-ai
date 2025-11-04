@@ -243,9 +243,8 @@ export const scenarios: Scenario[] = [
 ];
 
 export const quizTopics: QuizTopic[] = [
-    { id: 'cpr', title: 'RCP', description: 'Pon a prueba tus conocimientos sobre Reanimación Cardiopulmonar.', icon: React.createElement(HeartPulse) },
-    { id: 'burns', title: 'Quemaduras', description: '¿Sabes cómo tratar diferentes tipos de quemaduras?', icon: React.createElement(Flame) },
-    { id: 'fractures', title: 'Fracturas', description: 'Evalúa tu conocimiento sobre inmovilización y cuidado de fracturas.', icon: React.createElement(Bone) },
-    { id: 'stroke', title: 'ACV', description: 'Reconoce los signos de un Accidente Cerebrovascular.', icon: React.createElement(Brain) },
-    { id: 'asthma', title: 'Ataque de Asma', description: 'Aprende a asistir durante un ataque de asma.', icon: React.createElement(Wind) },
+    { id: 'RCP', title: 'RCP', description: 'Pon a prueba tus conocimientos sobre Reanimación Cardiopulmonar.', icon: React.createElement(HeartPulse) },
+    { id: 'Atragantamiento', title: 'Atragantamiento', description: 'Aprende cómo actuar cuando alguien se está ahogando.', icon: React.createElement(ShieldAlert) },
+    { id: 'Convulsiones', title: 'Convulsiones', description: 'Evalúa tu conocimiento sobre cómo asistir en una convulsión.', icon: React.createElement(Zap) },
+    { id: 'Desmayo', title: 'Desmayo', description: 'Reconoce y responde a una persona que se desmaya.', icon: React.createElement(UserRound) },
 ];
