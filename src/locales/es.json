@@ -61,7 +61,7 @@
     "scenarioTitle": "Desafío",
     "quizzes": "Quizzes",
     "tutorialTitle": "Tutorial Interactivo",
-    "tutorialDescription": "Aprende a usar el asistente de IA en una simulación de chat.",
+    "tutorialDescription": "Aprende a usar el asistente de emergencias.",
     "quickGuideTitle": "Guía Rápida de la App",
     "quickGuideDescription": "Un recorrido visual por las funciones.",
     "lockedContentTitle": "Contenido Bloqueado",
@@ -70,6 +70,11 @@
         "link1": "crea una cuenta",
         "part2": "o",
         "link2": "inicia sesión"
+    },
+    "interactiveGames": "Juegos Interactivos",
+    "gameMap": {
+      "title": "Mapa de Juegos",
+      "description": "Avanza por los niveles y pon a prueba tus habilidades."
     }
   },
   "profile": {

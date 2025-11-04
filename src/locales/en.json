@@ -70,6 +70,11 @@
       "link1": "create an account",
       "part2": "or",
       "link2": "log in"
+    },
+    "interactiveGames": "Interactive Games",
+    "gameMap": {
+      "title": "Game Map",
+      "description": "Advance through the levels and test your skills."
     }
   },
   "profile": {

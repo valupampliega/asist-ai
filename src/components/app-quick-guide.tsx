@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { useTranslation } from '@/context/i18n-context';
+import { cn } from '@/lib/utils';
 
 export function AppQuickGuide() {
   const { t } = useTranslation();
@@ -48,16 +49,16 @@ export function AppQuickGuide() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Card className="cursor-pointer hover:bg-pink-100 transition-colors shadow-md bg-pink-50 dark:bg-pink-950/20 dark:hover:bg-pink-950/40">
+        <Card className="shadow-lg cursor-pointer transition-all h-full hover:shadow-xl hover:-translate-y-1 bg-card">
             <CardContent className="p-4 flex items-center gap-4">
-                <div className="p-2 bg-primary/10 rounded-full">
-                    <HelpCircle className="size-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                    <h4 className="font-bold text-sm">{t('gamification.quickGuideTitle')}</h4>
-                    <p className="text-xs text-muted-foreground">{t('gamification.quickGuideDescription')}</p>
-                </div>
-                <ChevronRight className="size-5 text-muted-foreground" />
+              <div className="p-3 bg-primary/10 rounded-lg">
+                <HelpCircle className="size-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-base">{t('gamification.quickGuideTitle')}</h4>
+                <p className="text-sm text-muted-foreground">{t('gamification.quickGuideDescription')}</p>
+              </div>
+              <ChevronRight className="size-5 text-muted-foreground" />
             </CardContent>
         </Card>
       </DialogTrigger>
