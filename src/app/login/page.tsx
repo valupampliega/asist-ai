@@ -89,7 +89,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container mx-auto flex min-h-dvh items-center justify-center p-4">
+    <div className="container mx-auto flex h-full items-center justify-center p-4">
       <Card className="w-full max-w-sm shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl">{isSignUp ? 'Crear una cuenta' : 'Iniciar Sesión'}</CardTitle>
