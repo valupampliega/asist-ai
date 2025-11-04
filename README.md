@@ -1,4 +1,4 @@
-# AsistAI: Emergency Response Companion
+# AsistAI
 
 **AsistAI** es una Progressive Web App (PWA) impulsada por IA, diseñada para ofrecer guía inmediata y paso a paso en emergencias médicas, junto con recursos de aprendizaje interactivos para preparar a los usuarios ante situaciones críticas.
 
