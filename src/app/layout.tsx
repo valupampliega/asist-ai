@@ -38,7 +38,9 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#B31B1B" />
+        <meta name="theme-color" content="#F5FBEF" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#05080F" media="(prefers-color-scheme: dark)" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
