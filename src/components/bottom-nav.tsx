@@ -46,7 +46,7 @@ export function BottomNav({ items }: BottomNavProps) {
                     isActive ? "text-primary border-primary/50" : "text-muted-foreground hover:text-foreground border-transparent"
                   )}
                 >
-                  <div className="[&>svg]:size-8">{item.icon}</div>
+                  <div className="flex items-center justify-center h-8 [&>svg]:size-8">{item.icon}</div>
                   <span className="text-xs font-medium">
                     {item.label}
                   </span>
