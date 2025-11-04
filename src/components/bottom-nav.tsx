@@ -33,9 +33,9 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
   const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden">
-      <div className={cn("mx-auto grid h-16 max-w-md items-center justify-around", navGridCols)}>
-        {items.map((item) => {
+    <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm md:hidden h-20">
+      <div className={cn("mx-auto grid h-full max-w-md items-center justify-around", navGridCols)}>
+        {items.map((item, index) => {
           const isActive = pathname === item.href;
           const isCenterButton = item.href === '/';
           
@@ -49,10 +49,13 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               <div key={item.href} className="relative flex justify-center">
                  <Link
                   href={href}
-                  className="absolute -translate-y-8 flex size-20 flex-col items-center justify-center gap-1 rounded-full border-4 border-background bg-card shadow-lg"
+                  className={cn(
+                    "absolute -translate-y-6 flex size-20 flex-col items-center justify-center gap-1 rounded-full border bg-background shadow-lg transition-all",
+                    isActive ? "text-primary border-primary/50" : "text-muted-foreground hover:text-foreground border-transparent"
+                  )}
                 >
-                  <div className="text-primary [&>svg]:size-8">{item.icon}</div>
-                  <span className="text-xs font-medium text-primary">
+                  <div className="[&>svg]:size-8">{item.icon}</div>
+                  <span className="text-xs font-medium">
                     {item.label}
                   </span>
                 </Link>
