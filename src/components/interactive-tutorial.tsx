@@ -120,11 +120,11 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-secondary' : 'bg-muted')}>
+              <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-card' : 'bg-muted')}>
                 <CardContent className="p-4 flex items-start gap-3">
                   {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary mt-1" />}
                   {message.role === 'assistant' && <AssistantIcon />}
-                  <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-secondary-foreground' : 'text-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                  <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-card-foreground' : 'text-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
                 </CardContent>
               </Card>
             </motion.div>
