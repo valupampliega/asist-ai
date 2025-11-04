@@ -89,7 +89,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container mx-auto flex min-h-full items-center justify-center p-4">
+    <div className="container mx-auto flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl">{isSignUp ? 'Crear una cuenta' : 'Iniciar Sesión'}</CardTitle>
@@ -134,7 +134,7 @@ export default function LoginPage() {
           <div className="mt-6 text-center text-sm">
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
+              className="text-primary underline underline-offset-4 hover:text-primary/80 focus:outline-none focus:ring-0"
             >
               {isSignUp
                 ? '¿Ya tienes una cuenta? Inicia sesión'
@@ -142,7 +142,7 @@ export default function LoginPage() {
             </button>
             {!isSignUp && (
               <p className="mt-2">
-                <Link href="#" className="text-muted-foreground underline underline-offset-4 hover:text-primary">
+                <Link href="#" className="text-muted-foreground underline underline-offset-4 hover:text-primary focus:outline-none focus:ring-0">
                   ¿Olvidaste tu contraseña?
                 </Link>
               </p>
