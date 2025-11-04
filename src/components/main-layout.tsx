@@ -3,28 +3,14 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Gamepad2, LogIn, MessageCircle, User, Loader2 } from 'lucide-react';
+import { LogIn, User, Loader2 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
-import { BottomNav } from '@/components/bottom-nav';
 import { Button } from './ui/button';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
-import { cn } from '@/lib/utils';
-
-const navItems = [
-  { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-  { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
-];
-
-const centerNavItem = {
-  href: '/',
-  label: 'Chat',
-  icon: <MessageCircle />,
-};
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
@@ -38,9 +24,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   const isLoggedIn = !isUserLoading && !!user;
 
-  const userName = userProfile?.fullName?.split(' ')[0] || 'Valentina';
-
-  const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
+  const userName = userProfile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Valentina';
 
   if (isUserLoading || (isLoggedIn && isProfileLoading)) {
     return (
@@ -66,7 +50,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               {isLoggedIn ? (
                 <>
                   <User />
-                  <span className="text-sm">Valentina</span>
+                  <span className="text-sm">{userName}</span>
                 </>
               ) : (
                 <>
@@ -81,7 +65,6 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <main className="overflow-y-auto no-scrollbar pt-16 pb-20 md:pb-0">
         {children}
       </main>
-      <BottomNav items={bottomNavItems} pathname={pathname} />
     </div>
   );
 }

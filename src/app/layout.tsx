@@ -14,25 +14,24 @@ export const metadata: Metadata = {
   icon: '/logo.png',
 };
 
-const navItems = [
-  { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-  { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
-];
-
-const centerNavItem = {
-  href: '/',
-  label: 'Chat',
-  icon: <MessageCircle />,
-};
-
-const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
-
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const navItems = [
+    { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
+    { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
+  ];
+
+  const centerNavItem = {
+    href: '/',
+    label: 'Chat',
+    icon: <MessageCircle />,
+  };
+
+  const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
+  
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
@@ -57,6 +56,7 @@ export default function RootLayout({
           <MainLayout>
             {children}
           </MainLayout>
+          <BottomNav items={bottomNavItems} />
         </FirebaseClientProvider>
         <Toaster />
       </body>
