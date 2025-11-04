@@ -423,7 +423,7 @@ export function EmergencyAssistant({
                         className={cn(
                           'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
                           message.role === 'user'
-                            ? 'text-foreground'
+                            ? 'text-muted-foreground'
                             : 'text-secondary-foreground'
                         )}
                         dangerouslySetInnerHTML={{
@@ -487,12 +487,16 @@ export function EmergencyAssistant({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  className="grid grid-cols-2 gap-3 mb-4"
+                  className={cn(
+                    "grid gap-2 mb-4",
+                    currentAssistantStep.options.length <= 3 ? "grid-cols-3" : "grid-cols-2"
+                  )}
                 >
                   {currentAssistantStep.options.map((option, index) => (
                     <Button
                       key={index}
-                      className="h-auto py-3"
+                      variant="accent"
+                      className="h-auto py-2 px-3 text-xs"
                       onClick={() => handleOptionClick(option)}
                     >
                       {option}
