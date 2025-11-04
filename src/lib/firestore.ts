@@ -24,6 +24,8 @@ import type {
   Message,
   EmergencyChatLog,
 } from './types';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
 
 const defaultUserProgress: Omit<UserProgress, 'userId'> = {
   profile: {
@@ -177,8 +179,18 @@ export async function logEmergencyChat({
   if (logId) {
     // Update existing log
     const logDocRef = doc(logsCollectionRef, logId);
-    await updateDoc(logDocRef, { chatHistory });
-    return logId;
+    return updateDoc(logDocRef, { chatHistory })
+      .then(() => logId)
+      .catch(error => {
+        const permissionError = new FirestorePermissionError({
+          path: logDocRef.path,
+          operation: 'update',
+          requestResourceData: { chatHistory },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // Re-throw or handle as needed, here we re-throw to let the caller know
+        throw permissionError;
+      });
   } else {
     // Create new log
     const newLogData: Omit<EmergencyChatLog, 'id'> = {
@@ -187,9 +199,17 @@ export async function logEmergencyChat({
       initialPrompt: initialPrompt || 'Chat iniciado sin descripción',
       chatHistory: chatHistory || [],
     };
-    const docRef = await addDoc(logsCollectionRef, newLogData);
-    return docRef.id;
+    return addDoc(logsCollectionRef, newLogData)
+      .then(docRef => docRef.id)
+      .catch(error => {
+        const permissionError = new FirestorePermissionError({
+          path: logsCollectionRef.path,
+          operation: 'create',
+          requestResourceData: newLogData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // Re-throw to let the caller know
+        throw permissionError;
+      });
   }
 }
-
-    
