@@ -6,13 +6,14 @@ import {
   DialogTrigger,
   DialogClose,
 } from '@/components/ui/dialog';
-import { InteractiveLessonCard } from './interactive-lesson-card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   BookOpen,
   Gamepad2,
   MessageCircle,
-  ShieldCheck,
   User,
+  HelpCircle,
+  ChevronRight
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -46,14 +47,18 @@ export function AppQuickGuide() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div>
-          <InteractiveLessonCard
-            title="Guía Rápida de la App"
-            description="Descubre las principales secciones y funciones de AsistAI."
-            icon={<ShieldCheck className="text-blue-500" />}
-            isCompleted={false}
-          />
-        </div>
+        <Card className="cursor-pointer hover:bg-muted/50 transition-colors shadow-md">
+            <CardContent className="p-4 flex items-center gap-4">
+                <div className="p-2 bg-primary/10 rounded-full">
+                    <HelpCircle className="size-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                    <h4 className="font-bold text-sm">Guía Rápida de la App</h4>
+                    <p className="text-xs text-muted-foreground">Un recorrido visual por las funciones.</p>
+                </div>
+                <ChevronRight className="size-5 text-muted-foreground" />
+            </CardContent>
+        </Card>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

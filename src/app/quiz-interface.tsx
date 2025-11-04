@@ -133,8 +133,8 @@ export function QuizInterface({
               isCompleted={tutorialCompleted}
             />
           </div>
-          <AppQuickGuide />
         </div>
+        <AppQuickGuide />
       </div>
       
       <div className="space-y-4">
