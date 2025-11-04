@@ -53,7 +53,7 @@ function LoggedInContent() {
                               src={step.image}
                               alt={`${item.title} - Paso ${stepIndex + 1}`}
                               fill
-                              className="object-contain"
+                              className="object-cover"
                             />
                           </div>
                         )}
