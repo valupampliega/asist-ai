@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Gamepad2, LogIn, User, Loader2 } from 'lucide-react';
+import { BookOpen, Gamepad2, LogIn, MessageCircle, User, Loader2 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
 import { BottomNav } from '@/components/bottom-nav';
 import { Button } from './ui/button';
@@ -20,20 +20,7 @@ const navItems = [
 const centerNavItem = {
   href: '/',
   label: 'Chat',
-  icon: (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  ),
+  icon: <MessageCircle />,
 };
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
