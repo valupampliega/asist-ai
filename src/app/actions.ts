@@ -94,8 +94,8 @@ export async function logEmergencyChatAction(input: LogEmergencyChatInput) {
   try {
     const logId = await logEmergencyChat(input);
     return { success: true, logId };
-  } catch (error) {
-    console.error('Error logging emergency chat:', error);
+  } catch (error: any) {
+    console.error('Error logging emergency chat:', error.message);
     return {
       success: false,
       error: 'Failed to log emergency chat.',

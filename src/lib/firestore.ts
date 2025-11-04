@@ -19,7 +19,6 @@ import type {
   UserProfile,
   EmergencyContact,
   QuizScores,
-  EmergencyLog,
   UserProgress,
   Message,
   EmergencyChatLog,
@@ -179,18 +178,18 @@ export async function logEmergencyChat({
   if (logId) {
     // Update existing log
     const logDocRef = doc(logsCollectionRef, logId);
-    return updateDoc(logDocRef, { chatHistory })
-      .then(() => logId)
-      .catch(error => {
-        const permissionError = new FirestorePermissionError({
-          path: logDocRef.path,
-          operation: 'update',
-          requestResourceData: { chatHistory },
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        // Re-throw or handle as needed, here we re-throw to let the caller know
-        throw permissionError;
+    try {
+      await updateDoc(logDocRef, { chatHistory });
+      return logId;
+    } catch (error) {
+      const permissionError = new FirestorePermissionError({
+        path: logDocRef.path,
+        operation: 'update',
+        requestResourceData: { chatHistory },
       });
+      errorEmitter.emit('permission-error', permissionError);
+      throw permissionError;
+    }
   } else {
     // Create new log
     const newLogData: Omit<EmergencyChatLog, 'id'> = {
@@ -199,17 +198,17 @@ export async function logEmergencyChat({
       initialPrompt: initialPrompt || 'Chat iniciado sin descripción',
       chatHistory: chatHistory || [],
     };
-    return addDoc(logsCollectionRef, newLogData)
-      .then(docRef => docRef.id)
-      .catch(error => {
-        const permissionError = new FirestorePermissionError({
-          path: logsCollectionRef.path,
-          operation: 'create',
-          requestResourceData: newLogData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        // Re-throw to let the caller know
-        throw permissionError;
+    try {
+      const docRef = await addDoc(logsCollectionRef, newLogData);
+      return docRef.id;
+    } catch (error) {
+      const permissionError = new FirestorePermissionError({
+        path: logsCollectionRef.path,
+        operation: 'create',
+        requestResourceData: newLogData,
       });
+      errorEmitter.emit('permission-error', permissionError);
+      throw permissionError;
+    }
   }
 }
