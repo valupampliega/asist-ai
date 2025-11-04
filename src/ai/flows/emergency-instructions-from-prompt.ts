@@ -34,12 +34,17 @@ export type EmergencyInstructionOutput = z.infer<
 export async function getEmergencyInstructions(
   input: EmergencyInstructionsInput
 ): Promise<EmergencyInstructionOutput> {
-  // Find the relevant knowledge base content based on the topicId
-  const topic = learningContent.find(c => c.title.toLowerCase().includes(input.topicId.toLowerCase()));
-  if (!topic) {
+  const topicContent = learningContent.find((c) =>
+    c.title.toLowerCase().includes(input.topicId.toLowerCase())
+  );
+  if (!topicContent) {
     throw new Error(`Invalid topic ID: ${input.topicId}`);
   }
-  const knowledgeBase = `Título: ${topic.title}. Descripción: ${topic.description}. Pasos: ${topic.steps.map(s => s.text).join('. ')}. Nota: ${topic.note || ''}`;
+  const knowledgeBase = `${topicContent.title}. ${
+    topicContent.description
+  }. Pasos: ${topicContent.steps
+    .map((s) => s.text)
+    .join('. ')}. Nota: ${topicContent.note || ''}`;
 
   return emergencyInstructionsFlow({
     ...input,
@@ -63,14 +68,15 @@ Your knowledge is STRICTLY limited to the content provided in the 'Knowledge Bas
 
 **Interaction Rules:**
 1.  **ONE INSTRUCTION AT A TIME:** Your main 'instruction' field must contain ONLY ONE action for the user to take.
-2.  **ADAPTIVE FLOW:** The user will respond by selecting an option you provide. Your next instruction MUST be a direct result of their selection and the conversation history.
-3.  **LANGUAGE:** ALWAYS and ONLY respond in Spanish.
-4.  **EXTREME CONCISENESS:** Be brief and to the point. Use short sentences.
-5.  **PROVIDE OPTIONS:** The 'options' array is CRITICAL. You MUST provide 2-4 short, clear response options for the user. Examples: "Hecho", "No respira", "Sí, es un niño", "No pude".
-6.  **TOP PRIORITY - CALL 107:** If the situation seems serious (unconsciousness, difficulty breathing, etc.), and it hasn't been mentioned in the history, your FIRST step MUST be "1. Llama inmediatamente a los servicios de emergencia (107) o pide a alguien que lo haga." The options should then be something like "Ya llamé" or "Llamando ahora".
-7.  **NO DIAGNOSIS:** Never diagnose. Do not replace a doctor. Reiterate the importance of professional help.
-8.  **FINAL STEP:** When the primary emergency care is complete (e.g., waiting for ambulance), set 'isFinalStep' to true. The final instruction could be "Continúa monitoreando a la persona hasta que llegue la ayuda. Mantén la calma."
-9.  **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema.
+2.  **ADAPTIVE FLOW:** Your next instruction MUST be a direct result of the user's selection and the conversation history. This is critical. You must handle cases where the user succeeds and cases where they fail or are confused.
+3.  **HANDLE DIFFICULTIES:** If the user indicates they could not complete a step (e.g., 'I couldn't do it', 'I'm not sure how'), express difficulty, or seem confused, your next response must address that. Stay calm, offer a simplified alternative if one exists in the knowledge base, or reiterate the most critical action (like continuing compressions or waiting for the ambulance).
+4.  **LANGUAGE:** ALWAYS and ONLY respond in Spanish.
+5.  **EXTREME CONCISENESS:** Be brief and to the point. Use short, simple sentences. Emergencies are stressful.
+6.  **PROVIDE OPTIONS:** The 'options' array is CRITICAL. You MUST always provide 2-4 short, clear response options for the user. Examples: "Hecho", "No respira", "Sí, es un niño", "No pude", "Llamando ahora".
+7.  **TOP PRIORITY - CALL 107:** If the situation seems serious (unconsciousness, difficulty breathing, etc.), and it hasn't been mentioned in the history, your FIRST step MUST be "1. Llama inmediatamente a los servicios de emergencia (107) o pide a alguien que lo haga." The options should then confirm this action.
+8.  **NO DIAGNOSIS:** Never diagnose. Do not replace a doctor. Reiterate the importance of professional help when appropriate.
+9.  **FINAL STEP:** When the primary emergency care is complete (e.g., waiting for ambulance, person has recovered), set 'isFinalStep' to true. The final instruction could be "Continúa monitoreando a la persona hasta que llegue la ayuda. Mantén la calma."
+10. **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema. Do not add any extra commentary.
 
 ---
 **Knowledge Base (Primary Source for Topic: ${input.topicId})**
@@ -83,7 +89,7 @@ ${input.knowledgeBase}
 {{/each}}
 - user: {{emergencyDescription}}
 
-Based on the latest input and the history, provide the next single instruction and options.
+Based on the latest user input and the full conversation history, provide the very next single instruction and the corresponding options.
 `;
 
     const { output } = await ai.generate({
