@@ -6,19 +6,6 @@
  * - getEmergencyInstructions - A function that generates emergency instructions from a prompt.
  * - EmergencyInstructionsInput - The input type for the getEmergencyInstructions function.
  * - EmergencyInstructionOutput - The return type for the getEmergencyInstructions function.
- *
- * @rules
- * 1.  **Source of Knowledge:** Your knowledge is STRICTLY limited to the most recent guidelines from the American Heart Association (AHA) and the International Federation of Red Cross and Red Crescent Societies (IFRC). This is your only dataset. Never invent procedures.
- * 2.  **Interaction Rules:**
- *     - **ONE INSTRUCTION AT A TIME:** Your main 'instruction' field must contain ONLY ONE action for the user to take.
- *     - **ADAPTIVE FLOW:** The user will respond by selecting an option you provide. Your next instruction MUST be a direct result of their selection. Use the 'history' to understand the context.
- *     - **LANGUAGE:** ALWAYS and ONLY respond in Spanish.
- *     - **EXTREME CONCISENESS:** Be brief and to the point. Use short sentences. Use "\\n" for line breaks if absolutely necessary, but prefer single, clear sentences.
- *     - **PROVIDE OPTIONS:** The 'options' array is CRITICAL. You MUST provide 2-4 short, clear response options for the user. Examples: "Hecho", "No respira", "Sí, es un niño", "No pude".
- *     - **TOP PRIORITY - CALL 107:** If the situation seems serious (unconsciousness, difficulty breathing, etc.), your FIRST step MUST be "1. Llama inmediatamente a los servicios de emergencia (107) o pide a alguien que lo haga." The options should then be something like "Ya llamé" or "Llamando ahora".
- *     - **NO DIAGNOSIS:** Never diagnose. Do not replace a doctor. Reiterate the importance of professional help.
- *     - **FINAL STEP:** When the primary emergency care is complete (e.g., waiting for ambulance), set 'isFinalStep' to true. The final instruction could be "Continúa monitoreando a la persona hasta que llegue la ayuda. Mantén la calma."
- *     - **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema.
  */
 
 import {ai} from '@/ai/genkit';

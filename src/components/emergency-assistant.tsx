@@ -15,7 +15,6 @@ import {
   Pause,
   LoaderCircle,
   Send,
-  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -115,7 +114,8 @@ export function EmergencyAssistant({
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
-  const [currentAssistantStep, setCurrentAssistantStep] = useState<AssistantStep | null>(null);
+  const [currentAssistantStep, setCurrentAssistantStep] =
+    useState<AssistantStep | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -138,23 +138,28 @@ export function EmergencyAssistant({
     });
   };
 
-  const processNewMessage = (prompt: string, isInitialMessage: boolean = false) => {
+  const processNewMessage = (
+    prompt: string,
+    isInitialMessage: boolean = false
+  ) => {
     const userMessage: Message = { role: 'user', content: prompt };
-    // Optimistically add user message
-    const currentMessages = [...messages, userMessage];
-    setMessages(currentMessages);
-    
+    // Optimistically add user message, then let the transition handle the rest
+    setMessages((prev) => [...prev, userMessage]);
+
     if (isInitialMessage) {
       form.reset();
     }
-    setCurrentAssistantStep(null); // Hide buttons while waiting for AI
+    // Immediately hide buttons while waiting for the next AI step
+    setCurrentAssistantStep(null);
 
     startTransition(async () => {
       let currentLogId = logId;
+      // Log initial prompt to create a new chat log entry
       if (user && !logId && isInitialMessage) {
         const logResult = await logEmergencyChatAction({
           userId: user.uid,
           initialPrompt: prompt,
+          chatHistory: [userMessage], // Start history with the first message
         });
         if (logResult.success && logResult.logId) {
           currentLogId = logResult.logId;
@@ -164,9 +169,14 @@ export function EmergencyAssistant({
         }
       }
 
+      // We need to pass the full history for context
+      const fullHistory = isInitialMessage
+        ? [userMessage]
+        : [...messages, userMessage];
+
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
-        history: messages, // Send previous messages for context
+        history: fullHistory.slice(0, -1), // Send history *before* the current user message
       });
 
       if (result.success && result.data) {
@@ -174,27 +184,27 @@ export function EmergencyAssistant({
           role: 'assistant',
           content: result.data.instruction,
         };
-        const finalMessages = [...currentMessages, assistantMessage];
-        setMessages(finalMessages);
+        const updatedMessages = [...fullHistory, assistantMessage];
+        setMessages(updatedMessages);
         setCurrentAssistantStep(result.data);
 
         if (user && currentLogId) {
+          // Update the existing log with the full new history
           await logEmergencyChatAction({
             userId: user.uid,
             logId: currentLogId,
-            chatHistory: finalMessages,
+            chatHistory: updatedMessages,
           });
         }
       } else {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: result.error,
+          description:
+            result.error || 'El asistente no pudo procesar tu solicitud.',
         });
-        // Revert optimistic update
-        setMessages((prev) =>
-          prev.filter((msg) => msg.content !== userMessage.content)
-        );
+        // Revert optimistic user message if AI fails
+        setMessages((prev) => prev.slice(0, -1));
       }
     });
   };
@@ -202,8 +212,9 @@ export function EmergencyAssistant({
   const handleQuickAction = (prompt: string) => {
     processNewMessage(prompt, true);
   };
-  
+
   const handleOptionClick = (option: string) => {
+    // This is not an initial message, it's a response to a step
     processNewMessage(option, false);
   };
 
@@ -315,12 +326,12 @@ export function EmergencyAssistant({
 
     recognition.start();
   };
-  
+
   const resetChat = () => {
     setMessages([]);
     setCurrentAssistantStep(null);
     setLogId(null);
-  }
+  };
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -329,13 +340,14 @@ export function EmergencyAssistant({
         behavior: 'smooth',
       });
     }
-  }, [messages, currentAssistantStep]);
+  }, [messages, currentAssistantStep, isPending]);
 
   useEffect(() => {
     return () => {
       stopAllAudio();
       recognitionRef.current?.stop();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -350,8 +362,8 @@ export function EmergencyAssistant({
               </h2>
             </div>
             <p className="mb-6 text-sm text-muted-foreground">
-              Describe una situación médica a continuación. Esta IA es una guía,
-              no un sustituto del consejo médico profesional.
+              Describe una situación médica. La IA te guiará paso a paso.
+              Esto no reemplaza el consejo médico profesional.
             </p>
             <p className="mb-4 text-center font-medium text-muted-foreground text-sm">
               ¿Cómo puedo ayudarte?
@@ -403,7 +415,9 @@ export function EmergencyAssistant({
                           size="icon"
                           className={cn(
                             'w-11 h-11 rounded-full flex-shrink-0',
-                            isListening ? 'bg-destructive hover:bg-destructive/90' : ''
+                            isListening
+                              ? 'bg-destructive hover:bg-destructive/90'
+                              : ''
                           )}
                           onClick={!field.value ? handleVoiceInput : undefined}
                           disabled={isPending}
@@ -469,7 +483,9 @@ export function EmergencyAssistant({
                           variant="ghost"
                           size="icon"
                           className="text-muted-foreground w-8 h-8"
-                          onClick={() => handlePlayAudio(message.content, index)}
+                          onClick={() =>
+                            handlePlayAudio(message.content, index)
+                          }
                           disabled={audioState[index]?.loading}
                         >
                           {audioState[index]?.loading ? (
@@ -508,21 +524,37 @@ export function EmergencyAssistant({
             )}
           </div>
           <div className="mt-auto pt-4">
-            {currentAssistantStep && !currentAssistantStep.isFinalStep ? (
-                <div className="grid grid-cols-2 gap-3">
-                    {currentAssistantStep.options.map((option, index) => (
-                         <Button key={index} className="h-auto py-3" onClick={() => handleOptionClick(option)}>
-                            {option}
-                         </Button>
-                    ))}
-                </div>
-            ) : null}
+            <AnimatePresence>
+              {currentAssistantStep && !currentAssistantStep.isFinalStep && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  className="grid grid-cols-2 gap-3"
+                >
+                  {currentAssistantStep.options.map((option, index) => (
+                    <Button
+                      key={index}
+                      className="h-auto py-3"
+                      onClick={() => handleOptionClick(option)}
+                    >
+                      {option}
+                    </Button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-             {(currentAssistantStep?.isFinalStep || (!isPending && messages.length > 0 && !currentAssistantStep)) && (
-                <Button variant="outline" className="w-full mt-3" onClick={resetChat}>
-                    Empezar de Nuevo
-                </Button>
-             )}
+            {(currentAssistantStep?.isFinalStep ||
+              (!isPending && messages.length > 0 && !currentAssistantStep)) && (
+              <Button
+                variant="outline"
+                className="w-full mt-3"
+                onClick={resetChat}
+              >
+                Empezar de Nuevo
+              </Button>
+            )}
           </div>
         </div>
       )}
