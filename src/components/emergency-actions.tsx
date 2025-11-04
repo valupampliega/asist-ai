@@ -94,7 +94,7 @@ export function EmergencyActions() {
               {isLoadingProgress ? <Loader2 className="mr-2 animate-spin" /> : <MessageSquareWarning className="mr-2" />}
               Notificar a Contactos
           </Button>
-           <Button variant="accent" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
+           <Button variant="secondary" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
               <Hospital className="mr-2" /> Buscar Hospitales Cercanos
           </Button>
         </div>
