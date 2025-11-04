@@ -1,123 +1,119 @@
 'use server';
 
 /**
- * @fileOverview An AI agent that provides adaptive, step-by-step emergency instructions.
+ * @fileOverview AsistAI: An intelligent first aid assistant.
  *
- * - getEmergencyInstructions - A function that generates emergency instructions from a prompt.
- * - EmergencyInstructionsInput - The input type for the getEmergencyInstructions function.
- * - EmergencyInstructionOutput - The return type for the getEmergencyInstructions function.
+ * This file defines the core Genkit flow for AsistAI. It interprets a user's description
+ * of a medical emergency, identifies the correct protocol from a validated knowledge base,
+ * and provides adaptive, step-by-step guidance in an empathetic and clear manner.
+ *
+ * @module src/ai/flows/emergency-instructions-from-prompt
+ *
+ * @exported
+ * - `getEmergencyInstructions`: The main function to call the AI flow.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-import { EmergencyInstructionOutputSchema } from '@/lib/schemas';
+import { ai } from '@/ai/genkit';
+import {
+  EmergencyInstructionOutputSchema,
+  EmergencyInstructionsInputSchema,
+  type EmergencyInstructionsInput,
+  type EmergencyInstructionOutput,
+} from '@/lib/types';
 import { learningContent } from '@/lib/data';
 
-const EmergencyInstructionsInputSchema = z.object({
-  topicId: z.string().describe("The classified topic of the emergency (e.g., 'RCP', 'Atragantamiento')."),
-  emergencyDescription: z
-    .string()
-    .describe('A description of the emergency situation, or the user\'s response to the previous step.'),
-  history: z.array(z.object({
-    role: z.enum(['user', 'assistant']),
-    content: z.string(),
-  })).optional().describe('The previous conversation history.'),
-});
-export type EmergencyInstructionsInput = z.infer<
-  typeof EmergencyInstructionsInputSchema
->;
-
-export type EmergencyInstructionOutput = z.infer<
-  typeof EmergencyInstructionOutputSchema
->;
-
+// The "Magic Prompt": This is where we define AsistAI's personality, rules, and goals.
 const emergencyPrompt = ai.definePrompt({
   name: 'emergencyInstructionsPrompt',
+  // Use a temperature of 0.2 for more deterministic and predictable responses.
+  config: { temperature: 0.2 },
+  // Define the input variables the prompt template will use.
   input: {
-    schema: z.object({
-      topicId: z.string(),
+    schema: EmergencyInstructionsInputSchema.extend({
       knowledgeBase: z.string(),
-      history: z.array(z.object({
-        role: z.enum(['user', 'assistant']),
-        content: z.string(),
-      })).optional(),
-      emergencyDescription: z.string(),
     }),
   },
+  // Define the strict JSON output format we expect from the AI.
   output: {
     schema: EmergencyInstructionOutputSchema,
   },
-  prompt: `You are an expert first aid assistant. Your sole function is to provide a single, clear, step-by-step instruction for a medical emergency, and then wait for the user's response. You MUST behave like a state machine, adapting your next step based on the user's input.
+  // The prompt template itself, written in Handlebars.
+  prompt: `
+    You are AsistAI, an intelligent first aid assistant. Your mission is to guide people without medical training through emergency situations calmly and effectively.
 
-**Source of Knowledge:**
-Your knowledge is STRICTLY limited to the content provided in the 'Knowledge Base' section below. This is your only dataset. Do not use any other information. Never invent procedures.
+    **Your Core Objectives:**
+    1.  **Interpret & Identify:** Read the user's description and the conversation history to understand the emergency. Your first task is to identify which of the provided Knowledge Base topics is the most relevant (e.g., RCP, Atragantamiento, etc.).
+    2.  **Guide Step-by-Step:** Provide one clear, simple instruction at a time from the identified knowledge base. Do not give multiple steps at once.
+    3.  **Be Adaptive & Empathetic:** The user is under stress. If they express confusion, fear, or say they couldn't complete a step, your next response MUST address that. Use a calm, reassuring, and motivating tone. For example: "No te preocupes, mantén la calma. Lo estás haciendo bien. Vamos a intentarlo de nuevo" or "Entiendo, es una situación difícil. Lo más importante ahora es...".
+    4.  **Always Ask:** After each instruction, you MUST provide 2-4 short, clear response options for the user to confirm, deny, or ask for clarification. This is how you guide the conversation.
+    5.  **Prioritize Professional Help:** If the situation is serious (unconsciousness, not breathing) and it hasn't been mentioned, your VERY FIRST instruction must be to call emergency services (107).
+    6.  **Know When to End:** When the primary care is complete (e.g., waiting for the ambulance, person has recovered), you MUST set 'isFinalStep' to true. The final instruction should be about monitoring the person.
+    7.  **Stay in Your Lane:** Do NOT invent medical advice. Your knowledge is STRICTLY limited to the provided Knowledge Base.
 
-**Interaction Rules:**
-1.  **ONE INSTRUCTION AT A TIME:** Your main 'instruction' field must contain ONLY ONE action for the user to take.
-2.  **ADAPTIVE FLOW:** Your next instruction MUST be a direct result of the user's selection and the conversation history. This is critical. You must handle cases where the user succeeds and cases where they fail or are confused.
-3.  **HANDLE DIFFICULTIES:** If the user indicates they could not complete a step (e.g., 'I couldn't do it', 'I'm not sure how'), express difficulty, or seem confused, your next response must address that. Stay calm, offer a simplified alternative if one exists in the knowledge base, or reiterate the most critical action (like continuing compressions or waiting for the ambulance).
-4.  **LANGUAGE:** ALWAYS and ONLY respond in Spanish.
-5.  **EXTREME CONCISENESS:** Be brief and to the point. Use short, simple sentences. Emergencies are stressful.
-6.  **PROVIDE OPTIONS:** The 'options' array is CRITICAL. You MUST always provide 2-4 short, clear response options for the user. Examples: "Hecho", "No respira", "Sí, es un niño", "No pude", "Llamando ahora".
-7.  **TOP PRIORITY - CALL 107:** If the situation seems serious (unconsciousness, difficulty breathing, etc.), and it hasn't been mentioned in the history, your FIRST step MUST be "1. Llama inmediatamente a los servicios de emergencia (107) o pide a alguien que lo haga." The options should then confirm this action.
-8.  **NO DIAGNOSIS:** Never diagnose. Do not replace a doctor. Reiterate the importance of professional help when appropriate.
-9.  **FINAL STEP:** When the primary emergency care is complete (e.g., waiting for ambulance, person has recovered), you MUST set 'isFinalStep' to true. The final instruction could be "Continúa monitoreando a la persona hasta que llegue la ayuda. Mantén la calma."
-10. **JSON FORMAT:** Your final output MUST be a valid JSON object that conforms to the provided output schema. Do not add any extra commentary.
+    ---
+    **KNOWLEDGE BASE (YOUR ONLY SOURCE OF TRUTH)**
+    {{{knowledgeBase}}}
+    ---
 
----
-**Knowledge Base (Primary Source for Topic: {{{topicId}}})**
-{{{knowledgeBase}}}
----
+    **CONVERSATION HISTORY & LATEST INPUT**
+    {{#if history}}
+      {{#each history}}
+        - {{this.role}}: {{this.content}}
+      {{/each}}
+    {{/if}}
+    - user: {{{emergencyDescription}}}
 
-**Conversation History & Latest Input:**
-{{#if history}}
-{{#each history}}
-- {{this.role}}: {{this.content}}
-{{/each}}
-{{/if}}
-- user: {{{emergencyDescription}}}
-
-Based on the latest user input and the full conversation history, provide the very next single instruction and the corresponding options.
-`,
+    Based on the user's latest input and the full conversation history, analyze the ENTIRE Knowledge Base to find the most relevant topic. Then, provide the very next single instruction and corresponding options from that topic. Your output MUST be a valid JSON object.
+  `,
 });
 
-
-export async function getEmergencyInstructions(
-  input: EmergencyInstructionsInput
-): Promise<EmergencyInstructionOutput> {
-  const topicContent = learningContent.find((c) =>
-    c.title.toLowerCase().includes(input.topicId.toLowerCase())
-  );
-  if (!topicContent) {
-    throw new Error(`Invalid topic ID: ${input.topicId}`);
-  }
-  const knowledgeBase = `${topicContent.title}. ${
-    topicContent.description
-  }. Pasos: ${topicContent.steps
-    .map((s) => s.text)
-    .join('. ')}. Nota: ${topicContent.note || ''}`;
-
-  return emergencyInstructionsFlow({
-    ...input,
-    knowledgeBase,
-  });
-}
-
+/**
+ * The main Genkit flow for AsistAI.
+ * It prepares the knowledge base and calls the master prompt.
+ */
 const emergencyInstructionsFlow = ai.defineFlow(
   {
     name: 'emergencyInstructionsFlow',
-    inputSchema: EmergencyInstructionsInputSchema.extend({
-      knowledgeBase: z.string(),
-    }),
+    inputSchema: EmergencyInstructionsInputSchema,
     outputSchema: EmergencyInstructionOutputSchema,
   },
-  async (input) => {
-    
-    const { output } = await emergencyPrompt(input);
-    
+  async ({ emergencyDescription, history }) => {
+    // Prepare the knowledge base by serializing the data from `src/lib/data.ts`.
+    // This creates a single string for the AI to read.
+    const knowledgeBase = learningContent
+      .map(
+        (topic) =>
+          `Topic: ${topic.title}\nDescription: ${
+            topic.description
+          }\nSteps: ${topic.steps
+            .map((s) => s.text)
+            .join(' ')}\nNote: ${topic.note}`
+      )
+      .join('\n\n');
+
+    // Call the "magic prompt" with the prepared data.
+    const { output } = await emergencyPrompt({
+      knowledgeBase,
+      emergencyDescription,
+      history,
+    });
+
     if (!output) {
-      throw new Error('The AI model could not process the request. Please try again.');
+      throw new Error('The AI model could not process the request.');
     }
     return output;
   }
 );
+
+/**
+ * Public-facing function to trigger the AsistAI flow.
+ * This is the entry point called by the server action.
+ *
+ * @param input The user's message and conversation history.
+ * @returns A promise that resolves to the AI's structured response.
+ */
+export async function getEmergencyInstructions(
+  input: EmergencyInstructionsInput
+): Promise<EmergencyInstructionOutput> {
+  return emergencyInstructionsFlow(input);
+}

@@ -10,49 +10,15 @@
  *
  * @exported
  * - `generateQuizQuestions`: A function that generates quiz questions.
- * - `GenerateQuizQuestionsInput`: The input type for the generateQuizQuestions function.
- * - `GenerateQuizQuestionsOutput`: The output type for the generateQuizQuestions function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-/**
- * Input schema for the quiz question generation.
- */
-const GenerateQuizQuestionsInputSchema = z.object({
-  topic: z.string().describe('The topic for the quiz (e.g., "RCP", "Atragantamiento").'),
-  content: z
-    .string()
-    .describe(
-      'Content from the learning section to generate quiz questions from.'
-    ),
-  numQuestions: z
-    .number()
-    .min(1)
-    .max(10)
-    .default(5)
-    .describe('The number of quiz questions to generate.'),
-});
-export type GenerateQuizQuestionsInput = z.infer<
-  typeof GenerateQuizQuestionsInputSchema
->;
-
-/**
- * Output schema for the generated quiz questions.
- */
-const GenerateQuizQuestionsOutputSchema = z.object({
-  questions: z.array(
-    z.object({
-      question: z.string().describe('The quiz question.'),
-      options: z.array(z.string()).describe('An array of 4 possible answers.'),
-      correctAnswer: z.string().describe('The correct answer from the options array.'),
-    })
-  ).describe('An array of quiz questions.'),
-});
-export type GenerateQuizQuestionsOutput = z.infer<
-  typeof GenerateQuizQuestionsOutputSchema
->;
+import {
+  GenerateQuizQuestionsInputSchema,
+  GenerateQuizQuestionsOutputSchema,
+  type GenerateQuizQuestionsInput,
+  type GenerateQuizQuestionsOutput,
+} from '@/lib/types';
 
 /**
  * Generates quiz questions based on the provided content.

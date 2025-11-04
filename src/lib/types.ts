@@ -1,15 +1,53 @@
 import { z } from 'zod';
 import type { ReactNode } from 'react';
 import type { Timestamp } from 'firebase/firestore';
-import { EmergencyInstructionOutputSchema } from '@/lib/schemas';
-
 
 export type Message = {
   role: 'user' | 'assistant';
   content: string;
 };
 
+// Schema for AI-generated instructions
+export const EmergencyInstructionOutputSchema = z.object({
+  instruction: z
+    .string()
+    .describe(
+      'The single, clear, step-by-step instruction for the current moment in the emergency situation. It must be concise and easy to follow under stress.'
+    ),
+  options: z
+    .array(z.string())
+    .describe(
+      'A short array of button labels for the user to respond to the instruction. Examples: "Hecho", "No pude", "Sí", "No", "¿Y si es un bebé?". These options will be presented as buttons.'
+    ),
+  isFinalStep: z
+    .boolean()
+    .describe(
+      'Set to true only if this is the very last instruction and the emergency flow is complete.'
+    ),
+});
 export type AssistantStep = z.infer<typeof EmergencyInstructionOutputSchema>;
+export type EmergencyInstructionOutput = z.infer<typeof EmergencyInstructionOutputSchema>;
+
+
+// Schema for the input to the emergency instruction flow
+export const EmergencyInstructionsInputSchema = z.object({
+    emergencyDescription: z
+      .string()
+      .describe(
+        "The user's description of the emergency or their response to a previous step."
+      ),
+    history: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          content: z.string(),
+        })
+      )
+      .optional()
+      .describe('The previous conversation history.'),
+  });
+export type EmergencyInstructionsInput = z.infer<typeof EmergencyInstructionsInputSchema>;
+
 
 export type QuizQuestion = {
   question: string;
@@ -17,6 +55,36 @@ export type QuizQuestion = {
   correctAnswer: string;
 };
 
+// Schema for generating quiz questions
+export const GenerateQuizQuestionsInputSchema = z.object({
+    topic: z.string().describe('The topic for the quiz (e.g., "RCP", "Atragantamiento").'),
+    content: z
+      .string()
+      .describe(
+        'Content from the learning section to generate quiz questions from.'
+      ),
+    numQuestions: z
+      .number()
+      .min(1)
+      .max(10)
+      .default(5)
+      .describe('The number of quiz questions to generate.'),
+  });
+export type GenerateQuizQuestionsInput = z.infer<typeof GenerateQuizQuestionsInputSchema>;
+  
+export const GenerateQuizQuestionsOutputSchema = z.object({
+    questions: z.array(
+      z.object({
+        question: z.string().describe('The quiz question.'),
+        options: z.array(z.string()).describe('An array of 4 possible answers.'),
+        correctAnswer: z.string().describe('The correct answer from the options array.'),
+      })
+    ).describe('An array of quiz questions.'),
+  });
+export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOutputSchema>;
+
+
+// Schema for text-to-speech
 export const TextToSpeechInputSchema = z.object({
   text: z.string().describe('The text to convert to speech.'),
 });

@@ -2,38 +2,24 @@
 
 import {
   getEmergencyInstructions,
-  EmergencyInstructionsInput,
-  EmergencyInstructionOutput,
 } from '@/ai/flows/emergency-instructions-from-prompt';
 import {
   generateQuizQuestions,
-  GenerateQuizQuestionsInput,
 } from '@/ai/flows/generate-quiz-questions';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import type { TextToSpeechInput, Message } from '@/lib/types';
+import type { TextToSpeechInput, Message, EmergencyInstructionsInput, EmergencyInstructionOutput, GenerateQuizQuestionsInput, GenerateQuizQuestionsOutput } from '@/lib/types';
 import { learningContent } from '@/lib/data';
 import { logEmergencyChat } from '@/lib/firestore';
 import { findNearbyHospitals } from '@/ai/flows/find-nearby-hospitals';
-import { classifyEmergency } from '@/ai/flows/classify-emergency';
 
 export async function getEmergencyInstructionsAction(
-  input: Omit<EmergencyInstructionsInput, 'topicId'>
+  input: EmergencyInstructionsInput
 ): Promise<
-  { success: true; data: EmergencyInstructionOutput } | { success: false; error: string }
+  | { success: true; data: EmergencyInstructionOutput }
+  | { success: false; error: string }
 > {
   try {
-    // Step 1: Classify the emergency to get a topicId
-    const classificationResult = await classifyEmergency({
-      emergencyDescription: input.emergencyDescription,
-    });
-    const { topicId } = classificationResult;
-
-    // Step 2: Call the instruction flow with the determined topicId
-    const output = await getEmergencyInstructions({
-      ...input,
-      topicId,
-    });
-
+    const output = await getEmergencyInstructions(input);
     return { success: true, data: output };
   } catch (error: any) {
     console.error('Error in getEmergencyInstructionsAction:', error);
@@ -49,7 +35,10 @@ export async function getEmergencyInstructionsAction(
 
 export async function generateQuizQuestionsAction(
   input: GenerateQuizQuestionsInput
-) {
+): Promise<
+  | { success: true; data: GenerateQuizQuestionsOutput }
+  | { success: false; error: string }
+> {
   try {
     // Find the relevant content for the topic
     const topicContent = learningContent.find((c) =>
@@ -72,11 +61,11 @@ export async function generateQuizQuestionsAction(
       content: contentString,
     });
     return { success: true, data: output };
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
     return {
       success: false,
-      error: 'Failed to generate quiz questions. Please try again.',
+      error: error.message || 'Failed to generate quiz questions. Please try again.',
     };
   }
 }
