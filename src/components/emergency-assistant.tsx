@@ -484,21 +484,20 @@ export function EmergencyAssistant({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  className={cn(
-                    "grid gap-2 mb-4",
-                    currentAssistantStep.options.length <= 3 ? "grid-cols-3" : "grid-cols-2"
-                  )}
+                  className="mb-4"
                 >
-                  {currentAssistantStep.options.map((option, index) => (
-                    <Button
-                      key={index}
-                      variant="accent"
-                      className="h-auto py-2 px-3 text-xs"
-                      onClick={() => handleOptionClick(option)}
-                    >
-                      {option}
-                    </Button>
-                  ))}
+                  <div className="flex flex-col gap-2">
+                    {currentAssistantStep.options.map((option, index) => (
+                      <Button
+                        key={index}
+                        variant="accent"
+                        className="h-auto py-2 px-3 text-xs"
+                        onClick={() => handleOptionClick(option)}
+                      >
+                        {option}
+                      </Button>
+                    ))}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
