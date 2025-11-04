@@ -458,7 +458,7 @@ export function EmergencyAssistant({
                                         <Button
                                             key={index}
                                             variant="accent"
-                                            className="h-auto py-2 px-3 text-sm justify-start"
+                                            className="h-auto py-2 px-3 text-sm justify-center"
                                             onClick={() => handleOptionClick(option)}
                                         >
                                             {option}
@@ -546,7 +546,7 @@ export function EmergencyAssistant({
                             <Button
                                 key={action.label}
                                 variant="outline"
-                                className="h-auto items-center justify-center gap-2 p-3 text-sm"
+                                className="h-auto items-center justify-start gap-2 p-3 text-sm"
                                 onClick={() => handleQuickAction(action.prompt)}
                                 disabled={isPending}
                             >
