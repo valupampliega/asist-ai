@@ -35,7 +35,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="fixed top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-20" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <header className="fixed top-0 z-20 w-full border-b bg-background/95 p-4 backdrop-blur-sm shadow-md h-20" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
         <div className="mx-auto flex h-full max-w-4xl items-center justify-between">
           <Link
             href="/"
