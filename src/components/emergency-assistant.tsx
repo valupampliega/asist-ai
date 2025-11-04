@@ -15,6 +15,7 @@ import {
   Pause,
   LoaderCircle,
   Send,
+  RotateCcw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,7 +26,7 @@ import {
   FormItem,
   FormMessage,
 } from '@/components/ui/form';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   getEmergencyInstructionsAction,
   logEmergencyChatAction,
@@ -144,14 +145,12 @@ export function EmergencyAssistant({
   ) => {
     const userMessage: Message = { role: 'user', content: prompt };
     
-    // Si es un mensaje nuevo, reemplaza los mensajes existentes.
-    // Si es una continuación, lo añade.
     const messageHistory = isInitialMessage ? [] : messages;
     setMessages([...messageHistory, userMessage]);
 
     if (isInitialMessage) {
       form.reset();
-      logIdRef.current = null; // Reset log ID for new conversation
+      logIdRef.current = null; 
     }
     setCurrentAssistantStep(null);
 
@@ -351,6 +350,20 @@ export function EmergencyAssistant({
 
   return (
     <Card className="flex h-full flex-col shadow-lg overflow-hidden">
+        {messages.length > 0 && (
+            <CardHeader className="p-4 border-b">
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg font-bold flex items-center gap-2">
+                        <AssistantIcon />
+                        Asistente de Emergencia
+                    </CardTitle>
+                    <Button variant="ghost" size="sm" onClick={resetChat}>
+                        <RotateCcw className="mr-2 h-4 w-4"/>
+                        Empezar de Nuevo
+                    </Button>
+                </div>
+            </CardHeader>
+        )}
       <CardContent className="flex flex-col flex-1 p-0">
         <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar p-4">
           {messages.length === 0 ? (
@@ -547,5 +560,3 @@ export function EmergencyAssistant({
     </Card>
   );
 }
-
-    
