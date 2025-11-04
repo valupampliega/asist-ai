@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { BottomNav } from '@/components/bottom-nav';
-import { BookOpen, Gamepad2, MessageCircle } from 'lucide-react';
+import { BookOpen, Gamepad2, MessageCircle, User } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'AsistAI',
@@ -29,6 +29,9 @@ export default function RootLayout({
     label: 'Chat',
     icon: <MessageCircle />,
   };
+  
+  // The profile item is added for completeness, though not directly on the main bar.
+  const profileItem = { href: '/profile', label: 'Perfil', icon: <User /> };
 
   const bottomNavItems = [navItems[0], centerNavItem, navItems[1]];
   
@@ -53,10 +56,10 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          <MainLayout>
-            {children}
-          </MainLayout>
-          <BottomNav items={bottomNavItems} />
+            <MainLayout>
+              {children}
+            </MainLayout>
+            <BottomNav items={bottomNavItems} />
         </FirebaseClientProvider>
         <Toaster />
       </body>
