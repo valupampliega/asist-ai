@@ -42,7 +42,7 @@ export function BottomNav({ items }: BottomNavProps) {
                  <Link
                   href={href}
                   className={cn(
-                    "absolute -translate-y-10 flex size-20 flex-col items-center justify-center gap-0 rounded-full border bg-background pb-1 shadow-lg transition-all",
+                    "absolute -translate-y-8 flex size-20 flex-col items-center justify-center gap-0 rounded-full border bg-background pb-1 shadow-lg transition-all",
                     isActive ? "text-primary border-primary/50" : "text-muted-foreground hover:text-foreground border-transparent"
                   )}
                 >
