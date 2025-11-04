@@ -350,53 +350,56 @@ export function EmergencyAssistant({
 
   return (
     <Card className="flex h-full flex-col shadow-lg overflow-hidden">
-        {messages.length > 0 && (
-            <CardHeader className="p-4 border-b">
-                <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg font-bold flex items-center gap-2">
-                        <AssistantIcon />
-                        Asistente de Emergencia
-                    </CardTitle>
-                    <Button variant="ghost" size="sm" onClick={resetChat}>
-                        <RotateCcw className="mr-2 h-4 w-4"/>
-                        Empezar de Nuevo
-                    </Button>
-                </div>
-            </CardHeader>
-        )}
+      {messages.length > 0 && (
+        <CardHeader className="p-4 border-b">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg font-bold flex items-center gap-2">
+              <AssistantIcon />
+              Asistente de Emergencia
+            </CardTitle>
+            <Button variant="ghost" size="icon" onClick={resetChat}>
+              <RotateCcw className="h-4 w-4" />
+              <span className="sr-only">Empezar de Nuevo</span>
+            </Button>
+          </div>
+        </CardHeader>
+      )}
       <CardContent className="flex flex-col flex-1 p-0">
-        <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar p-4">
+        <div
+          ref={chatContainerRef}
+          className="flex-1 space-y-4 overflow-y-auto no-scrollbar p-4"
+        >
           {messages.length === 0 ? (
-             <div className="text-center">
-                <div className="mb-4 flex items-center justify-center gap-3">
-                    <AssistantIcon />
-                    <h2 className="font-headline text-2xl font-bold">
-                    Asistente de Emergencia
-                    </h2>
-                </div>
-                <p className="mb-6 text-sm text-muted-foreground">
-                    Describe una situación médica. La IA te guiará paso a paso.
-                    Esto no reemplaza el consejo médico profesional.
-                </p>
-                <p className="mb-4 font-medium text-muted-foreground text-sm">
-                    ¿Cómo puedo ayudarte?
-                </p>
-                <div className="grid grid-cols-2 gap-3">
+            <div className="text-center">
+              <div className="mb-4 flex items-center justify-center gap-3">
+                <AssistantIcon />
+                <h2 className="font-headline text-2xl font-bold">
+                  Asistente de Emergencia
+                </h2>
+              </div>
+              <p className="mb-6 text-sm text-muted-foreground">
+                Describe una situación médica. La IA te guiará paso a paso.
+                Esto no reemplaza el consejo médico profesional.
+              </p>
+              <p className="mb-4 font-medium text-muted-foreground text-sm">
+                ¿Cómo puedo ayudarte?
+              </p>
+              <div className="grid grid-cols-2 gap-3">
                 {quickActions.map((action) => (
-                    <Button
+                  <Button
                     key={action.label}
                     variant="outline"
                     className="h-auto items-center justify-start gap-2 p-3 text-sm"
                     onClick={() => handleQuickAction(action.prompt)}
                     disabled={isPending}
-                    >
+                  >
                     {React.cloneElement(action.icon, {
-                        className: 'size-5 text-primary flex-shrink-0',
+                      className: 'size-5 text-primary flex-shrink-0',
                     })}
                     <span className="truncate text-left">{action.label}</span>
-                    </Button>
+                  </Button>
                 ))}
-                </div>
+              </div>
             </div>
           ) : (
             <AnimatePresence>
@@ -478,84 +481,84 @@ export function EmergencyAssistant({
         </div>
 
         <div className="mt-auto p-4 border-t bg-background/95 backdrop-blur-sm">
-            <AnimatePresence>
-              {currentAssistantStep && !currentAssistantStep.isFinalStep && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="mb-4"
-                >
-                  <div className="flex flex-col gap-2">
-                    {currentAssistantStep.options.map((option, index) => (
-                      <Button
-                        key={index}
-                        variant="accent"
-                        className="h-auto py-2 px-3 text-xs"
-                        onClick={() => handleOptionClick(option)}
-                      >
-                        {option}
-                      </Button>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
-                <FormField
-                  control={form.control}
-                  name="prompt"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
-                        <FormControl>
-                          <Textarea
-                            placeholder={
-                              isListening
-                                ? 'Escuchando...'
-                                : "Ej: 'Alguien no responde y no respira'"
-                            }
-                            className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
-                            {...field}
-                            disabled={isPending}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                form.handleSubmit(onSubmit)();
-                              }
-                            }}
-                          />
-                        </FormControl>
-                        <Button
-                          type={field.value ? 'submit' : 'button'}
-                          size="icon"
-                          className={cn(
-                            'w-11 h-11 rounded-full flex-shrink-0',
+          <AnimatePresence>
+            {currentAssistantStep && !currentAssistantStep.isFinalStep && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="mb-4"
+              >
+                <div className="flex flex-col gap-2">
+                  {currentAssistantStep.options.map((option, index) => (
+                    <Button
+                      key={index}
+                      variant="accent"
+                      className="h-auto py-2 px-3 text-sm justify-start"
+                      onClick={() => handleOptionClick(option)}
+                    >
+                      {option}
+                    </Button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <FormField
+                control={form.control}
+                name="prompt"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background">
+                      <FormControl>
+                        <Textarea
+                          placeholder={
                             isListening
-                              ? 'bg-destructive hover:bg-destructive/90'
-                              : ''
-                          )}
-                          onClick={!field.value ? handleVoiceInput : undefined}
+                              ? 'Escuchando...'
+                              : "Ej: 'Alguien no responde y no respira'"
+                          }
+                          className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
+                          {...field}
                           disabled={isPending}
-                        >
-                          {isListening ? (
-                            <Pause className="size-5" />
-                          ) : field.value ? (
-                            <Send className="size-5" />
-                          ) : (
-                            <Mic className="size-5" />
-                          )}
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </form>
-            </Form>
-          </div>
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              form.handleSubmit(onSubmit)();
+                            }
+                          }}
+                        />
+                      </FormControl>
+                      <Button
+                        type={field.value ? 'submit' : 'button'}
+                        size="icon"
+                        className={cn(
+                          'w-11 h-11 rounded-full flex-shrink-0',
+                          isListening
+                            ? 'bg-destructive hover:bg-destructive/90'
+                            : ''
+                        )}
+                        onClick={!field.value ? handleVoiceInput : undefined}
+                        disabled={isPending}
+                      >
+                        {isListening ? (
+                          <Pause className="size-5" />
+                        ) : field.value ? (
+                          <Send className="size-5" />
+                        ) : (
+                          <Mic className="size-5" />
+                        )}
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+        </div>
       </CardContent>
     </Card>
   );
