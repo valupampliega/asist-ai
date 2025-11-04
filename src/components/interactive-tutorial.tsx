@@ -94,12 +94,12 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   };
 
   return (
-    <div className="flex h-full flex-col p-4 md:p-8 max-w-4xl mx-auto">
+    <div className="flex h-full flex-col max-w-4xl mx-auto">
         <h1 className="font-headline text-2xl font-bold tracking-tight text-center mb-2">
             Tutorial Interactivo
         </h1>
         <p className="text-sm text-muted-foreground text-center mb-8">
-            Sigue las instrucciones para aprender a usar el asistente de chat.
+            Sigue los pasos para aprender a interactuar con el asistente en una emergencia.
         </p>
       
         <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2">
@@ -151,7 +151,7 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
              <h3 className="text-lg font-bold text-green-800 dark:text-green-300">¡Tutorial Completado!</h3>
              <p className="text-sm text-green-700 dark:text-green-400 mb-4">Ya estás listo para usar el asistente por tu cuenta.</p>
              <Button onClick={onComplete}>
-               Volver a Gamificación <ArrowRight className="ml-2" />
+               Hecho
              </Button>
            </motion.div>
         ) : (

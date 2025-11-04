@@ -4,17 +4,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { QuizInterface } from '@/app/quiz-interface';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { Loader2, Lock } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card';
+import { Loader2, Lock, ArrowLeft } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { InteractiveTutorial } from '@/components/interactive-tutorial';
 import { updateUserProgress, updateUserQuizScore } from '@/lib/firestore';
 import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
 import { doc, arrayUnion } from 'firebase/firestore';
 import { ScenarioChallenge } from '@/components/scenario-challenge';
 import { QuizCard } from '@/components/quiz-card';
+import { Button } from '@/components/ui/button';
 
 function LoggedOutContent() {
   return (
@@ -49,13 +47,13 @@ export default function GamificationPage() {
   const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
   const [activeQuizTopic, setActiveQuizTopic] = useState<QuizTopic | null>(null);
 
-
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, 'userProgress', user.uid);
   }, [firestore, user]);
 
-  const { data: userProgress, isLoading: isProgressLoading } = useDoc<UserProgress>(userProgressRef);
+  const { data: userProgress, isLoading: isProgressLoading } =
+    useDoc<UserProgress>(userProgressRef);
 
   const handleStartTutorial = () => setView('tutorial');
   const handleCompleteTutorial = async () => {
@@ -73,7 +71,11 @@ export default function GamificationPage() {
   const handleCompleteScenario = async (scenarioId: string) => {
     setView('main');
     setActiveScenario(null);
-    if (user && userProgress && !userProgress.completedScenarioTopics.includes(scenarioId)) {
+    if (
+      user &&
+      userProgress &&
+      !userProgress.completedScenarioTopics.includes(scenarioId)
+    ) {
       await updateUserProgress(user.uid, {
         completedScenarioTopics: arrayUnion(scenarioId),
       });
@@ -85,7 +87,11 @@ export default function GamificationPage() {
     setView('quiz');
   };
 
-  const handleCompleteQuiz = async (topicId: string, score: number, total: number) => {
+  const handleCompleteQuiz = async (
+    topicId: string,
+    score: number,
+    total: number
+  ) => {
     setView('main');
     setActiveQuizTopic(null);
     if (user) {
@@ -100,12 +106,12 @@ export default function GamificationPage() {
       </div>
     );
   }
-  
+
   const renderContent = () => {
     if (!user) {
       return <LoggedOutContent />;
     }
-  
+
     switch (view) {
       case 'tutorial':
         return <InteractiveTutorial onComplete={handleCompleteTutorial} />;
@@ -126,10 +132,11 @@ export default function GamificationPage() {
           return null;
         }
         return (
-          <QuizCard 
+          <QuizCard
             topic={activeQuizTopic}
-            onComplete={(score, total) => handleCompleteQuiz(activeQuizTopic.id, score, total)}
-            onBack={() => setView('main')}
+            onComplete={(score, total) =>
+              handleCompleteQuiz(activeQuizTopic.id, score, total)
+            }
           />
         );
       case 'main':
@@ -141,8 +148,8 @@ export default function GamificationPage() {
                 Gamificación
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                ¡Aprende jugando! Pon a prueba tus conocimientos con estos quizzes y
-                desafíos.
+                ¡Aprende jugando! Pon a prueba tus conocimientos con estos
+                quizzes y desafíos.
               </p>
             </header>
             <QuizInterface
@@ -158,6 +165,16 @@ export default function GamificationPage() {
 
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
+      {view !== 'main' && (
+        <Button
+          variant="ghost"
+          onClick={() => setView('main')}
+          className="mb-6"
+        >
+          <ArrowLeft className="mr-2" />
+          Volver a Gamificación
+        </Button>
+      )}
       {renderContent()}
     </div>
   );

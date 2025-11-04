@@ -18,12 +18,11 @@ import type { QuizTopic, QuizQuestion } from '@/lib/types';
 interface QuizCardProps {
   topic: QuizTopic;
   onComplete: (score: number, total: number) => void;
-  onBack: () => void;
 }
 
 type QuizState = 'idle' | 'loading' | 'active' | 'results';
 
-export function QuizCard({ topic, onComplete, onBack }: QuizCardProps) {
+export function QuizCard({ topic, onComplete }: QuizCardProps) {
   const [quizState, setQuizState] = useState<QuizState>('idle');
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -106,11 +105,8 @@ export function QuizCard({ topic, onComplete, onBack }: QuizCardProps) {
         const question = questions[currentQuestionIndex];
         return (
           <div>
-            <div className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
-              <Button variant="ghost" size="sm" onClick={onBack} className="p-0 h-auto">
-                <ArrowLeft className="mr-1" /> Volver
-              </Button>
-              <span>Pregunta {currentQuestionIndex + 1} de {questions.length}</span>
+            <div className="mb-4 flex items-center justify-end text-sm text-muted-foreground">
+               <span>Pregunta {currentQuestionIndex + 1} de {questions.length}</span>
             </div>
             <p className="font-bold text-lg mb-6">{question.question}</p>
             <div className="space-y-3">
@@ -167,7 +163,7 @@ export function QuizCard({ topic, onComplete, onBack }: QuizCardProps) {
                 <p className="text-muted-foreground mb-6">{message}</p>
                 <div className="flex flex-col gap-3">
                     <Button size="lg" onClick={() => onComplete(score, questions.length)}>
-                        Volver a Gamificación
+                        Hecho
                     </Button>
                     <Button size="lg" variant="outline" onClick={resetQuiz}>
                         Jugar de nuevo
