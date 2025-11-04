@@ -109,7 +109,7 @@ export function QuizInterface({
               {scenarios.map((scenario) => (
                 <ChecklistItem
                   key={scenario.id}
-                  label={`${t('gamification.scenarioChallenges')}: ${scenario.title[language]}`}
+                  label={`${t('gamification.scenarioTitle')}: ${scenario.title[language]}`}
                   isCompleted={completedScenarios.includes(scenario.id)}
                 />
               ))}
@@ -137,7 +137,7 @@ export function QuizInterface({
         </div>
         <AppQuickGuide />
       </div>
-      
+
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <Award className="size-6 text-primary" />
@@ -182,7 +182,7 @@ export function QuizInterface({
                 className={cn(isLocked && 'cursor-not-allowed')}
               >
                 <InteractiveLessonCard
-                  title={scenario.title[language]}
+                  title={`${t('gamification.scenarioTitle')}: ${scenario.title[language]}`}
                   description={scenario.description[language]}
                   icon={scenario.icon}
                   isCompleted={isCompleted}
