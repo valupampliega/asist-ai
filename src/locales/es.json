@@ -75,6 +75,14 @@
     "gameMap": {
       "title": "Mapa de Juegos",
       "description": "Avanza por los niveles y pon a prueba tus habilidades."
+    },
+    "guestPrompt": {
+        "title": "¡Regístrate para guardar tu progreso!",
+        "part1": "Estás jugando como invitado.",
+        "link1": "Crea una cuenta",
+        "part2": "o",
+        "link2": "inicia sesión",
+        "part3": "para guardar tu avance y desbloquear todos los desafíos."
     }
   },
   "profile": {

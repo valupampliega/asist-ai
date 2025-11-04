@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { QuizInterface } from '@/app/quiz-interface';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { Loader2, Lock, ArrowLeft } from 'lucide-react';
+import { Loader2, Lock, ArrowLeft, AlertCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { InteractiveTutorial } from '@/components/interactive-tutorial';
 import { updateUserProgress, updateUserQuizScore } from '@/lib/firestore';
 import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
@@ -85,10 +86,6 @@ function GamificationContent() {
   }
 
   const renderContent = () => {
-    if (!user) {
-      return <LoggedOutContent />;
-    }
-
     switch (view) {
       case 'tutorial':
         return <InteractiveTutorial onComplete={handleCompleteTutorial} />;
@@ -120,6 +117,7 @@ function GamificationContent() {
       default:
         return (
           <>
+            {!user && <GuestPrompt />}
             <header className="mb-8 text-center">
               <h1 className="font-headline text-2xl font-bold tracking-tight">
                 {t('gamification.title')}
@@ -156,30 +154,27 @@ function GamificationContent() {
   );
 }
 
-function LoggedOutContent() {
-    const { t } = useTranslation();
-    return (
-      <Card className="shadow-lg border-destructive/20 bg-destructive/5">
-        <CardContent className="p-8 text-center">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
-            <Lock className="size-8 text-destructive" />
-          </div>
-          <h2 className="text-xl font-bold">{t('gamification.lockedContentTitle')}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t('gamification.lockedContentDescription.part1')}{' '}
-            <Link href="/login" className="text-primary hover:underline">
-              {t('gamification.lockedContentDescription.link1')}
-            </Link>{' '}
-            {t('gamification.lockedContentDescription.part2')}{' '}
-            <Link href="/login" className="text-primary hover:underline">
-              {t('gamification.lockedContentDescription.link2')}
-            </Link>
-            .
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
+function GuestPrompt() {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="default" className="mb-8 bg-yellow-50 border-yellow-200 text-yellow-900 dark:bg-yellow-900/20 dark:border-yellow-800/50 dark:text-yellow-200">
+      <AlertCircle className="h-4 w-4 !text-yellow-600 dark:!text-yellow-400" />
+      <AlertTitle className="font-bold">{t('gamification.guestPrompt.title')}</AlertTitle>
+      <AlertDescription>
+        {t('gamification.guestPrompt.part1')}{' '}
+        <Link href="/login" className="font-bold underline hover:text-yellow-700 dark:hover:text-yellow-300">
+        {t('gamification.guestPrompt.link1')}
+        </Link>{' '}
+        {t('gamification.guestPrompt.part2')}{' '}
+        <Link href="/login" className="font-bold underline hover:text-yellow-700 dark:hover:text-yellow-300">
+        {t('gamification.guestPrompt.link2')}
+        </Link>{' '}
+        {t('gamification.guestPrompt.part3')}
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 
 type ViewState = 'main' | 'tutorial' | 'scenario' | 'quiz';
 

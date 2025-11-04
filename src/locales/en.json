@@ -75,6 +75,14 @@
     "gameMap": {
       "title": "Game Map",
       "description": "Advance through the levels and test your skills."
+    },
+    "guestPrompt": {
+      "title": "Register to save your progress!",
+      "part1": "You are playing as a guest.",
+      "link1": "Create an account",
+      "part2": "or",
+      "link2": "log in",
+      "part3": "to save your progress and unlock all challenges."
     }
   },
   "profile": {

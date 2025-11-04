@@ -6,6 +6,7 @@ import {
   School,
   ChevronRight,
   Sparkles,
+  Lock,
 } from 'lucide-react';
 import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,8 @@ export function QuizInterface({
 }: QuizInterfaceProps) {
   const { t, language } = useTranslation();
   const tutorialCompleted = userProgress?.tutorialCompleted || false;
+  const completedScenarios = userProgress?.completedScenarioTopics || [];
+  const isLoggedIn = !!userProgress;
 
   return (
     <div className="space-y-8">
@@ -42,17 +45,69 @@ export function QuizInterface({
           </h3>
         </div>
         <div className="grid grid-cols-1 gap-4">
-          <div onClick={onStartTutorial}>
+          <div onClick={isLoggedIn ? onStartTutorial : undefined}>
             <InteractiveLessonCard
               title={t('gamification.tutorialTitle')}
               description={t('gamification.tutorialDescription')}
               icon={<School className="size-5 text-primary" />}
               isCompleted={tutorialCompleted}
+              isLocked={!isLoggedIn}
             />
           </div>
           <AppQuickGuide />
         </div>
       </div>
+
+      {/* Scenario Challenges Section */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Award className="size-6 text-primary" />
+          <h3 className="font-headline text-xl font-bold">
+            {t('gamification.scenarioChallenges')}
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {scenarios.map((scenario, index) => {
+            // Logic to lock scenarios sequentially
+            const isLocked = !isLoggedIn || (index > 0 && !completedScenarios.includes(scenarios[index - 1].id));
+            return (
+              <div key={scenario.id} onClick={!isLocked ? () => onStartScenario(scenario) : undefined}>
+                <InteractiveLessonCard
+                  title={`${t('gamification.scenarioTitle')}: ${scenario.title[language]}`}
+                  description={scenario.description[language]}
+                  icon={scenario.icon}
+                  isCompleted={completedScenarios.includes(scenario.id)}
+                  isLocked={isLocked}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+       {/* Quizzes Section */}
+       <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Sparkles className="size-6 text-primary" />
+          <h3 className="font-headline text-xl font-bold">
+            {t('gamification.quizzes')}
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {quizTopics.map((topic) => (
+            <div key={topic.id} onClick={isLoggedIn ? () => onStartQuiz(topic) : undefined}>
+               <InteractiveLessonCard
+                title={topic.title[language]}
+                description={topic.description[language]}
+                icon={topic.icon}
+                isCompleted={!!userProgress?.quizScores[topic.id]}
+                isLocked={!isLoggedIn}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
 
       {/* Interactive Games Section */}
       <div className="space-y-4">
