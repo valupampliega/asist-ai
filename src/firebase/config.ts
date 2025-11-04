@@ -1,14 +1,15 @@
+
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore';
 
 export const firebaseConfig = {
-  "projectId": "studio-312260846-b0134",
-  "appId": "1:1067664809119:web:6f6a61de4b015fdd0e16aa",
-  "apiKey": "AIzaSyCoizPjqeYoCQexolhDwU_U66k9yTQr1jY",
-  "authDomain": "studio-312260846-b0134.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "1067664809119"
+  "projectId": "asist-ai-project",
+  "appId": "1:637731792643:web:e43b6b1580f1a5b6d1396f",
+  "storageBucket": "asist-ai-project.appspot.com",
+  "apiKey": "AIzaSyB8WJ5L_7zX3sX-A9eYk8F_Z7g3c_t0iQc",
+  "authDomain": "asist-ai-project.firebaseapp.com",
+  "messagingSenderId": "637731792643"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
