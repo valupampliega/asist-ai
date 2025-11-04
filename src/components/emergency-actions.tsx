@@ -104,10 +104,8 @@ export function EmergencyActions() {
             </a>
           </Button>
           <Button
-            variant="outline"
-            className={cn(
-              'w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5'
-            )}
+            variant="secondary"
+            className="w-full h-12 text-sm"
             onClick={handleNotifyContacts}
             disabled={!isLoggedIn || isLoadingProgress}
             title={
@@ -122,8 +120,10 @@ export function EmergencyActions() {
             Notificar a Contactos
           </Button>
           <Button
-            variant="secondary"
-            className="w-full h-12 text-sm"
+            variant="outline"
+            className={cn(
+              'w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5'
+            )}
             onClick={handleFindHospitals}
             disabled={isFindingHospitals}
           >
