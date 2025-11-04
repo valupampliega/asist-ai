@@ -17,36 +17,36 @@ export const learningContent = [
     icon: React.createElement(HeartPulse),
     shortDescription: 'Compresiones torácicas para adultos.',
     description:
-      'La Reanimación Cardiopulmonar (RCP) es un procedimiento de emergencia que se aplica cuando una persona ha dejado de respirar o su corazón ha dejado de latir. Esta guía se centra en la RCP con solo manos para adultos.',
+      'La Reanimación Cardiopulmonar (RCP) es un procedimiento de emergencia que se aplica cuando una persona ha dejado de respirar o su corazón ha dejado de latir. Esta guía se centra en la RCP con solo manos para adultos, siguiendo las recomendaciones internacionales.',
     steps: [
       {
-        text: '1. Verifique la seguridad del lugar. Asegúrese de que ni usted ni la víctima estén en peligro.',
+        text: '1. Verifique la seguridad de la escena. Asegúrese de que ni usted ni la víctima estén en peligro antes de acercarse.',
       },
       {
-        text: '2. Verifique si la persona responde. Tóquela en el hombro y pregunte en voz alta y clara: "¿Estás bien?".',
+        text: '2. Evalúe la capacidad de respuesta. Toque firmemente el hombro de la persona y pregunte en voz alta: "¿Estás bien?".',
       },
       {
-        text: '3. Si no responde, verifique la respiración. Observe si el pecho sube y baja. Si no respira o solo jadea/boquea, actúe de inmediato.',
+        text: '3. Si no responde, pida ayuda inmediatamente. Grite para llamar la atención. Si está solo, llame al 107 (o al número de emergencia local) antes de hacer nada más. Si hay alguien cerca, pídale que llame y que busque un Desfibrilador Externo Automático (DEA).',
       },
       {
-        text: '4. Pida ayuda. Grite para llamar la atención. Pida a alguien que llame a emergencias (107) y que busque un Desfibrilador Externo Automático (DEA) si hay uno disponible.',
+        text: '4. Verifique la respiración. Observe si el pecho sube y baja durante no más de 10 segundos. Si la persona no respira o solo jadea/boquea, necesita RCP.',
       },
       {
-        text: '5. Inicie las compresiones. Arrodíllese al costado de la persona. Coloque la base de una mano en el centro del pecho, sobre la mitad inferior del esternón. Ponga la otra mano encima.',
+        text: '5. Inicie las compresiones torácicas. Arrodíllese al costado de la persona. Coloque la base de una mano en el centro del pecho, sobre la mitad inferior del esternón. Ponga la otra mano encima y entrelace los dedos.',
         image: '/cpr_step1.png',
       },
       {
-        text: '6. Comprima fuerte y rápido. Con los brazos rectos, presione el pecho hacia abajo al menos 5 cm (pero no más de 6 cm). El ritmo debe ser de 100 a 120 compresiones por minuto (al ritmo de la canción "Stayin\' Alive").',
+        text: '6. Comprima fuerte y rápido. Con los brazos rectos y los hombros directamente sobre las manos, presione el pecho hacia abajo al menos 5 cm (pero no más de 6 cm). El ritmo debe ser de 100 a 120 compresiones por minuto (al ritmo de la canción "Stayin\' Alive").',
         image: '/cpr_step2.png',
       },
       {
-        text: '7. Deje que el pecho se eleve por completo entre compresiones.',
+        text: '7. Deje que el pecho se eleve por completo entre compresiones. No se apoye sobre el pecho.',
       },
       {
-        text: '8. No se detenga. Continúe las compresiones sin interrupción hasta que llegue la ayuda médica, la persona muestre signos de vida o un DEA esté listo para usar.',
+        text: '8. No se detenga. Continúe las compresiones sin interrupción hasta que llegue la ayuda médica, la persona muestre signos claros de vida (como respirar normalmente) o un DEA esté listo para usar.',
       },
     ],
-    note: 'Esta guía es para RCP solo con las manos en adultos. Los procedimientos para niños y lactantes varían. La capacitación formal es altamente recomendada.',
+    note: 'Esta guía es para RCP solo con las manos en adultos. Los procedimientos para niños y lactantes varían. La capacitación formal en un curso certificado es altamente recomendada para dominar la técnica.',
   },
   {
     title: 'Atragantamiento (Asfixia)',
