@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { tutorialSteps } from '@/lib/tutorial';
 import type { Message } from '@/lib/types';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, UserRound } from 'lucide-react';
 
 interface InteractiveTutorialProps {
   onComplete: () => void;
@@ -114,8 +114,9 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
             >
               <Card className={cn('shadow-lg', message.role === 'user' ? 'bg-secondary' : 'bg-muted')}>
                 <CardContent className="p-4 flex items-start gap-3">
+                  {message.role === 'user' && <UserRound className="flex-shrink-0 text-primary" />}
                   {message.role === 'assistant' && <AssistantIcon />}
-                  <div className="prose prose-sm dark:prose-invert max-w-none pt-1 flex-1" dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
+                  <div className={cn("prose prose-sm dark:prose-invert max-w-none pt-1 flex-1", message.role === 'user' ? 'text-secondary-foreground' : 'text-muted-foreground')} dangerouslySetInnerHTML={{ __html: message.content.replace(/\n/g, '<br />') }} />
                 </CardContent>
               </Card>
             </motion.div>
