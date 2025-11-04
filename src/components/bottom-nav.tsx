@@ -21,11 +21,9 @@ export function BottomNav({ items }: BottomNavProps) {
   const isLoggedIn = !!user;
   const pathname = usePathname();
 
-  const navGridCols = items.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
-
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-10 block border-t bg-card/80 backdrop-blur-sm">
-      <div className={cn("mx-auto grid max-w-md items-center justify-around pt-4 pb-4", navGridCols)}>
+      <div className="mx-auto grid max-w-md items-center justify-around pt-4 pb-4 grid-cols-3">
         {items.map((item) => {
           const isActive = pathname === item.href;
           const isCenterButton = item.href === '/';
