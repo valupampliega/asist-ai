@@ -85,7 +85,7 @@ ${input.knowledgeBase}
 
 **Conversation History & Latest Input:**
 {{#each history}}
-  - {{role}}: {{content}}
+- {{role}}: {{content}}
 {{/each}}
 - user: {{emergencyDescription}}
 
