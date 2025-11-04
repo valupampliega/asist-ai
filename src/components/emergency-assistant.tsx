@@ -411,7 +411,7 @@ export function EmergencyAssistant({
                   <Card
                     className={cn(
                       'shadow-md',
-                      message.role === 'user' ? 'bg-muted' : 'bg-secondary'
+                      message.role === 'user' ? 'bg-card' : 'bg-secondary'
                     )}
                   >
                     <CardContent className="p-4 flex items-start gap-3">
