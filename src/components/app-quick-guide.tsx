@@ -47,7 +47,7 @@ export function AppQuickGuide() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Card className="cursor-pointer hover:bg-muted/50 transition-colors shadow-md">
+        <Card className="cursor-pointer hover:bg-fuchsia-100 transition-colors shadow-md bg-fuchsia-50 dark:bg-fuchsia-950/20 dark:hover:bg-fuchsia-950/40">
             <CardContent className="p-4 flex items-center gap-4">
                 <div className="p-2 bg-primary/10 rounded-full">
                     <HelpCircle className="size-6 text-primary" />
