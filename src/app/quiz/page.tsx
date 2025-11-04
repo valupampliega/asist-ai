@@ -16,6 +16,9 @@ import { ScenarioChallenge } from '@/components/scenario-challenge';
 import { QuizCard } from '@/components/quiz-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/context/i18n-context';
+import { ProgressCard } from '@/components/progress-card';
+import { scenarios, quizTopics } from '@/lib/data';
+
 
 function GamificationContent() {
   const { user, isUserLoading } = useUser();
@@ -118,6 +121,7 @@ function GamificationContent() {
         return (
           <>
             {!user && <GuestPrompt />}
+            {user && userProgress && <ProgressCard userProgress={userProgress} scenarios={scenarios} quizTopics={quizTopics} />}
             <header className="mb-8 text-center">
               <h1 className="font-headline text-2xl font-bold tracking-tight">
                 {t('gamification.title')}

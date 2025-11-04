@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ReactNode } from 'react';
@@ -32,7 +33,7 @@ export function InteractiveLessonCard({
     >
       <CardContent className="p-4 flex items-center gap-4">
         <div className={cn(
-            "p-3 rounded-lg",
+            "p-3 rounded-full",
             isLocked ? 'bg-muted' : 'bg-primary/10'
           )}>
             {isLocked ? <Lock className="size-5 text-muted-foreground" /> : icon}

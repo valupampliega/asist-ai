@@ -1,15 +1,13 @@
+
 'use client';
 
 import React from 'react';
 import {
   Award,
-  School,
   ChevronRight,
   Sparkles,
-  Lock,
 } from 'lucide-react';
 import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { useTranslation } from '@/context/i18n-context';
 import { scenarios, quizTopics } from '@/lib/data';
 import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
@@ -44,12 +42,12 @@ export function QuizInterface({
             {t('gamification.interactiveLessons')}
           </h3>
         </div>
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div onClick={isLoggedIn ? onStartTutorial : undefined}>
             <InteractiveLessonCard
               title={t('gamification.tutorialTitle')}
               description={t('gamification.tutorialDescription')}
-              icon={<School className="size-5 text-primary" />}
+              icon={<Award className="size-5 text-primary" />}
               isCompleted={tutorialCompleted}
               isLocked={!isLoggedIn}
             />
