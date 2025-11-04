@@ -35,7 +35,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { Message } from '@/lib/types';
+import type { Message, AssistantStep } from '@/lib/types';
 import { useUser } from '@/firebase';
 
 const formSchema = z.object({
@@ -115,8 +115,7 @@ export function EmergencyAssistant({
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
-  const [assistantSteps, setAssistantSteps] = useState<string[]>([]);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [currentAssistantStep, setCurrentAssistantStep] = useState<AssistantStep | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -139,17 +138,20 @@ export function EmergencyAssistant({
     });
   };
 
-  const processNewMessage = (prompt: string) => {
+  const processNewMessage = (prompt: string, isInitialMessage: boolean = false) => {
     const userMessage: Message = { role: 'user', content: prompt };
+    // Optimistically add user message
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
-    form.reset();
-    setAssistantSteps([]);
-    setCurrentStepIndex(0);
+    
+    if (isInitialMessage) {
+      form.reset();
+    }
+    setCurrentAssistantStep(null); // Hide buttons while waiting for AI
 
     startTransition(async () => {
       let currentLogId = logId;
-      if (user && !logId) {
+      if (user && !logId && isInitialMessage) {
         const logResult = await logEmergencyChatAction({
           userId: user.uid,
           initialPrompt: prompt,
@@ -164,26 +166,24 @@ export function EmergencyAssistant({
 
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
+        history: messages, // Send previous messages for context
       });
 
       if (result.success && result.data) {
-        // Split the instructions into steps
-        const steps = result.data.instructions.split(/\n|\\n/).filter(s => s.trim().length > 0);
-        setAssistantSteps(steps);
+        const assistantMessage: Message = {
+          role: 'assistant',
+          content: result.data.instruction,
+        };
+        const finalMessages = [...currentMessages, assistantMessage];
+        setMessages(finalMessages);
+        setCurrentAssistantStep(result.data);
 
-        // Add only the first step as a message
-        if (steps.length > 0) {
-            const firstStepMessage: Message = { role: 'assistant', content: steps[0] };
-            const finalMessages = [...currentMessages, firstStepMessage];
-            setMessages(finalMessages);
-
-            if (user && currentLogId) {
-                await logEmergencyChatAction({
-                  userId: user.uid,
-                  logId: currentLogId,
-                  chatHistory: finalMessages,
-                });
-              }
+        if (user && currentLogId) {
+          await logEmergencyChatAction({
+            userId: user.uid,
+            logId: currentLogId,
+            chatHistory: finalMessages,
+          });
         }
       } else {
         toast({
@@ -191,6 +191,7 @@ export function EmergencyAssistant({
           title: 'Error',
           description: result.error,
         });
+        // Revert optimistic update
         setMessages((prev) =>
           prev.filter((msg) => msg.content !== userMessage.content)
         );
@@ -198,32 +199,16 @@ export function EmergencyAssistant({
     });
   };
 
-  const handleNextStep = () => {
-    if (currentStepIndex < assistantSteps.length - 1) {
-        const nextStepIndex = currentStepIndex + 1;
-        const nextStepContent = assistantSteps[nextStepIndex];
-        const nextStepMessage: Message = { role: 'assistant', content: nextStepContent };
-
-        const updatedHistory = [...messages, nextStepMessage];
-        setMessages(updatedHistory);
-        setCurrentStepIndex(nextStepIndex);
-        
-        if (user && logId) {
-            logEmergencyChatAction({
-              userId: user.uid,
-              logId: logId,
-              chatHistory: updatedHistory,
-            });
-        }
-    }
-  };
-
   const handleQuickAction = (prompt: string) => {
-    processNewMessage(prompt);
+    processNewMessage(prompt, true);
+  };
+  
+  const handleOptionClick = (option: string) => {
+    processNewMessage(option, false);
   };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    processNewMessage(values.prompt);
+    processNewMessage(values.prompt, true);
   };
 
   const handlePlayAudio = async (text: string, index: number) => {
@@ -330,6 +315,12 @@ export function EmergencyAssistant({
 
     recognition.start();
   };
+  
+  const resetChat = () => {
+    setMessages([]);
+    setCurrentAssistantStep(null);
+    setLogId(null);
+  }
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -338,7 +329,7 @@ export function EmergencyAssistant({
         behavior: 'smooth',
       });
     }
-  }, [messages, assistantSteps]);
+  }, [messages, currentAssistantStep]);
 
   useEffect(() => {
     return () => {
@@ -346,9 +337,6 @@ export function EmergencyAssistant({
       recognitionRef.current?.stop();
     };
   }, []);
-  
-  const isGuideActive = assistantSteps.length > 0;
-  const isGuideFinished = currentStepIndex >= assistantSteps.length - 1;
 
   return (
     <div className="flex h-full flex-col">
@@ -520,80 +508,21 @@ export function EmergencyAssistant({
             )}
           </div>
           <div className="mt-auto pt-4">
-            {isGuideActive ? (
-                <div className="space-y-3">
-                    <div className="text-center text-sm font-medium text-muted-foreground">
-                        Paso {currentStepIndex + 1} de {assistantSteps.length}
-                    </div>
-                    {!isGuideFinished && (
-                        <Button className="w-full h-12 text-base" onClick={handleNextStep}>
-                            Siguiente Paso <ArrowRight className="ml-2" />
-                        </Button>
-                    )}
-                    <Button 
-                      variant="outline" 
-                      className="w-full"
-                      onClick={() => {
-                        setMessages([]);
-                        setAssistantSteps([]);
-                        setCurrentStepIndex(0);
-                        setLogId(null);
-                      }}
-                    >
-                      Empezar de Nuevo
-                    </Button>
+            {currentAssistantStep && !currentAssistantStep.isFinalStep ? (
+                <div className="grid grid-cols-2 gap-3">
+                    {currentAssistantStep.options.map((option, index) => (
+                         <Button key={index} className="h-auto py-3" onClick={() => handleOptionClick(option)}>
+                            {option}
+                         </Button>
+                    ))}
                 </div>
-            ) : (
-                <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <FormField
-                    control={form.control}
-                    name="prompt"
-                    render={({ field }) => (
-                        <FormItem>
-                        <div className="flex-grow flex items-end p-2 rounded-2xl border bg-background shadow-lg">
-                            <FormControl>
-                            <Textarea
-                                placeholder={
-                                isListening ? 'Escuchando...' : 'Describe tu emergencia...'
-                                }
-                                className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
-                                {...field}
-                                disabled={isPending}
-                                onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    form.handleSubmit(onSubmit)();
-                                }
-                                }}
-                            />
-                            </FormControl>
-                            <Button
-                            type={field.value ? 'submit' : 'button'}
-                            size="icon"
-                            className={cn(
-                                'w-11 h-11 rounded-full flex-shrink-0',
-                                isListening ? 'bg-destructive hover:bg-destructive/90' : ''
-                            )}
-                            onClick={!field.value ? handleVoiceInput : undefined}
-                            disabled={isPending}
-                            >
-                            {isListening ? (
-                                <Pause className="size-5" />
-                            ) : field.value ? (
-                                <Send className="size-5" />
-                            ) : (
-                                <Mic className="size-5" />
-                            )}
-                            </Button>
-                        </div>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </form>
-                </Form>
-            )}
+            ) : null}
+
+             {(currentAssistantStep?.isFinalStep || (!isPending && messages.length > 0 && !currentAssistantStep)) && (
+                <Button variant="outline" className="w-full mt-3" onClick={resetChat}>
+                    Empezar de Nuevo
+                </Button>
+             )}
           </div>
         </div>
       )}

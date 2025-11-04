@@ -3,6 +3,7 @@
 import {
   getEmergencyInstructions,
   EmergencyInstructionsInput,
+  EmergencyInstructionOutput,
 } from '@/ai/flows/emergency-instructions-from-prompt';
 import {
   generateQuizQuestions,
@@ -16,7 +17,7 @@ import { findNearbyHospitals } from '@/ai/flows/find-nearby-hospitals';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
-) {
+): Promise<{ success: true; data: EmergencyInstructionOutput } | { success: false; error: string }> {
   try {
     const output = await getEmergencyInstructions(input);
     return { success: true, data: output };

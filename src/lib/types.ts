@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import type { ReactNode } from 'react';
 import type { Timestamp } from 'firebase/firestore';
+import { EmergencyInstructionOutputSchema } from '@/lib/schemas';
+
 
 export type Message = {
   role: 'user' | 'assistant';
   content: string;
 };
+
+export type AssistantStep = z.infer<typeof EmergencyInstructionOutputSchema>;
 
 export type QuizQuestion = {
   question: string;
@@ -110,5 +114,3 @@ export interface EmergencyChatLog {
   initialPrompt: string;
   chatHistory: Message[];
 }
-
-    
