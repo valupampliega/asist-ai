@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { tutorialSteps } from '@/lib/tutorial';
-import type { Message } from '@/lib/types';
+import type { Message, LocalizedString } from '@/lib/types';
 import { ArrowRight, CheckCircle, UserRound, Check } from 'lucide-react';
 import { useTranslation } from '@/context/i18n-context';
 
@@ -50,18 +50,20 @@ const AssistantIcon = () => (
 export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState(0);
-  const [userOptions, setUserOptions] = useState<string[]>([]);
+  const [userOptions, setUserOptions] = useState<LocalizedString[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   useEffect(() => {
     // Start the tutorial
     const firstStep = tutorialSteps[0];
-    setMessages([{ role: 'assistant', content: firstStep.assistantMessage }]);
+    setMessages([{ role: 'assistant', content: firstStep.assistantMessage[language] }]);
     setTimeout(() => setUserOptions(firstStep.userOptions), 500);
-  }, []);
+    setShowOptions(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   useEffect(() => {
     // Scroll to the bottom of the chat
@@ -73,9 +75,9 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
     }
   }, [messages, showOptions]);
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = (option: LocalizedString) => {
     // Add user's choice to messages
-    setMessages(prev => [...prev, { role: 'user', content: option }]);
+    setMessages(prev => [...prev, { role: 'user', content: option[language] }]);
     setUserOptions([]); // Hide options while assistant "thinks"
     setShowOptions(false);
 
@@ -83,7 +85,7 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
         const nextStepIndex = currentStep + 1;
         if (nextStepIndex < tutorialSteps.length) {
             const nextStep = tutorialSteps[nextStepIndex];
-            setMessages(prev => [...prev, { role: 'assistant', content: nextStep.assistantMessage }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: nextStep.assistantMessage[language] }]);
             
             if (nextStep.userOptions && nextStep.userOptions.length > 0) {
                 setTimeout(() => {
@@ -175,7 +177,7 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
                         className="w-full justify-between items-center text-left h-auto py-3"
                         onClick={() => handleOptionSelect(option)}
                         >
-                        <span>{option}</span>
+                        <span>{option[language]}</span>
                         <ArrowRight className="size-4" />
                         </Button>
                     </motion.div>
