@@ -2,6 +2,12 @@ import { z } from 'zod';
 import type { ReactNode } from 'react';
 import type { Timestamp } from 'firebase/firestore';
 
+export type Language = 'es' | 'en';
+
+export type LocalizedString = {
+  [key in Language]: string;
+};
+
 export type Message = {
   role: 'user' | 'assistant';
   content: string;
@@ -26,28 +32,31 @@ export const EmergencyInstructionOutputSchema = z.object({
     ),
 });
 export type AssistantStep = z.infer<typeof EmergencyInstructionOutputSchema>;
-export type EmergencyInstructionOutput = z.infer<typeof EmergencyInstructionOutputSchema>;
-
+export type EmergencyInstructionOutput = z.infer<
+  typeof EmergencyInstructionOutputSchema
+>;
 
 // Schema for the input to the emergency instruction flow
 export const EmergencyInstructionsInputSchema = z.object({
-    emergencyDescription: z
-      .string()
-      .describe(
-        "The user's description of the emergency or their response to a previous step."
-      ),
-    history: z
-      .array(
-        z.object({
-          role: z.enum(['user', 'assistant']),
-          content: z.string(),
-        })
-      )
-      .optional()
-      .describe('The previous conversation history.'),
-  });
-export type EmergencyInstructionsInput = z.infer<typeof EmergencyInstructionsInputSchema>;
-
+  emergencyDescription: z
+    .string()
+    .describe(
+      "The user's description of the emergency or their response to a previous step."
+    ),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string(),
+      })
+    )
+    .optional()
+    .describe('The previous conversation history.'),
+  language: z.enum(['es', 'en']).describe('The language for the AI response.'),
+});
+export type EmergencyInstructionsInput = z.infer<
+  typeof EmergencyInstructionsInputSchema
+>;
 
 export type QuizQuestion = {
   question: string;
@@ -57,32 +66,42 @@ export type QuizQuestion = {
 
 // Schema for generating quiz questions
 export const GenerateQuizQuestionsInputSchema = z.object({
-    topic: z.string().describe('The topic for the quiz (e.g., "RCP", "Atragantamiento").'),
-    content: z
-      .string()
-      .describe(
-        'Content from the learning section to generate quiz questions from.'
-      ),
-    numQuestions: z
-      .number()
-      .min(1)
-      .max(10)
-      .default(5)
-      .describe('The number of quiz questions to generate.'),
-  });
-export type GenerateQuizQuestionsInput = z.infer<typeof GenerateQuizQuestionsInputSchema>;
-  
+  topic: z.string().describe('The topic for the quiz (e.g., "RCP", "Atragantamiento").'),
+  content: z
+    .string()
+    .describe(
+      'Content from the learning section to generate quiz questions from.'
+    ),
+  numQuestions: z
+    .number()
+    .min(1)
+    .max(10)
+    .default(5)
+    .describe('The number of quiz questions to generate.'),
+  language: z.enum(['es', 'en']).describe('The language for the quiz questions.'),
+});
+export type GenerateQuizQuestionsInput = z.infer<
+  typeof GenerateQuizQuestionsInputSchema
+>;
+
 export const GenerateQuizQuestionsOutputSchema = z.object({
-    questions: z.array(
+  questions: z
+    .array(
       z.object({
         question: z.string().describe('The quiz question.'),
-        options: z.array(z.string()).describe('An array of 4 possible answers.'),
-        correctAnswer: z.string().describe('The correct answer from the options array.'),
+        options: z
+          .array(z.string())
+          .describe('An array of 4 possible answers.'),
+        correctAnswer: z
+          .string()
+          .describe('The correct answer from the options array.'),
       })
-    ).describe('An array of quiz questions.'),
-  });
-export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOutputSchema>;
-
+    )
+    .describe('An array of quiz questions.'),
+});
+export type GenerateQuizQuestionsOutput = z.infer<
+  typeof GenerateQuizQuestionsOutputSchema
+>;
 
 // Schema for text-to-speech
 export const TextToSpeechInputSchema = z.object({
@@ -99,41 +118,44 @@ export const TextToSpeechOutputSchema = z.object({
 });
 export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
 
-// Gamification Types
-export type Game = {
-  id: string;
-  level: number;
-  title: string;
-  description: string;
+// Gamification & Learning Content Types
+export type LearningStep = {
+  text: LocalizedString;
+  image?: string;
 };
 
-export type LearningStep = {
-  text: string;
-  image?: string;
+export type LearningContent = {
+  id: string;
+  title: LocalizedString;
+  icon: ReactNode;
+  shortDescription: LocalizedString;
+  description: LocalizedString;
+  steps: LearningStep[];
+  note: LocalizedString;
 };
 
 export type ScenarioStep = {
   image: string;
-  question: string;
+  question: LocalizedString;
   options: {
-    text: string;
+    text: LocalizedString;
     isCorrect: boolean;
-    feedback: string;
+    feedback: LocalizedString;
   }[];
 };
 
 export type Scenario = {
   id: string;
-  title: string;
-  description: string;
+  title: LocalizedString;
+  description: LocalizedString;
   icon: ReactNode;
   steps: ScenarioStep[];
 };
 
 export type QuizTopic = {
   id: string;
-  title: string;
-  description: string;
+  title: LocalizedString;
+  description: LocalizedString;
   icon: ReactNode;
 };
 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -60,7 +59,7 @@ export function QuizInterface({
   onStartQuiz,
   userProgress,
 }: QuizInterfaceProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const tutorialCompleted = userProgress?.tutorialCompleted || false;
   const completedScenarios = userProgress?.completedScenarioTopics || [];
   const quizScores = userProgress?.quizScores || {};
@@ -110,7 +109,7 @@ export function QuizInterface({
               {scenarios.map((scenario) => (
                 <ChecklistItem
                   key={scenario.id}
-                  label={`${t('gamification.scenarioChallenges')}: ${scenario.title}`}
+                  label={`${t('gamification.scenarioChallenges')}: ${scenario.title[language]}`}
                   isCompleted={completedScenarios.includes(scenario.id)}
                 />
               ))}
@@ -150,7 +149,7 @@ export function QuizInterface({
           {quizTopics.map((topic) => (
             <Card key={topic.id} className="shadow-md cursor-pointer hover:bg-muted/50" onClick={() => onStartQuiz(topic)}>
               <CardContent className="p-4 flex items-center justify-between">
-                <span className="font-medium">{topic.title}</span>
+                <span className="font-medium">{topic.title[language]}</span>
                 <div className="flex items-center gap-2">
                   {quizScores[topic.id] && (
                     <span className="text-sm font-semibold text-primary">
@@ -183,8 +182,8 @@ export function QuizInterface({
                 className={cn(isLocked && 'cursor-not-allowed')}
               >
                 <InteractiveLessonCard
-                  title={scenario.title}
-                  description={scenario.description}
+                  title={scenario.title[language]}
+                  description={scenario.description[language]}
                   icon={scenario.icon}
                   isCompleted={isCompleted}
                   isLocked={isLocked}

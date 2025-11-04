@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -23,7 +22,7 @@ import { useTranslation } from '@/context/i18n-context';
 
 export default function LearnPage() {
   const { user, isUserLoading } = useUser();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   if (isUserLoading) {
     return (
@@ -49,7 +48,7 @@ export default function LearnPage() {
 }
 
 function LoggedInContent() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   return (
     <Card className="shadow-lg">
       <CardHeader>
@@ -61,27 +60,29 @@ function LoggedInContent() {
       <CardContent>
         <Accordion type="single" collapsible className="w-full">
           {learningContent.map((item, index) => (
-            <AccordionItem value={`item-${index}`} key={item.title}>
+            <AccordionItem value={`item-${index}`} key={item.id}>
               <AccordionTrigger className="text-sm font-bold hover:no-underline">
                 <div className="flex items-center gap-4">
                   <span className="text-primary">{item.icon}</span>
-                  {item.title}
+                  {item.title[language]}
                 </div>
               </AccordionTrigger>
               <AccordionContent>
                 <div className="prose prose-sm max-w-none dark:prose-invert">
-                  <p className="mb-6">{item.description}</p>
+                  <p className="mb-6">{item.description[language]}</p>
 
                   <h3 className="font-headline text-lg">Pasos:</h3>
                   <ol className="space-y-4">
                     {item.steps.map((step, stepIndex) => (
                       <li key={stepIndex}>
-                        <span>{step.text}</span>
+                        <span>{step.text[language]}</span>
                         {step.image && (
                           <div className="mt-2 overflow-hidden rounded-md border">
                             <Image
                               src={step.image}
-                              alt={`${item.title} - Paso ${stepIndex + 1}`}
+                              alt={`${item.title[language]} - Step ${
+                                stepIndex + 1
+                              }`}
                               width={800}
                               height={600}
                               className="h-auto w-full"
@@ -93,7 +94,7 @@ function LoggedInContent() {
                   </ol>
                   {item.note && (
                     <p className="mt-6 border-l-4 border-primary pl-4 text-xs italic">
-                      <strong>Nota:</strong> {item.note}
+                      <strong>Nota:</strong> {item.note[language]}
                     </p>
                   )}
                 </div>

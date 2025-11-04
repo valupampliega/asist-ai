@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -109,7 +108,7 @@ export function EmergencyAssistant({
   setMessages,
 }: EmergencyAssistantProps) {
   const { user } = useUser();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [isPending, startTransition] = useTransition();
   const [audioState, setAudioState] = useState<AudioState>({});
   const [isListening, setIsListening] = useState(false);
@@ -180,6 +179,7 @@ export function EmergencyAssistant({
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
         history: isInitialMessage ? [] : messageHistory,
+        language: language,
       });
 
       if (result.success && result.data) {
@@ -297,7 +297,7 @@ export function EmergencyAssistant({
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = 'es-AR';
+    recognition.lang = language === 'es' ? 'es-AR' : 'en-US';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognitionRef.current = recognition;

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -30,11 +29,15 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
   const [score, setScore] = useState(0);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const startQuiz = async () => {
     setQuizState('loading');
-    const result = await generateQuizQuestionsAction({ topic: topic.id, numQuestions: 5 });
+    const result = await generateQuizQuestionsAction({
+      topic: topic.id,
+      numQuestions: 5,
+      language,
+    });
     if (result.success && result.data) {
       setQuestions(result.data.questions);
       setUserAnswers(new Array(result.data.questions.length).fill(null));
@@ -91,9 +94,13 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
             <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
               {topic.icon}
             </div>
-            <CardTitle className="text-2xl">{topic.title}</CardTitle>
-            <CardDescription className="mt-2 mb-6">{topic.description}</CardDescription>
-            <Button size="lg" onClick={startQuiz}>{t('quiz.start')}</Button>
+            <CardTitle className="text-2xl">{topic.title[language]}</CardTitle>
+            <CardDescription className="mt-2 mb-6">
+              {topic.description[language]}
+            </CardDescription>
+            <Button size="lg" onClick={startQuiz}>
+              {t('quiz.start')}
+            </Button>
           </div>
         );
       case 'loading':
@@ -109,31 +116,51 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
         return (
           <div>
             <div className="mb-4 flex items-center justify-end text-sm text-muted-foreground">
-               <span>{t('quiz.question', { current: currentQuestionIndex + 1, total: questions.length })}</span>
+              <span>
+                {t('quiz.question', {
+                  current: currentQuestionIndex + 1,
+                  total: questions.length,
+                })}
+              </span>
             </div>
             <p className="font-bold text-lg mb-6">{question.question}</p>
             <div className="space-y-3">
               {question.options.map((option, index) => (
                 <Button
                   key={index}
-                  variant={userAnswers[currentQuestionIndex] === option ? 'default' : 'outline'}
+                  variant={
+                    userAnswers[currentQuestionIndex] === option
+                      ? 'default'
+                      : 'outline'
+                  }
                   className="w-full h-auto justify-start text-left py-3 whitespace-normal"
                   onClick={() => handleAnswerSelect(option)}
                 >
-                  <div className={cn(
-                      "mr-3 size-5 rounded-full border-2 flex-shrink-0",
-                      userAnswers[currentQuestionIndex] === option ? "bg-primary-foreground border-primary-foreground" : "border-primary"
-                  )} />
+                  <div
+                    className={cn(
+                      'mr-3 size-5 rounded-full border-2 flex-shrink-0',
+                      userAnswers[currentQuestionIndex] === option
+                        ? 'bg-primary-foreground border-primary-foreground'
+                        : 'border-primary'
+                    )}
+                  />
                   {option}
                 </Button>
               ))}
             </div>
             <div className="mt-8 flex justify-between items-center">
-              <Button variant="outline" onClick={handlePrev} disabled={currentQuestionIndex === 0}>
+              <Button
+                variant="outline"
+                onClick={handlePrev}
+                disabled={currentQuestionIndex === 0}
+              >
                 <ArrowLeft className="mr-2" /> {t('quiz.previous')}
               </Button>
               {currentQuestionIndex === questions.length - 1 ? (
-                <Button onClick={handleSubmit} disabled={!userAnswers.every(a => a !== null)}>
+                <Button
+                  onClick={handleSubmit}
+                  disabled={!userAnswers.every((a) => a !== null)}
+                >
                   {t('quiz.submit')} <Send className="ml-2" />
                 </Button>
               ) : (
@@ -144,36 +171,39 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
             </div>
           </div>
         );
-        case 'results':
-            let message = '';
-            const percentage = (score / questions.length) * 100;
-            if (percentage === 100) {
-              message = t('quiz.messageExcellent');
-            } else if (percentage >= 75) {
-              message = t('quiz.messageGood');
-            } else if (percentage >= 50) {
-              message = t('quiz.messageOk');
-            } else {
-              message = t('quiz.messagePoor');
-            }
-      
-            return (
-              <div className="text-center">
-                <h2 className="text-2xl font-bold">{t('quiz.results')}</h2>
-                <p className="text-5xl font-bold my-4">
-                  {score}/{questions.length}
-                </p>
-                <p className="text-muted-foreground mb-6">{message}</p>
-                <div className="flex flex-col gap-3">
-                    <Button size="lg" onClick={() => onComplete(score, questions.length)}>
-                        {t('quiz.done')}
-                    </Button>
-                    <Button size="lg" variant="outline" onClick={resetQuiz}>
-                        {t('quiz.playAgain')}
-                    </Button>
-                </div>
-              </div>
-            );
+      case 'results':
+        let message = '';
+        const percentage = (score / questions.length) * 100;
+        if (percentage === 100) {
+          message = t('quiz.messageExcellent');
+        } else if (percentage >= 75) {
+          message = t('quiz.messageGood');
+        } else if (percentage >= 50) {
+          message = t('quiz.messageOk');
+        } else {
+          message = t('quiz.messagePoor');
+        }
+
+        return (
+          <div className="text-center">
+            <h2 className="text-2xl font-bold">{t('quiz.results')}</h2>
+            <p className="text-5xl font-bold my-4">
+              {score}/{questions.length}
+            </p>
+            <p className="text-muted-foreground mb-6">{message}</p>
+            <div className="flex flex-col gap-3">
+              <Button
+                size="lg"
+                onClick={() => onComplete(score, questions.length)}
+              >
+                {t('quiz.done')}
+              </Button>
+              <Button size="lg" variant="outline" onClick={resetQuiz}>
+                {t('quiz.playAgain')}
+              </Button>
+            </div>
+          </div>
+        );
     }
   };
 
@@ -181,15 +211,15 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
     <Card className="shadow-lg w-full max-w-2xl mx-auto">
       <CardContent className="p-6">
         <AnimatePresence mode="wait">
-            <motion.div
-                key={quizState}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.2 }}
-            >
-             {renderContent()}
-            </motion.div>
+          <motion.div
+            key={quizState}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            {renderContent()}
+          </motion.div>
         </AnimatePresence>
       </CardContent>
     </Card>

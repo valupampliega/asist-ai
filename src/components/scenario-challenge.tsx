@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -29,7 +28,7 @@ export function ScenarioChallenge({
   const [answerState, setAnswerState] = useState<AnswerState>('unanswered');
   const [feedback, setFeedback] = useState('');
   const [isCompleted, setIsCompleted] = useState(false);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const currentStep: ScenarioStep = scenario.steps[currentStepIndex];
 
@@ -96,7 +95,7 @@ export function ScenarioChallenge({
         <CheckCircle className="size-20 text-green-500 mb-4" />
         <h2 className="text-2xl font-bold">{t('scenario.completedTitle')}</h2>
         <p className="text-muted-foreground mt-2 mb-6">
-          {t('scenario.completedDescription', { title: scenario.title })}
+          {t('scenario.completedDescription', { title: scenario.title[language] })}
         </p>
         <Button onClick={onComplete}>
           {t('scenario.backToGamification')} <ArrowRight className="ml-2" />
@@ -111,7 +110,7 @@ export function ScenarioChallenge({
         <div className="relative h-64 w-full">
           <Image
             src={currentStep.image}
-            alt={`Paso ${currentStepIndex + 1} para ${scenario.title}`}
+            alt={`Step ${currentStepIndex + 1} for ${scenario.title[language]}`}
             fill
             className="object-cover"
           />
@@ -120,10 +119,10 @@ export function ScenarioChallenge({
           </div>
         </div>
         <CardContent className="p-6">
-          <p className="mb-4 font-medium text-lg leading-tight">{currentStep.question}</p>
+          <p className="mb-4 font-medium text-lg leading-tight">{currentStep.question[language]}</p>
           <div className="space-y-3">
             {currentStep.options.map((opt, index) => (
-              <OptionButton key={index} {...opt} />
+              <OptionButton key={index} text={opt.text[language]} isCorrect={opt.isCorrect} feedback={opt.feedback[language]} />
             ))}
           </div>
         </CardContent>

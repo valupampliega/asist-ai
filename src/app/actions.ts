@@ -7,7 +7,7 @@ import {
   generateQuizQuestions,
 } from '@/ai/flows/generate-quiz-questions';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
-import type { TextToSpeechInput, Message, EmergencyInstructionsInput, EmergencyInstructionOutput, GenerateQuizQuestionsInput, GenerateQuizQuestionsOutput } from '@/lib/types';
+import type { TextToSpeechInput, Message, EmergencyInstructionsInput, EmergencyInstructionOutput, GenerateQuizQuestionsInput, GenerateQuizQuestionsOutput, Language } from '@/lib/types';
 import { learningContent } from '@/lib/data';
 import { logEmergencyChat } from '@/lib/firestore';
 import { findNearbyHospitals } from '@/ai/flows/find-nearby-hospitals';
@@ -40,25 +40,27 @@ export async function generateQuizQuestionsAction(
   | { success: false; error: string }
 > {
   try {
+    const { topic, numQuestions, language } = input;
     // Find the relevant content for the topic
     const topicContent = learningContent.find((c) =>
-      c.title.toLowerCase().includes(input.topic.toLowerCase())
+      c.id.toLowerCase() === topic.toLowerCase()
     );
 
     if (!topicContent) {
-      throw new Error(`No content found for topic: ${input.topic}`);
+      throw new Error(`No content found for topic: ${topic}`);
     }
 
-    const contentString = `${topicContent.title}. ${
-      topicContent.description
+    const contentString = `${topicContent.title[language]}. ${
+      topicContent.description[language]
     }. Steps: ${topicContent.steps
-      .map((s) => s.text)
-      .join('. ')}. Note: ${topicContent.note || ''}`;
+      .map((s) => s.text[language])
+      .join('. ')}. Note: ${topicContent.note?.[language] || ''}`;
 
     const output = await generateQuizQuestions({
-      topic: input.topic,
-      numQuestions: input.numQuestions,
+      topic: topic,
+      numQuestions: numQuestions,
       content: contentString,
+      language: language
     });
     return { success: true, data: output };
   } catch (error: any) {

@@ -35,7 +35,7 @@ const generateQuizQuestionsPrompt = ai.definePrompt({
   name: 'generateQuizQuestionsPrompt',
   input: {schema: GenerateQuizQuestionsInputSchema},
   output: {schema: GenerateQuizQuestionsOutputSchema},
-  prompt: `You are an expert in creating educational quizzes about first aid procedures, and you ONLY speak Spanish.
+  prompt: `You are an expert in creating educational quizzes about first aid procedures, and you MUST generate the quiz in the specified language: {{language}}.
 
   Your task is to generate {{{numQuestions}}} multiple-choice quiz questions about the topic: **{{{topic}}}**.
 
@@ -45,7 +45,7 @@ const generateQuizQuestionsPrompt = ai.definePrompt({
   ---
 
   **Instructions:**
-  1.  All questions and answers must be in **Spanish**.
+  1.  All questions and answers must be in **{{language}}**.
   2.  Each question must have exactly 4 possible options.
   3.  Only one option can be the correct answer.
   4.  The 'correctAnswer' field in the output must be an exact match to one of the strings in the 'options' array.
