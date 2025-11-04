@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export function AppLogo({ className }: { className?: string }) {
   return (
     <Image
-      src="/logo.png"
+      src="/logo.jpg"
       alt="AsistAI Logo"
       width={32}
       height={32}
