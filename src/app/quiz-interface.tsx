@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Award, School, CheckCircle, Circle, Lock } from 'lucide-react';
+import { Award, School, CheckCircle, Circle, Lock, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,15 +11,16 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { scenarios } from '@/lib/data';
+import { scenarios, quizTopics } from '@/lib/data';
 import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
 import { AppQuickGuide } from '@/components/app-quick-guide';
-import type { UserProgress, Scenario } from '@/lib/types';
+import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 interface QuizInterfaceProps {
   onStartTutorial: () => void;
   onStartScenario: (scenario: Scenario) => void;
+  onStartQuiz: (topic: QuizTopic) => void;
   userProgress: UserProgress | null;
 }
 
@@ -54,10 +55,12 @@ const ChecklistItem = ({
 export function QuizInterface({
   onStartTutorial,
   onStartScenario,
+  onStartQuiz,
   userProgress,
 }: QuizInterfaceProps) {
   const tutorialCompleted = userProgress?.tutorialCompleted || false;
   const completedScenarios = userProgress?.completedScenarioTopics || [];
+  const quizScores = userProgress?.quizScores || {};
 
   const totalActivities = 1 + scenarios.length; // Tutorial + all scenarios
   const completedActivities =
@@ -134,6 +137,32 @@ export function QuizInterface({
         </div>
       </div>
       
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Award className="size-6 text-primary" />
+          <h3 className="font-headline text-xl font-bold">
+            Quizzes
+          </h3>
+        </div>
+        <div className="space-y-3">
+          {quizTopics.map((topic) => (
+            <Card key={topic.id} className="shadow-md cursor-pointer hover:bg-muted/50" onClick={() => onStartQuiz(topic)}>
+              <CardContent className="p-4 flex items-center justify-between">
+                <span className="font-medium">{topic.title}</span>
+                <div className="flex items-center gap-2">
+                  {quizScores[topic.id] && (
+                    <span className="text-sm font-semibold text-primary">
+                      {quizScores[topic.id].score}/{quizScores[topic.id].total}
+                    </span>
+                  )}
+                  <ChevronRight className="size-5 text-muted-foreground" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <School className="size-6 text-primary" />

@@ -10,6 +10,7 @@ import {
 } from '@/ai/flows/generate-quiz-questions';
 import { textToSpeech } from '@/ai/flows/text-to-speech';
 import type { TextToSpeechInput } from '@/lib/types';
+import { learningContent } from '@/lib/data';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
@@ -31,7 +32,20 @@ export async function generateQuizQuestionsAction(
   input: GenerateQuizQuestionsInput
 ) {
   try {
-    const output = await generateQuizQuestions(input);
+    // Find the relevant content for the topic
+    const topicContent = learningContent.find(c => c.title.toLowerCase().includes(input.topic.toLowerCase()));
+    
+    if (!topicContent) {
+      throw new Error(`No content found for topic: ${input.topic}`);
+    }
+
+    const contentString = `${topicContent.title}. ${topicContent.description}. Steps: ${topicContent.steps.map(s => s.text).join('. ')}. Note: ${topicContent.note || ''}`;
+
+    const output = await generateQuizQuestions({
+      topic: input.topic,
+      numQuestions: input.numQuestions,
+      content: contentString,
+    });
     return { success: true, data: output };
   } catch (error) {
     console.error(error);

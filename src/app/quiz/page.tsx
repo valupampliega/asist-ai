@@ -10,10 +10,11 @@ import {
   CardContent,
 } from '@/components/ui/card';
 import { InteractiveTutorial } from '@/components/interactive-tutorial';
-import { updateUserProgress } from '@/lib/firestore';
-import type { UserProgress, Scenario } from '@/lib/types';
+import { updateUserProgress, updateUserQuizScore } from '@/lib/firestore';
+import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
 import { doc, arrayUnion } from 'firebase/firestore';
 import { ScenarioChallenge } from '@/components/scenario-challenge';
+import { QuizCard } from '@/components/quiz-card';
 
 function LoggedOutContent() {
   return (
@@ -39,13 +40,15 @@ function LoggedOutContent() {
   );
 }
 
-type ViewState = 'main' | 'tutorial' | 'scenario';
+type ViewState = 'main' | 'tutorial' | 'scenario' | 'quiz';
 
 export default function GamificationPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const [view, setView] = useState<ViewState>('main');
   const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
+  const [activeQuizTopic, setActiveQuizTopic] = useState<QuizTopic | null>(null);
+
 
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -77,6 +80,19 @@ export default function GamificationPage() {
     }
   };
 
+  const handleStartQuiz = (topic: QuizTopic) => {
+    setActiveQuizTopic(topic);
+    setView('quiz');
+  };
+
+  const handleCompleteQuiz = async (topicId: string, score: number, total: number) => {
+    setView('main');
+    setActiveQuizTopic(null);
+    if (user) {
+      await updateUserQuizScore(user.uid, topicId, { score, total });
+    }
+  };
+
   if (isUserLoading || isProgressLoading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -104,6 +120,18 @@ export default function GamificationPage() {
             onComplete={() => handleCompleteScenario(activeScenario.id)}
           />
         );
+      case 'quiz':
+        if (!activeQuizTopic) {
+          setView('main'); // Fallback
+          return null;
+        }
+        return (
+          <QuizCard 
+            topic={activeQuizTopic}
+            onComplete={(score, total) => handleCompleteQuiz(activeQuizTopic.id, score, total)}
+            onBack={() => setView('main')}
+          />
+        );
       case 'main':
       default:
         return (
@@ -120,6 +148,7 @@ export default function GamificationPage() {
             <QuizInterface
               onStartTutorial={handleStartTutorial}
               onStartScenario={handleStartScenario}
+              onStartQuiz={handleStartQuiz}
               userProgress={userProgress}
             />
           </>

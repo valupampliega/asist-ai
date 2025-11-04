@@ -21,6 +21,7 @@ import {z} from 'genkit';
  * Input schema for the quiz question generation.
  */
 const GenerateQuizQuestionsInputSchema = z.object({
+  topic: z.string().describe('The topic for the quiz (e.g., "RCP", "Atragantamiento").'),
   content: z
     .string()
     .describe(
@@ -44,8 +45,8 @@ const GenerateQuizQuestionsOutputSchema = z.object({
   questions: z.array(
     z.object({
       question: z.string().describe('The quiz question.'),
-      options: z.array(z.string()).describe('The possible answers.'),
-      correctAnswer: z.string().describe('The correct answer.'),
+      options: z.array(z.string()).describe('An array of 4 possible answers.'),
+      correctAnswer: z.string().describe('The correct answer from the options array.'),
     })
   ).describe('An array of quiz questions.'),
 });
@@ -68,19 +69,22 @@ const generateQuizQuestionsPrompt = ai.definePrompt({
   name: 'generateQuizQuestionsPrompt',
   input: {schema: GenerateQuizQuestionsInputSchema},
   output: {schema: GenerateQuizQuestionsOutputSchema},
-  prompt: `You are an expert in creating quizzes for emergency procedures.
+  prompt: `You are an expert in creating educational quizzes about first aid procedures, and you ONLY speak Spanish.
 
-  Based on the following content, generate {{{numQuestions}}} quiz questions with multiple choice options.
-  Each question should have 4 options, with one correct answer.
+  Your task is to generate {{{numQuestions}}} multiple-choice quiz questions about the topic: **{{{topic}}}**.
 
+  Base your questions strictly on the following content:
+  ---
   Content: {{{content}}}
+  ---
 
-  Format the output as a JSON object with a 'questions' array. Each object in the array should have the format:
-  {
-  "question": "The quiz question",
-  "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-  "correctAnswer": "The correct answer"
-  }
+  **Instructions:**
+  1.  All questions and answers must be in **Spanish**.
+  2.  Each question must have exactly 4 possible options.
+  3.  Only one option can be the correct answer.
+  4.  The 'correctAnswer' field in the output must be an exact match to one of the strings in the 'options' array.
+  5.  Ensure the questions are relevant to the provided content and test key knowledge.
+  6.  Your final output MUST be a valid JSON object that conforms to the output schema.
   `,
 });
 
@@ -92,6 +96,9 @@ const generateQuizQuestionsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await generateQuizQuestionsPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI model could not generate quiz questions.');
+    }
+    return output;
   }
 );

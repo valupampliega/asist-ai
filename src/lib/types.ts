@@ -87,7 +87,7 @@ export interface EmergencyContact {
 }
 
 export interface QuizScores {
-  [topic: string]: {
+  [topicId: string]: {
     score: number;
     total: number;
   };
