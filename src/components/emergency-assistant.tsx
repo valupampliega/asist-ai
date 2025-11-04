@@ -429,7 +429,7 @@ export function EmergencyAssistant({
                   >
                     <CardContent className="p-4 flex items-start gap-3">
                       {message.role === 'user' && (
-                        <UserRound className="flex-shrink-0 text-primary" />
+                        <UserRound className="flex-shrink-0 text-primary mt-1" />
                       )}
                       {message.role === 'assistant' && <AssistantIcon />}
                       <div
