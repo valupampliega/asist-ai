@@ -122,14 +122,6 @@ function GamificationContent() {
           <>
             {!user && <GuestPrompt />}
             {user && userProgress && <ProgressCard userProgress={userProgress} scenarios={scenarios} quizTopics={quizTopics} />}
-            <header className="mb-8 text-center">
-              <h1 className="font-headline text-2xl font-bold tracking-tight">
-                {t('gamification.title')}
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t('gamification.description')}
-              </p>
-            </header>
             <QuizInterface
               onStartTutorial={handleStartTutorial}
               onStartScenario={handleStartScenario}
@@ -152,6 +144,16 @@ function GamificationContent() {
           <ArrowLeft className="mr-2" />
           {t('gamification.backToGamification')}
         </Button>
+      )}
+      {view === 'main' && (
+         <header className="mb-8 text-center">
+            <h1 className="font-headline text-2xl font-bold tracking-tight">
+                {t('gamification.title')}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+                {t('gamification.description')}
+            </p>
+         </header>
       )}
       {renderContent()}
     </div>

@@ -34,6 +34,7 @@ export function QuizInterface({
 
   return (
     <div className="space-y-8">
+
       {/* Interactive Lessons Section */}
       <div className="space-y-4">
         <div className="flex items-center gap-3">
