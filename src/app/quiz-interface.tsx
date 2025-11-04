@@ -14,6 +14,7 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/firebase';
 import { games, scenarios, quizTopics } from '@/lib/data';
 import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
+import { AppQuickGuide } from '@/components/app-quick-guide';
 
 export function QuizInterface() {
   const { user } = useUser();
@@ -72,12 +73,7 @@ export function QuizInterface() {
             icon={<Star className="text-yellow-500" />}
             isCompleted={true}
           />
-          <InteractiveLessonCard
-            title="Guía Rápida de la App"
-            description="Descubre las principales secciones y funciones de AsistAI."
-            icon={<ShieldCheck className="text-blue-500" />}
-            isCompleted={false}
-          />
+          <AppQuickGuide />
         </div>
       </div>
 
