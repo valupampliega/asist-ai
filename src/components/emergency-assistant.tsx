@@ -109,10 +109,10 @@ export function EmergencyAssistant({
   const [isPending, startTransition] = useTransition();
   const [audioState, setAudioState] = useState<AudioState>({});
   const [isListening, setIsListening] = useState(false);
-  const [logId, setLogId] = useState<string | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
+  const logIdRef = useRef<string | null>(null);
 
   const [currentAssistantStep, setCurrentAssistantStep] =
     useState<AssistantStep | null>(null);
@@ -143,40 +143,40 @@ export function EmergencyAssistant({
     isInitialMessage: boolean = false
   ) => {
     const userMessage: Message = { role: 'user', content: prompt };
-    // Optimistically add user message, then let the transition handle the rest
     setMessages((prev) => [...prev, userMessage]);
 
     if (isInitialMessage) {
       form.reset();
     }
-    // Immediately hide buttons while waiting for the next AI step
     setCurrentAssistantStep(null);
 
     startTransition(async () => {
-      let currentLogId = logId;
-      // Log initial prompt to create a new chat log entry
-      if (user && !logId && isInitialMessage) {
-        const logResult = await logEmergencyChatAction({
-          userId: user.uid,
-          initialPrompt: prompt,
-          chatHistory: [userMessage], // Start history with the first message
-        });
-        if (logResult.success && logResult.logId) {
-          currentLogId = logResult.logId;
-          setLogId(currentLogId);
-        } else {
-          console.error('Failed to create log:', logResult.error);
-        }
-      }
-
-      // We need to pass the full history for context
       const fullHistory = isInitialMessage
         ? [userMessage]
         : [...messages, userMessage];
 
+      // If it's the first message and a user is logged in, create the log entry.
+      // We'll get the ID and store it in a ref to use for subsequent updates.
+      if (isInitialMessage && user && !logIdRef.current) {
+        try {
+          const logResult = await logEmergencyChatAction({
+            userId: user.uid,
+            initialPrompt: prompt,
+            chatHistory: fullHistory, // Start with the first message
+          });
+          if (logResult.success && logResult.logId) {
+            logIdRef.current = logResult.logId;
+          } else {
+            console.error('Failed to create chat log:', logResult.error);
+          }
+        } catch (e) {
+          console.error('Error creating chat log:', e);
+        }
+      }
+      
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
-        history: fullHistory.slice(0, -1), // Send history *before* the current user message
+        history: fullHistory.slice(0, -1),
       });
 
       if (result.success && result.data) {
@@ -187,15 +187,17 @@ export function EmergencyAssistant({
         const updatedMessages = [...fullHistory, assistantMessage];
         setMessages(updatedMessages);
         setCurrentAssistantStep(result.data);
-
-        if (user && currentLogId) {
-          // Update the existing log with the full new history
-          await logEmergencyChatAction({
+        
+        // If we have a logId and a user, update the log in the background.
+        // We don't await this, so the UI updates instantly.
+        if (user && logIdRef.current) {
+          logEmergencyChatAction({
             userId: user.uid,
-            logId: currentLogId,
+            logId: logIdRef.current,
             chatHistory: updatedMessages,
-          });
+          }).catch(e => console.error("Failed to update chat log:", e));
         }
+
       } else {
         toast({
           variant: 'destructive',
@@ -203,7 +205,6 @@ export function EmergencyAssistant({
           description:
             result.error || 'El asistente no pudo procesar tu solicitud.',
         });
-        // Revert optimistic user message if AI fails
         setMessages((prev) => prev.slice(0, -1));
       }
     });
@@ -214,7 +215,6 @@ export function EmergencyAssistant({
   };
 
   const handleOptionClick = (option: string) => {
-    // This is not an initial message, it's a response to a step
     processNewMessage(option, false);
   };
 
@@ -330,7 +330,7 @@ export function EmergencyAssistant({
   const resetChat = () => {
     setMessages([]);
     setCurrentAssistantStep(null);
-    setLogId(null);
+    logIdRef.current = null;
   };
 
   useEffect(() => {
@@ -561,3 +561,5 @@ export function EmergencyAssistant({
     </div>
   );
 }
+
+    
