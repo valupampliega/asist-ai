@@ -104,7 +104,7 @@ export function EmergencyActions() {
             </a>
           </Button>
           <Button
-            variant="secondary"
+            variant="destructive"
             className="w-full h-12 text-sm"
             onClick={handleNotifyContacts}
             disabled={!isLoggedIn || isLoadingProgress}
@@ -121,9 +121,7 @@ export function EmergencyActions() {
           </Button>
           <Button
             variant="outline"
-            className={cn(
-              'w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5'
-            )}
+            className='w-full h-12 text-sm'
             onClick={handleFindHospitals}
             disabled={isFindingHospitals}
           >
