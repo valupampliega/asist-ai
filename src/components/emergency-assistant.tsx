@@ -143,26 +143,27 @@ export function EmergencyAssistant({
     isInitialMessage: boolean = false
   ) => {
     const userMessage: Message = { role: 'user', content: prompt };
-    setMessages((prev) => [...prev, userMessage]);
+    
+    // Si es un mensaje nuevo, reemplaza los mensajes existentes.
+    // Si es una continuación, lo añade.
+    const messageHistory = isInitialMessage ? [] : messages;
+    setMessages([...messageHistory, userMessage]);
 
     if (isInitialMessage) {
       form.reset();
+      logIdRef.current = null; // Reset log ID for new conversation
     }
     setCurrentAssistantStep(null);
 
     startTransition(async () => {
-      const fullHistory = isInitialMessage
-        ? [userMessage]
-        : [...messages, userMessage];
+      const fullHistory = [...messageHistory, userMessage];
 
-      // If it's the first message and a user is logged in, create the log entry.
-      // We'll get the ID and store it in a ref to use for subsequent updates.
-      if (isInitialMessage && user && !logIdRef.current) {
+      if (isInitialMessage && user) {
         try {
           const logResult = await logEmergencyChatAction({
             userId: user.uid,
             initialPrompt: prompt,
-            chatHistory: fullHistory, // Start with the first message
+            chatHistory: fullHistory,
           });
           if (logResult.success && logResult.logId) {
             logIdRef.current = logResult.logId;
@@ -176,7 +177,7 @@ export function EmergencyAssistant({
       
       const result = await getEmergencyInstructionsAction({
         emergencyDescription: prompt,
-        history: fullHistory.slice(0, -1),
+        history: isInitialMessage ? [] : messageHistory,
       });
 
       if (result.success && result.data) {
@@ -188,8 +189,6 @@ export function EmergencyAssistant({
         setMessages(updatedMessages);
         setCurrentAssistantStep(result.data);
         
-        // If we have a logId and a user, update the log in the background.
-        // We don't await this, so the UI updates instantly.
         if (user && logIdRef.current) {
           logEmergencyChatAction({
             userId: user.uid,
@@ -351,41 +350,147 @@ export function EmergencyAssistant({
   }, []);
 
   return (
-    <div className="flex h-full flex-col">
-      {messages.length === 0 ? (
-        <Card className="overflow-hidden shadow-lg">
-          <CardContent className="p-6">
-            <div className="mb-4 flex items-center gap-3">
-              <AssistantIcon />
-              <h2 className="font-headline text-2xl font-bold">
-                Asistente de Emergencia
-              </h2>
+    <Card className="flex h-full flex-col shadow-lg overflow-hidden">
+      <CardContent className="flex flex-col flex-1 p-0">
+        <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar p-4">
+          {messages.length === 0 ? (
+             <div className="text-center">
+                <div className="mb-4 flex items-center justify-center gap-3">
+                    <AssistantIcon />
+                    <h2 className="font-headline text-2xl font-bold">
+                    Asistente de Emergencia
+                    </h2>
+                </div>
+                <p className="mb-6 text-sm text-muted-foreground">
+                    Describe una situación médica. La IA te guiará paso a paso.
+                    Esto no reemplaza el consejo médico profesional.
+                </p>
+                <p className="mb-4 font-medium text-muted-foreground text-sm">
+                    ¿Cómo puedo ayudarte?
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                {quickActions.map((action) => (
+                    <Button
+                    key={action.label}
+                    variant="outline"
+                    className="h-auto items-center justify-start gap-2 p-3 text-sm"
+                    onClick={() => handleQuickAction(action.prompt)}
+                    disabled={isPending}
+                    >
+                    {React.cloneElement(action.icon, {
+                        className: 'size-5 text-primary flex-shrink-0',
+                    })}
+                    <span className="truncate text-left">{action.label}</span>
+                    </Button>
+                ))}
+                </div>
             </div>
-            <p className="mb-6 text-sm text-muted-foreground">
-              Describe una situación médica. La IA te guiará paso a paso.
-              Esto no reemplaza el consejo médico profesional.
-            </p>
-            <p className="mb-4 text-center font-medium text-muted-foreground text-sm">
-              ¿Cómo puedo ayudarte?
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {quickActions.map((action) => (
-                <Button
-                  key={action.label}
-                  variant="outline"
-                  className="h-auto items-center justify-start gap-2 p-3 text-sm"
-                  onClick={() => handleQuickAction(action.prompt)}
-                  disabled={isPending}
+          ) : (
+            <AnimatePresence>
+              {messages.map((message, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
                 >
-                  {React.cloneElement(action.icon, {
-                    className: 'size-5 text-primary flex-shrink-0',
-                  })}
-                  <span className="truncate text-left">{action.label}</span>
-                </Button>
+                  <Card
+                    className={cn(
+                      'shadow-md',
+                      message.role === 'user' ? 'bg-muted' : 'bg-secondary'
+                    )}
+                  >
+                    <CardContent className="p-4 flex items-start gap-3">
+                      {message.role === 'user' && (
+                        <UserRound className="flex-shrink-0 text-primary mt-1" />
+                      )}
+                      {message.role === 'assistant' && <AssistantIcon />}
+                      <div
+                        className={cn(
+                          'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
+                          message.role === 'user'
+                            ? 'text-foreground'
+                            : 'text-secondary-foreground'
+                        )}
+                        dangerouslySetInnerHTML={{
+                          __html: message.content
+                            .replace(/\n/g, '<br />')
+                            .replace(/\\n/g, '<br />'),
+                        }}
+                      />
+                      {message.role === 'assistant' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-muted-foreground w-8 h-8"
+                          onClick={() =>
+                            handlePlayAudio(message.content, index)
+                          }
+                          disabled={audioState[index]?.loading}
+                        >
+                          {audioState[index]?.loading ? (
+                            <LoaderCircle className="size-4 animate-spin" />
+                          ) : audioState[index]?.playing ? (
+                            <Pause className="size-4" />
+                          ) : (
+                            <Volume2 className="size-4" />
+                          )}
+                          <span className="sr-only">Leer en voz alta</span>
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
-            </div>
+            </AnimatePresence>
+          )}
+
+          {isPending && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="bg-muted shadow-md">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <AssistantIcon />
+                    <Loader className="size-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Pensando...
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </div>
+
+        <div className="mt-auto p-4 border-t bg-background/95 backdrop-blur-sm">
+            <AnimatePresence>
+              {currentAssistantStep && !currentAssistantStep.isFinalStep && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  className="grid grid-cols-2 gap-3 mb-4"
+                >
+                  {currentAssistantStep.options.map((option, index) => (
+                    <Button
+                      key={index}
+                      className="h-auto py-3"
+                      onClick={() => handleOptionClick(option)}
+                    >
+                      {option}
+                    </Button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+            
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8">
+              <form onSubmit={form.handleSubmit(onSubmit)}>
                 <FormField
                   control={form.control}
                   name="prompt"
@@ -437,128 +542,9 @@ export function EmergencyAssistant({
                 />
               </form>
             </Form>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-1 flex-col">
-          <div
-            ref={chatContainerRef}
-            className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2"
-          >
-            <AnimatePresence>
-              {messages.map((message, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card
-                    className={cn(
-                      'shadow-lg',
-                      message.role === 'user' ? 'bg-muted' : 'bg-secondary'
-                    )}
-                  >
-                    <CardContent className="p-4 flex items-start gap-3">
-                      {message.role === 'user' && (
-                        <UserRound className="flex-shrink-0 text-primary mt-1" />
-                      )}
-                      {message.role === 'assistant' && <AssistantIcon />}
-                      <div
-                        className={cn(
-                          'prose prose-sm dark:prose-invert max-w-none pt-1 flex-1',
-                          message.role === 'user'
-                            ? 'text-foreground'
-                            : 'text-secondary-foreground'
-                        )}
-                        dangerouslySetInnerHTML={{
-                          __html: message.content
-                            .replace(/\n/g, '<br />')
-                            .replace(/\\n/g, '<br />'),
-                        }}
-                      />
-                      {message.role === 'assistant' && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground w-8 h-8"
-                          onClick={() =>
-                            handlePlayAudio(message.content, index)
-                          }
-                          disabled={audioState[index]?.loading}
-                        >
-                          {audioState[index]?.loading ? (
-                            <LoaderCircle className="size-4 animate-spin" />
-                          ) : audioState[index]?.playing ? (
-                            <Pause className="size-4" />
-                          ) : (
-                            <Volume2 className="size-4" />
-                          )}
-                          <span className="sr-only">Leer en voz alta</span>
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-            {isPending && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <Card className="bg-muted shadow-lg">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <AssistantIcon />
-                      <Loader className="size-4 animate-spin" />
-                      <span className="text-sm text-muted-foreground">
-                        Pensando...
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            )}
           </div>
-          <div className="mt-auto pt-4">
-            <AnimatePresence>
-              {currentAssistantStep && !currentAssistantStep.isFinalStep && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="grid grid-cols-2 gap-3"
-                >
-                  {currentAssistantStep.options.map((option, index) => (
-                    <Button
-                      key={index}
-                      className="h-auto py-3"
-                      onClick={() => handleOptionClick(option)}
-                    >
-                      {option}
-                    </Button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {(currentAssistantStep?.isFinalStep ||
-              (!isPending && messages.length > 0 && !currentAssistantStep)) && (
-              <Button
-                variant="outline"
-                className="w-full mt-3"
-                onClick={resetChat}
-              >
-                Empezar de Nuevo
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+      </CardContent>
+    </Card>
   );
 }
 
