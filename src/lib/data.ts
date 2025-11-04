@@ -172,6 +172,7 @@ export const scenarios: Omit<Scenario, 'steps'>[] = [
     { id: 'fainting', title: 'Desmayo', description: 'Simulación de cómo actuar cuando alguien se desmaya.', icon: React.createElement(UserRound) },
     { id: 'choking', title: 'Atragantamiento', description: 'Aprende los pasos correctos para ayudar a alguien que se atraganta.', icon: React.createElement(ShieldAlert) },
     { id: 'seizure', title: 'Convulsiones', description: 'Practica cómo mantener a salvo a alguien durante una convulsión.', icon: React.createElement(Zap) },
+    { id: 'cpr', title: 'RCP', description: 'Aprende a realizar la reanimación cardiopulmonar.', icon: React.createElement(HeartPulse) },
 ];
 
 export const quizTopics: QuizTopic[] = [

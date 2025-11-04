@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Award, School, ShieldCheck, Sword, Star } from 'lucide-react';
+import { Award, School, CheckCircle, Circle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,37 +11,54 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { games, scenarios, quizTopics } from '@/lib/data';
+import { scenarios } from '@/lib/data';
 import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
 import { AppQuickGuide } from '@/components/app-quick-guide';
 import type { UserProgress } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import React from 'react';
 
 interface QuizInterfaceProps {
   onStartTutorial: () => void;
   userProgress: UserProgress | null;
 }
 
+interface ChecklistItemProps {
+  label: string;
+  isCompleted: boolean;
+  className?: string;
+}
+
+const ChecklistItem = ({ label, isCompleted, className }: ChecklistItemProps) => (
+  <div className={cn("flex items-center gap-3", className)}>
+    {isCompleted ? (
+      <CheckCircle className="size-6 text-green-500" />
+    ) : (
+      <Circle className="size-6 text-muted-foreground/30" />
+    )}
+    <span className={cn("text-sm", isCompleted ? "text-foreground" : "text-muted-foreground")}>
+      {label}
+    </span>
+  </div>
+);
+
+
 export function QuizInterface({ onStartTutorial, userProgress }: QuizInterfaceProps) {
   const tutorialCompleted = userProgress?.tutorialCompleted || false;
-
-  // Mocked progress for now
   const completedScenarios = userProgress?.completedScenarioTopics || [];
-  const completedGames = userProgress?.completedGames || [];
-  const quizScores = userProgress?.quizScores || {};
 
-  const totalActivities =
-    scenarios.length +
-    games.length +
-    quizTopics.length +
-    1; // +1 for interactive tutorial
-    
+  // Assuming completing all games is represented by a single "Mapa de Juegos" entry for now.
+  // We'll consider it "complete" if there's any game data.
+  const gamesMapCompleted = (userProgress?.completedGames?.length || 0) > 0;
+  
+  const totalActivities = 1 + 1 + scenarios.length; // Tutorial + Game Map + all scenarios
+  
   const completedActivities =
-    completedScenarios.length +
-    completedGames.length +
-    Object.keys(quizScores).length +
-    (tutorialCompleted ? 1 : 0);
+    (tutorialCompleted ? 1 : 0) +
+    (gamesMapCompleted ? 1 : 0) +
+    completedScenarios.length;
     
-  const progressPercentage = (completedActivities / totalActivities) * 100;
+  const progressPercentage = totalActivities > 0 ? (completedActivities / totalActivities) * 100 : 0;
 
   return (
     <div className="space-y-8">
@@ -66,6 +83,21 @@ export function QuizInterface({ onStartTutorial, userProgress }: QuizInterfacePr
             </div>
             <Progress value={progressPercentage} />
           </div>
+          <div className="space-y-4 pt-4">
+            <ChecklistItem label="Tutorial Interactivo" isCompleted={tutorialCompleted} />
+            <ChecklistItem label="Mapa de Juegos" isCompleted={gamesMapCompleted} />
+            
+            <h4 className="font-bold text-sm pt-4">Desafíos de Escenario</h4>
+            <div className='pl-4 space-y-4'>
+                {scenarios.map(scenario => (
+                    <ChecklistItem 
+                        key={scenario.id} 
+                        label={`Desafío: ${scenario.title}`} 
+                        isCompleted={completedScenarios.includes(scenario.id)}
+                    />
+                ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -81,7 +113,7 @@ export function QuizInterface({ onStartTutorial, userProgress }: QuizInterfacePr
             <InteractiveLessonCard
               title="Tutorial Interactivo"
               description="Aprende a usar el asistente de IA en una simulación de chat."
-              icon={<Star className="text-yellow-500" />}
+              icon={<Award className="text-primary" />}
               isCompleted={tutorialCompleted}
             />
           </div>
@@ -89,28 +121,6 @@ export function QuizInterface({ onStartTutorial, userProgress }: QuizInterfacePr
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Sword className="size-6 text-primary" />
-          <h3 className="font-headline text-xl font-bold">
-            Juegos Interactivos
-          </h3>
-        </div>
-        <Card className="shadow-lg">
-          <CardContent className="p-4">
-            <p className="text-muted-foreground text-sm p-4">
-              Abre el mapa de juegos para desbloquear minijuegos y ganar puntos.
-            </p>
-            <Button
-              variant="default"
-              className="w-full text-sm"
-              asChild
-            >
-              <Link href="/quiz/games">Ir al Mapa de Juegos</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }
