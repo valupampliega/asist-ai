@@ -14,33 +14,7 @@ import { ScenarioChallenge } from '@/components/scenario-challenge';
 import { QuizCard } from '@/components/quiz-card';
 import { Button } from '@/components/ui/button';
 
-function LoggedOutContent() {
-  return (
-    <Card className="shadow-lg border-destructive/20 bg-destructive/5">
-      <CardContent className="p-8 text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
-          <Lock className="size-8 text-destructive" />
-        </div>
-        <h2 className="text-xl font-bold">Contenido Bloqueado</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Para acceder a nuestras lecciones interactivas y juegos, por favor{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            crea una cuenta
-          </Link>{' '}
-          o{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            inicia sesión
-          </Link>
-          .
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
-type ViewState = 'main' | 'tutorial' | 'scenario' | 'quiz';
-
-export default function GamificationPage() {
+function GamificationContent() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const [view, setView] = useState<ViewState>('main');
@@ -177,5 +151,37 @@ export default function GamificationPage() {
       )}
       {renderContent()}
     </div>
+  );
+}
+
+function LoggedOutContent() {
+  return (
+    <Card className="shadow-lg border-destructive/20 bg-destructive/5">
+      <CardContent className="p-8 text-center">
+        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
+          <Lock className="size-8 text-destructive" />
+        </div>
+        <h2 className="text-xl font-bold">Contenido Bloqueado</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Para acceder a nuestras lecciones interactivas y juegos, por favor{' '}
+          <Link href="/login" className="text-primary hover:underline">
+            crea una cuenta
+          </Link>{' '}
+          o{' '}
+          <Link href="/login" className="text-primary hover:underline">
+            inicia sesión
+          </Link>
+          .
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+type ViewState = 'main' | 'tutorial' | 'scenario' | 'quiz';
+
+export default function GamificationPage() {
+  return (
+      <GamificationContent />
   );
 }

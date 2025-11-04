@@ -3,9 +3,9 @@ import './globals.css';
 import { MainLayout } from '@/components/main-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { BottomNav } from '@/components/bottom-nav';
 import { BookOpen, Gamepad2, MessageCircle } from 'lucide-react';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'AsistAI',

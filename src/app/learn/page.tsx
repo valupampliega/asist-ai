@@ -19,6 +19,32 @@ import { learningContent } from '@/lib/data';
 import { useUser } from '@/firebase';
 import { Loader2, Lock } from 'lucide-react';
 
+export default function LearnPage() {
+  const { user, isUserLoading } = useUser();
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto max-w-4xl p-4 md:p-8">
+      <header className="mb-8">
+        <h1 className="font-headline text-2xl font-bold tracking-tight text-center">
+          Aprendizaje
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground text-center">
+          Obtenga las habilidades y el conocimiento para ayudar a salvar la vida de alguien.
+        </p>
+      </header>
+      {user ? <LoggedInContent /> : <LoggedOutContent />}
+    </div>
+  );
+}
+
 function LoggedInContent() {
   return (
     <Card className="shadow-lg">
@@ -98,31 +124,5 @@ function LoggedOutContent() {
         </p>
       </CardContent>
     </Card>
-  );
-}
-
-export default function LearnPage() {
-  const { user, isUserLoading } = useUser();
-
-  if (isUserLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="container mx-auto max-w-4xl p-4 md:p-8">
-      <header className="mb-8">
-        <h1 className="font-headline text-2xl font-bold tracking-tight text-center">
-          Aprendizaje
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground text-center">
-          Obtenga las habilidades y el conocimiento para ayudar a salvar la vida de alguien.
-        </p>
-      </header>
-      {user ? <LoggedInContent /> : <LoggedOutContent />}
-    </div>
   );
 }
