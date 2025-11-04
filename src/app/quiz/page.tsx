@@ -136,7 +136,7 @@ export default function GamificationPage() {
       default:
         return (
           <>
-            <header className="mb-8 text-left">
+            <header className="mb-8 text-center">
               <h1 className="font-headline text-2xl font-bold tracking-tight">
                 Gamificación
               </h1>
