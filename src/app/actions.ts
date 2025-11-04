@@ -19,7 +19,25 @@ export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
 ): Promise<{ success: true; data: EmergencyInstructionOutput } | { success: false; error: string }> {
   try {
-    const output = await getEmergencyInstructions(input);
+    const lowerCasePrompt = input.emergencyDescription.toLowerCase();
+    let relevantContent = '';
+
+    // Attempt to find a relevant topic from the learning content
+    const topic = learningContent.find(c =>
+      c.title.toLowerCase().includes(lowerCasePrompt) ||
+      c.shortDescription.toLowerCase().includes(lowerCasePrompt) ||
+      lowerCasePrompt.includes(c.title.toLowerCase().split(' ')[0])
+    );
+
+    if (topic) {
+      relevantContent = `Título: ${topic.title}. Descripción: ${topic.description}. Pasos: ${topic.steps.map(s => s.text).join('. ')}. Nota: ${topic.note || ''}`;
+    }
+
+    const output = await getEmergencyInstructions({
+      ...input,
+      knowledgeBase: relevantContent, // Pass the validated content to the AI
+    });
+
     return { success: true, data: output };
   } catch (error: any) {
     console.error('Error in getEmergencyInstructionsAction:', error);

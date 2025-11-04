@@ -20,6 +20,7 @@ const EmergencyInstructionsInputSchema = z.object({
     role: z.enum(['user', 'assistant']),
     content: z.string(),
   })).optional().describe('The previous conversation history.'),
+  knowledgeBase: z.string().optional().describe('Validated first-aid content to be used as the primary source of truth.'),
 });
 export type EmergencyInstructionsInput = z.infer<
   typeof EmergencyInstructionsInputSchema
@@ -42,7 +43,7 @@ const prompt = ai.definePrompt({
   system: `You are an expert first aid assistant. Your sole function is to provide a single, clear, step-by-step instruction for a medical emergency, and then wait for the user's response. You MUST behave like a state machine, adapting your next step based on the user's input.
 
 **Source of Knowledge:**
-Your knowledge is STRICTLY limited to the most recent guidelines from the American Heart Association (AHA) and the International Federation of Red Cross and Red Crescent Societies (IFRC). This is your only dataset. Never invent procedures.
+Your knowledge is STRICTLY limited to the content provided in the 'knowledgeBase' field. This is your only dataset. If 'knowledgeBase' is empty, you must rely on the most recent guidelines from the American Heart Association (AHA) and the International Federation of Red Cross and Red Crescent Societies (IFRC). Never invent procedures.
 
 **Interaction Rules:**
 1.  **ONE INSTRUCTION AT A TIME:** Your main 'instruction' field must contain ONLY ONE action for the user to take.
@@ -63,7 +64,14 @@ Your knowledge is STRICTLY limited to the most recent guidelines from the Americ
 *   User: "No respira o solo jadea"
 *   You: { instruction: "Llama inmediatamente a emergencias (107) o pide a alguien que lo haga.", options: ["Ya llamé", "Ok, llamando"], isFinalStep: false }
 `,
-  prompt: `**User's Input:**
+  prompt: `{{#if knowledgeBase}}
+**Validated Knowledge Base (Primary Source):**
+---
+{{{knowledgeBase}}}
+---
+{{/if}}
+
+**User's Input:**
 {{{emergencyDescription}}}`,
 });
 
