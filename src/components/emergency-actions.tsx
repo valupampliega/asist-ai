@@ -85,8 +85,8 @@ export function EmergencyActions() {
             </a>
           </Button>
           <Button 
-            variant="secondary" 
-            className={cn("w-full h-12 text-sm text-primary hover:text-primary")} 
+            variant="outline" 
+            className={cn("w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5")} 
             onClick={handleNotifyContacts}
             disabled={!isLoggedIn || isLoadingProgress}
             title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
@@ -94,7 +94,7 @@ export function EmergencyActions() {
               {isLoadingProgress ? <Loader2 className="mr-2 animate-spin" /> : <MessageSquareWarning className="mr-2" />}
               Notificar a Contactos
           </Button>
-           <Button variant="outline" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
+           <Button variant="accent" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
               <Hospital className="mr-2" /> Buscar Hospitales Cercanos
           </Button>
         </div>
