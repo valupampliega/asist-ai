@@ -1,16 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { QuizInterface } from '@/app/quiz-interface';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { Loader2, Lock } from 'lucide-react';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
+import { InteractiveTutorial } from '@/components/interactive-tutorial';
+import { updateUserProgress } from '@/lib/firestore';
+import type { UserProgress } from '@/lib/types';
+import { doc } from 'firebase/firestore';
 
 function LoggedOutContent() {
   return (
@@ -38,13 +40,34 @@ function LoggedOutContent() {
 
 export default function GamificationPage() {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const [showTutorial, setShowTutorial] = useState(false);
+  
+  const userProgressRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'userProgress', user.uid);
+  }, [firestore, user]);
 
-  if (isUserLoading) {
+  const { data: userProgress, isLoading: isProgressLoading } = useDoc<UserProgress>(userProgressRef);
+
+  const handleStartTutorial = () => setShowTutorial(true);
+  const handleCompleteTutorial = async () => {
+    setShowTutorial(false);
+    if (user && userProgress && !userProgress.tutorialCompleted) {
+      await updateUserProgress(user.uid, { tutorialCompleted: true });
+    }
+  };
+
+  if (isUserLoading || isProgressLoading) {
     return (
       <div className="flex h-full items-center justify-center">
         <Loader2 className="size-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (showTutorial) {
+    return <InteractiveTutorial onComplete={handleCompleteTutorial} />;
   }
 
   return (
@@ -58,7 +81,14 @@ export default function GamificationPage() {
           desafíos.
         </p>
       </header>
-      {user ? <QuizInterface /> : <LoggedOutContent />}
+      {user ? (
+        <QuizInterface 
+          onStartTutorial={handleStartTutorial}
+          userProgress={userProgress}
+        />
+      ) : (
+        <LoggedOutContent />
+      )}
     </div>
   );
 }

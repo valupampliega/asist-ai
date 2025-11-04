@@ -63,6 +63,19 @@ export async function getUserProgress(
 }
 
 /**
+ * Updates a user's progress document with partial data.
+ * @param userId The user's unique ID.
+ * @param data The partial user progress data to update.
+ */
+export async function updateUserProgress(
+  userId: string,
+  data: Partial<UserProgress>
+): Promise<void> {
+  const userDocRef = doc(db, 'userProgress', userId);
+  await updateDoc(userDocRef, data);
+}
+
+/**
  * Updates the user's profile data within the userProgress document.
  * @param userId The user's unique ID.
  * @param profileData The partial profile data to update.

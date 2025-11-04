@@ -11,26 +11,36 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { useUser } from '@/firebase';
 import { games, scenarios, quizTopics } from '@/lib/data';
 import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
 import { AppQuickGuide } from '@/components/app-quick-guide';
+import type { UserProgress } from '@/lib/types';
 
-export function QuizInterface() {
-  const { user } = useUser();
+interface QuizInterfaceProps {
+  onStartTutorial: () => void;
+  userProgress: UserProgress | null;
+}
+
+export function QuizInterface({ onStartTutorial, userProgress }: QuizInterfaceProps) {
+  const tutorialCompleted = userProgress?.tutorialCompleted || false;
 
   // Mocked progress for now
-  const completedScenarios = ['fainting'];
-  const completedGames = ['roulette', 'order-steps'];
-  const quizScores = { cpr: { score: 4, total: 5 } };
+  const completedScenarios = userProgress?.completedScenarioTopics || [];
+  const completedGames = userProgress?.completedGames || [];
+  const quizScores = userProgress?.quizScores || {};
 
   const totalActivities =
-    scenarios.length + games.length + quizTopics.length + 2; // +2 for interactive lessons
+    scenarios.length +
+    games.length +
+    quizTopics.length +
+    1; // +1 for interactive tutorial
+    
   const completedActivities =
     completedScenarios.length +
     completedGames.length +
     Object.keys(quizScores).length +
-    1; // Assuming 1 interactive lesson completed
+    (tutorialCompleted ? 1 : 0);
+    
   const progressPercentage = (completedActivities / totalActivities) * 100;
 
   return (
@@ -67,12 +77,14 @@ export function QuizInterface() {
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <InteractiveLessonCard
-            title="Tutorial Interactivo"
-            description="Aprende a usar el asistente de IA en una simulación de chat."
-            icon={<Star className="text-yellow-500" />}
-            isCompleted={true}
-          />
+          <div onClick={onStartTutorial}>
+            <InteractiveLessonCard
+              title="Tutorial Interactivo"
+              description="Aprende a usar el asistente de IA en una simulación de chat."
+              icon={<Star className="text-yellow-500" />}
+              isCompleted={tutorialCompleted}
+            />
+          </div>
           <AppQuickGuide />
         </div>
       </div>
