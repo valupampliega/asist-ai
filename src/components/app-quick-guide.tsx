@@ -1,3 +1,4 @@
+
 import {
   Dialog,
   DialogContent,
@@ -16,34 +17,34 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Button } from './ui/button';
-
-const sections = [
-  {
-    icon: <MessageCircle className="size-6 text-primary" />,
-    title: 'Asistente de Chat',
-    description: 'Obtén guía paso a paso en una emergencia. Usa texto o voz.',
-  },
-  {
-    icon: <BookOpen className="size-6 text-primary" />,
-    title: 'Aprender',
-    description:
-      'Estudia guías de primeros auxilios con imágenes, disponibles sin conexión.',
-  },
-  {
-    icon: <Gamepad2 className="size-6 text-primary" />,
-    title: 'Gamificación',
-    description:
-      'Pon a prueba tus conocimientos con interactive quizzes y tutoriales.',
-  },
-  {
-    icon: <User className="size-6 text-primary" />,
-    title: 'Perfil',
-    description:
-      'Configura tus preferencias, como el idioma de la aplicación.',
-  },
-];
+import { useTranslation } from '@/context/i18n-context';
 
 export function AppQuickGuide() {
+  const { t } = useTranslation();
+
+  const sections = [
+    {
+      icon: <MessageCircle className="size-6 text-primary" />,
+      title: t('quickGuide.sections.chat.title'),
+      description: t('quickGuide.sections.chat.description'),
+    },
+    {
+      icon: <BookOpen className="size-6 text-primary" />,
+      title: t('quickGuide.sections.learn.title'),
+      description: t('quickGuide.sections.learn.description'),
+    },
+    {
+      icon: <Gamepad2 className="size-6 text-primary" />,
+      title: t('quickGuide.sections.gamification.title'),
+      description: t('quickGuide.sections.gamification.description'),
+    },
+    {
+      icon: <User className="size-6 text-primary" />,
+      title: t('quickGuide.sections.profile.title'),
+      description: t('quickGuide.sections.profile.description'),
+    },
+  ];
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -53,8 +54,8 @@ export function AppQuickGuide() {
                     <HelpCircle className="size-6 text-primary" />
                 </div>
                 <div className="flex-1">
-                    <h4 className="font-bold text-sm">Guía Rápida de la App</h4>
-                    <p className="text-xs text-muted-foreground">Un recorrido visual por las funciones.</p>
+                    <h4 className="font-bold text-sm">{t('gamification.quickGuideTitle')}</h4>
+                    <p className="text-xs text-muted-foreground">{t('gamification.quickGuideDescription')}</p>
                 </div>
                 <ChevronRight className="size-5 text-muted-foreground" />
             </CardContent>
@@ -63,10 +64,10 @@ export function AppQuickGuide() {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center text-2xl font-bold">
-            Guía Rápida de la App
+            {t('quickGuide.title')}
           </DialogTitle>
           <p className="text-center text-sm text-muted-foreground">
-            Un vistazo rápido a las secciones principales de AsistAI.
+            {t('quickGuide.description')}
           </p>
         </DialogHeader>
         <div className="space-y-4 py-4">
@@ -84,7 +85,7 @@ export function AppQuickGuide() {
         </div>
         <DialogClose asChild>
           <Button type="button" variant="secondary" className="w-full">
-            Cerrar
+            {t('quickGuide.close')}
           </Button>
         </DialogClose>
       </DialogContent>

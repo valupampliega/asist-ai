@@ -1,0 +1,211 @@
+
+{
+  "nav": {
+    "learn": "Aprender",
+    "gamification": "Gamificación",
+    "chat": "Chat",
+    "profile": "Perfil",
+    "login": "Iniciar Sesión"
+  },
+  "mainLayout": {
+    "greeting": "Hola"
+  },
+  "home": {
+    "assistantTitle": "Asistente de Emergencia",
+    "assistantDescription": "Describe una situación médica. La IA te guiará paso a paso. Esto no reemplaza el consejo médico profesional.",
+    "howCanIHelp": "¿Cómo puedo ayudarte?",
+    "thinking": "Pensando...",
+    "promptPlaceholder": "Ej: 'Alguien no responde y no respira'",
+    "listening": "Escuchando...",
+    "startOver": "Empezar de Nuevo",
+    "actionsTitle": "Acciones de Emergencia",
+    "actionsDescription": "Acceso rápido a servicios críticos.",
+    "callEmergency": "Llamar a Emergencias",
+    "notifyContacts": "Notificar a Contactos",
+    "findHospitals": "Buscar Hospitales Cercanos",
+    "quickActions": {
+      "choking": "Atragantamiento",
+      "cpr": "RCP",
+      "seizure": "Convulsión",
+      "fainting": "Desmayo"
+    },
+    "prompts": {
+        "choking": "Alguien se está atragantando",
+        "cpr": "Cómo hacer RCP",
+        "seizure": "Alguien está teniendo una convulsión",
+        "fainting": "Alguien se desmayó"
+    }
+  },
+  "learn": {
+    "title": "Aprendizaje",
+    "description": "Obtenga las habilidades y el conocimiento para ayudar a salvar la vida de alguien.",
+    "offlineGuides": "Guías sin Conexión",
+    "offlineGuidesDescription": "Procedimientos esenciales para usar sin conexión a internet.",
+    "lockedContentTitle": "Contenido Bloqueado",
+    "lockedContentDescription": "Para acceder a nuestras guías detalladas de primeros auxilios, por favor <1>crea una cuenta</1> o <3>inicia sesión</3>."
+  },
+  "gamification": {
+    "title": "Gamificación",
+    "description": "¡Aprende jugando! Pon a prueba tus conocimientos con estos quizzes y desafíos.",
+    "backToGamification": "Volver a Gamificación",
+    "progressTitle": "Tu Progreso",
+    "progressDescription": "Completa todas las lecciones y quizzes para convertirte en un experto.",
+    "generalProgress": "Progreso General",
+    "interactiveLessons": "Lecciones Interactivas",
+    "scenarioChallenges": "Desafíos de Escenario",
+    "quizzes": "Quizzes",
+    "tutorialTitle": "Tutorial Interactivo",
+    "tutorialDescription": "Aprende a usar el asistente de IA en una simulación de chat.",
+    "quickGuideTitle": "Guía Rápida de la App",
+    "quickGuideDescription": "Un recorrido visual por las funciones.",
+    "lockedContentTitle": "Contenido Bloqueado",
+    "lockedContentDescription": "Para acceder a nuestras lecciones interactivas y juegos, por favor <1>crea una cuenta</1> o <3>inicia sesión</3>."
+  },
+  "profile": {
+    "title": "Mi Perfil",
+    "settings": "Ajustes",
+    "personalData": "Datos Personales",
+    "fullName": "Nombre y Apellido",
+    "fullNameRequired": "El nombre es requerido",
+    "dni": "DNI",
+    "dateOfBirth": "Fecha de Nacimiento",
+    "contactData": "Datos de Contacto",
+    "address": "Domicilio",
+    "mobilePhone": "Teléfono Celular",
+    "landlinePhone": "Teléfono Fijo",
+    "medicalData": "Datos Médicos",
+    "healthInsurance": "Cobertura Médica",
+    "insuranceMemberId": "Número de Afiliado",
+    "bloodType": "Grupo Sanguíneo",
+    "preExistingCondition": "Condiciones Médicas Preexistentes",
+    "saveProfile": "Guardar Perfil",
+    "saving": "Guardando...",
+    "emergencyContacts": "Contactos de Emergencia",
+    "noContacts": "No has añadido contactos.",
+    "addContactName": "Nombre",
+    "addContactNamePlaceholder": "Ej: Mamá",
+    "addContactNameRequired": "El nombre es requerido",
+    "addContactPhone": "Teléfono",
+    "addContactPhonePlaceholder": "1122334455",
+    "addContactPhoneRequired": "El teléfono es requerido",
+    "addContact": "Añadir contacto",
+    "emergencyHistory": "Historial de Emergencias",
+    "emergencyHistoryDescription": "Aquí se registran los eventos de emergencia activados desde la app.",
+    "noHistory": "No hay eventos de emergencia registrados.",
+    "logout": "Cerrar Sesión",
+    "toast": {
+      "profileSavedTitle": "Perfil guardado",
+      "profileSavedDescription": "Tu información ha sido actualizada correctamente.",
+      "profileSaveErrorTitle": "Error al guardar",
+      "profileSaveErrorDescription": "No se pudo actualizar tu perfil. Inténtalo de nuevo.",
+      "contactAddedTitle": "Contacto añadido",
+      "contactAddedDescription": "{{name}} ha sido añadido a tus contactos de emergencia.",
+      "contactAddErrorTitle": "Error al añadir contacto",
+      "contactAddErrorDescription": "No se pudo añadir el contacto. Inténtalo de nuevo.",
+      "contactRemovedTitle": "Contacto eliminado",
+      "contactRemovedDescription": "{{name}} ha sido eliminado de tus contactos de emergencia.",
+      "contactRemoveErrorTitle": "Error al eliminar contacto",
+      "contactRemoveErrorDescription": "No se pudo eliminar el contacto. Inténtalo de nuevo."
+    }
+  },
+  "login": {
+    "title": "Iniciar Sesión",
+    "description": "Ingresa a tu cuenta para guardar tu progreso.",
+    "signupTitle": "Crear una cuenta",
+    "signupDescription": "Ingresa tus datos para empezar.",
+    "emailLabel": "Correo Electrónico",
+    "emailPlaceholder": "tu@correo.com",
+    "emailInvalid": "Por favor, introduce un correo electrónico válido.",
+    "passwordLabel": "Contraseña",
+    "passwordMinLength": "La contraseña debe tener al menos 6 caracteres.",
+    "submitLogin": "Iniciar Sesión",
+    "submitSignup": "Crear Cuenta",
+    "toggleToSignup": "¿No tienes una cuenta? Regístrate",
+    "toggleToLogin": "¿Ya tienes una cuenta? Inicia sesión",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "toast": {
+      "signupSuccessTitle": "¡Cuenta creada!",
+      "signupSuccessDescription": "Tu cuenta ha sido creada exitosamente. Ya puedes iniciar sesión.",
+      "loginErrorTitle": "Error de inicio de sesión",
+      "signupErrorTitle": "Error de registro",
+      "genericError": "Ha ocurrido un error. Por favor, inténtalo de nuevo.",
+      "emailInUse": "Este correo electrónico ya está en uso. Intenta iniciar sesión.",
+      "wrongPassword": "La contraseña es incorrecta. Por favor, inténtalo de nuevo.",
+      "userNotFound": "No se encontró ninguna cuenta con este correo. ¿Quieres registrarte?",
+      "invalidCredential": "Las credenciales son inválidas. Revisa tu correo y contraseña."
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Ajusta las preferencias de la aplicación.",
+    "language": "Idioma",
+    "save": "Guardar Cambios",
+    "cancel": "Cancelar",
+    "toast": {
+      "savedTitle": "Configuración guardada",
+      "savedDescription": "El idioma se ha establecido a {{lang}}."
+    }
+  },
+  "history": {
+    "title": "Historial de Emergencia",
+    "backToProfile": "Volver a Mi Perfil",
+    "details": "Detalles del chat iniciado el {{date}}.",
+    "errorLoading": "Error al cargar el historial: {{message}}",
+    "notFound": "No se encontró el registro de emergencia.",
+    "back": "Volver"
+  },
+  "quiz": {
+      "start": "Empezar Quiz",
+      "generating": "Generando tu quiz...",
+      "generatingDescription": "La IA está creando preguntas únicas para ti.",
+      "question": "Pregunta {{current}} de {{total}}",
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "submit": "Enviar Respuestas",
+      "results": "Resultados del Quiz",
+      "messageExcellent": "¡Excelente trabajo! Has acertado todas las preguntas.",
+      "messageGood": "¡Muy bien! Tienes un gran conocimiento del tema.",
+      "messageOk": "No está mal, pero hay espacio para mejorar. ¡Sigue practicando!",
+      "messagePoor": "Necesitas repasar un poco. ¡No te rindas, vuelve a intentarlo!",
+      "done": "Hecho",
+      "playAgain": "Jugar de nuevo"
+  },
+  "tutorial": {
+    "title": "Tutorial Interactivo",
+    "description": "Sigue los pasos para aprender a interactuar con el asistente en una emergencia.",
+    "completedTitle": "¡Tutorial Completado!",
+    "completedDescription": "Ya estás listo para usar el asistente por tu cuenta.",
+    "finish": "Finalizar Tutorial"
+  },
+  "scenario": {
+    "step": "Paso {{current}} / {{total}}",
+    "correct": "¡Correcto!",
+    "incorrect": "Incorrecto",
+    "completedTitle": "¡Desafío Completado!",
+    "completedDescription": "Has completado el desafío de \"{{title}}\". ¡Buen trabajo!",
+    "backToGamification": "Volver a Gamificación"
+  },
+  "quickGuide": {
+    "title": "Guía Rápida de la App",
+    "description": "Un vistazo rápido a las secciones principales de AsistAI.",
+    "close": "Cerrar",
+    "sections": {
+      "chat": {
+        "title": "Asistente de Chat",
+        "description": "Obtén guía paso a paso en una emergencia. Usa texto o voz."
+      },
+      "learn": {
+        "title": "Aprender",
+        "description": "Estudia guías de primeros auxilios con imágenes, disponibles sin conexión."
+      },
+      "gamification": {
+        "title": "Gamificación",
+        "description": "Pon a prueba tus conocimientos con interactive quizzes y tutoriales."
+      },
+      "profile": {
+        "title": "Perfil",
+        "description": "Configura tus preferencias, como el idioma de la aplicación."
+      }
+    }
+  }
+}

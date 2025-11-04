@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -18,9 +19,12 @@ import {
 import { learningContent } from '@/lib/data';
 import { useUser } from '@/firebase';
 import { Loader2, Lock } from 'lucide-react';
+import { useTranslation } from '@/context/i18n-context';
+import { Trans } from 'react-i18next/TransWithoutContext'
 
 export default function LearnPage() {
   const { user, isUserLoading } = useUser();
+  const { t } = useTranslation();
 
   if (isUserLoading) {
     return (
@@ -34,10 +38,10 @@ export default function LearnPage() {
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
       <header className="mb-8">
         <h1 className="font-headline text-2xl font-bold tracking-tight text-center">
-          Aprendizaje
+          {t('learn.title')}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground text-center">
-          Obtenga las habilidades y el conocimiento para ayudar a salvar la vida de alguien.
+          {t('learn.description')}
         </p>
       </header>
       {user ? <LoggedInContent /> : <LoggedOutContent />}
@@ -46,12 +50,13 @@ export default function LearnPage() {
 }
 
 function LoggedInContent() {
+  const { t } = useTranslation();
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="text-2xl">Guías sin Conexión</CardTitle>
+        <CardTitle className="text-2xl">{t('learn.offlineGuides')}</CardTitle>
         <CardDescription>
-          Procedimientos esenciales para usar sin conexión a internet.
+          {t('learn.offlineGuidesDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -103,24 +108,27 @@ function LoggedInContent() {
 }
 
 function LoggedOutContent() {
+  const { t } = useTranslation();
   return (
     <Card className="shadow-lg border-destructive/20 bg-destructive/5">
       <CardContent className="p-8 text-center">
         <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
           <Lock className="size-8 text-destructive" />
         </div>
-        <h2 className="text-xl font-bold">Contenido Bloqueado</h2>
+        <h2 className="text-xl font-bold">{t('learn.lockedContentTitle')}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Para acceder a nuestras guías detalladas de primeros auxilios, por
-          favor{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            crea una cuenta
-          </Link>{' '}
-          o{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            inicia sesión
-          </Link>
-          .
+        <Trans i18nKey="learn.lockedContentDescription">
+            Para acceder a nuestras guías detalladas de primeros auxilios, por
+            favor{' '}
+            <Link href="/login" className="text-primary hover:underline">
+              crea una cuenta
+            </Link>{' '}
+            o{' '}
+            <Link href="/login" className="text-primary hover:underline">
+              inicia sesión
+            </Link>
+            .
+        </Trans>
         </p>
       </CardContent>
     </Card>

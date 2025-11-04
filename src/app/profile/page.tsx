@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -45,8 +46,9 @@ import { doc, collection, orderBy, query } from 'firebase/firestore';
 import type { UserProgress } from '@/lib/types';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es, enUS } from 'date-fns/locale';
 import { SettingsDialog } from '@/components/settings-dialog';
+import { useTranslation } from '@/context/i18n-context';
 
 const profileSchema = z.object({
   profile: z.object({
@@ -85,6 +87,7 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const { t, language } = useTranslation();
 
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -167,14 +170,14 @@ export default function ProfilePage() {
     try {
       await updateUserProfile(user.uid, data.profile);
       toast({
-        title: 'Perfil guardado',
-        description: 'Tu información ha sido actualizada correctamente.',
+        title: t('profile.toast.profileSavedTitle'),
+        description: t('profile.toast.profileSavedDescription'),
       });
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Error al guardar',
-        description: 'No se pudo actualizar tu perfil. Inténtalo de nuevo.',
+        title: t('profile.toast.profileSaveErrorTitle'),
+        description: t('profile.toast.profileSaveErrorDescription'),
       });
     } finally {
       setIsSaving(false);
@@ -186,17 +189,16 @@ export default function ProfilePage() {
     const newContact: EmergencyContact = { name: data.name, phone: data.phone };
     try {
       await addEmergencyContact(user.uid, newContact);
-      // append(newContact); // Firestore listener will handle the UI update
       resetNewContact({ name: '', phone: '' });
       toast({
-        title: 'Contacto añadido',
-        description: `${data.name} ha sido añadido a tus contactos de emergencia.`,
+        title: t('profile.toast.contactAddedTitle'),
+        description: t('profile.toast.contactAddedDescription', { name: data.name }),
       });
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Error al añadir contacto',
-        description: 'No se pudo añadir el contacto. Inténtalo de nuevo.',
+        title: t('profile.toast.contactAddErrorTitle'),
+        description: t('profile.toast.contactAddErrorDescription'),
       });
     }
   };
@@ -209,16 +211,15 @@ export default function ProfilePage() {
         user.uid,
         contactToRemove as EmergencyContact
       );
-      // remove(index); // Firestore listener will handle the UI update
       toast({
-        title: 'Contacto eliminado',
-        description: `${contactToRemove.name} ha sido eliminado de tus contactos de emergencia.`,
+        title: t('profile.toast.contactRemovedTitle'),
+        description: t('profile.toast.contactRemovedDescription', { name: contactToRemove.name }),
       });
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Error al eliminar contacto',
-        description: 'No se pudo eliminar el contacto. Inténtalo de nuevo.',
+        title: t('profile.toast.contactRemoveErrorTitle'),
+        description: t('profile.toast.contactRemoveErrorDescription'),
       });
     }
   };
@@ -227,6 +228,9 @@ export default function ProfilePage() {
     userProgress?.profile?.fullName?.split(' ')[0] ||
     user?.displayName?.split(' ')[0] ||
     'Valentina';
+
+  const locale = language === 'es' ? es : enUS;
+  const dateFormat = language === 'es' ? "d 'de' MMMM, yyyy 'a las' HH:mm" : "MMMM d, yyyy 'at' HH:mm";
 
   if (isAuthLoading || isProfileLoading) {
     return (
@@ -241,10 +245,10 @@ export default function ProfilePage() {
     <div className="container mx-auto max-w-2xl p-4 md:p-8 pb-24 md:pb-8">
       <Card className="shadow-lg mb-8">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl">Mi Perfil</CardTitle>
+          <CardTitle className="text-2xl">{t('profile.title')}</CardTitle>
           <Button variant="ghost" size="icon" onClick={() => setIsSettingsOpen(true)}>
             <Settings className="h-5 w-5" />
-            <span className="sr-only">Ajustes</span>
+            <span className="sr-only">{t('profile.settings')}</span>
           </Button>
         </CardHeader>
         <CardContent>
@@ -262,25 +266,25 @@ export default function ProfilePage() {
           <form onSubmit={handleSubmit(handleProfileSave)}>
             <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Datos Personales
+                {t('profile.personalData')}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="fullName">Nombre y Apellido</Label>
+                  <Label htmlFor="fullName">{t('profile.fullName')}</Label>
                   <Input id="fullName" {...register('profile.fullName')} />
                   {errors.profile?.fullName && (
                     <p className="text-destructive text-xs">
-                      {errors.profile.fullName.message}
+                      {t('profile.fullNameRequired')}
                     </p>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="dni">DNI</Label>
+                  <Label htmlFor="dni">{t('profile.dni')}</Label>
                   <Input id="dni" {...register('profile.dni')} />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="dateOfBirth">Fecha de Nacimiento</Label>
+                <Label htmlFor="dateOfBirth">{t('profile.dateOfBirth')}</Label>
                 <div className="relative">
                   <Input
                     id="dateOfBirth"
@@ -293,15 +297,15 @@ export default function ProfilePage() {
 
             <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Datos de Contacto
+                {t('profile.contactData')}
               </h3>
               <div className="space-y-2">
-                <Label htmlFor="address">Domicilio</Label>
+                <Label htmlFor="address">{t('profile.address')}</Label>
                 <Input id="address" {...register('profile.address')} />
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="mobilePhone">Teléfono Celular</Label>
+                  <Label htmlFor="mobilePhone">{t('profile.mobilePhone')}</Label>
                   <Input
                     id="mobilePhone"
                     type="tel"
@@ -309,7 +313,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="landlinePhone">Teléfono Fijo</Label>
+                  <Label htmlFor="landlinePhone">{t('profile.landlinePhone')}</Label>
                   <Input
                     id="landlinePhone"
                     type="tel"
@@ -321,18 +325,18 @@ export default function ProfilePage() {
 
             <div className="space-y-4 mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Datos Médicos
+                {t('profile.medicalData')}
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="healthInsurance">Cobertura Médica</Label>
+                  <Label htmlFor="healthInsurance">{t('profile.healthInsurance')}</Label>
                   <Input
                     id="healthInsurance"
                     {...register('profile.healthInsurance')}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="insuranceMemberId">Número de Afiliado</Label>
+                  <Label htmlFor="insuranceMemberId">{t('profile.insuranceMemberId')}</Label>
                   <Input
                     id="insuranceMemberId"
                     {...register('profile.insuranceMemberId')}
@@ -340,12 +344,12 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bloodType">Grupo Sanguíneo</Label>
+                <Label htmlFor="bloodType">{t('profile.bloodType')}</Label>
                 <Input id="bloodType" {...register('profile.bloodType')} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="preExistingCondition">
-                  Condiciones Médicas Preexistentes
+                  {t('profile.preExistingCondition')}
                 </Label>
                 <Input
                   id="preExistingCondition"
@@ -366,7 +370,7 @@ export default function ProfilePage() {
                 ) : (
                   <Save className="mr-2" />
                 )}
-                {isSaving ? 'Guardando...' : 'Guardar Perfil'}
+                {isSaving ? t('profile.saving') : t('profile.saveProfile')}
               </Button>
             </div>
           </form>
@@ -375,7 +379,7 @@ export default function ProfilePage() {
 
       <Card className="shadow-lg mb-8">
         <CardHeader>
-          <CardTitle className="text-xl">Contactos de Emergencia</CardTitle>
+          <CardTitle className="text-xl">{t('profile.emergencyContacts')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -402,7 +406,7 @@ export default function ProfilePage() {
               ))
             ) : (
               <p className="text-muted-foreground text-sm text-center py-2">
-                No has añadido contactos.
+                {t('profile.noContacts')}
               </p>
             )}
           </div>
@@ -413,34 +417,34 @@ export default function ProfilePage() {
           >
             <div className="space-y-1">
               <Label htmlFor="contactName" className="text-xs">
-                Nombre
+                {t('profile.addContactName')}
               </Label>
               <Input
                 id="contactName"
-                placeholder="Ej: Mamá"
+                placeholder={t('profile.addContactNamePlaceholder')}
                 {...registerNewContact('name')}
                 className="text-sm"
               />
               {newContactErrors.name && (
                 <p className="text-destructive text-xs">
-                  {newContactErrors.name.message}
+                  {t('profile.addContactNameRequired')}
                 </p>
               )}
             </div>
             <div className="space-y-1">
               <Label htmlFor="contactPhone" className="text-xs">
-                Teléfono
+                {t('profile.addContactPhone')}
               </Label>
               <Input
                 id="contactPhone"
                 type="tel"
-                placeholder="1122334455"
+                placeholder={t('profile.addContactPhonePlaceholder')}
                 {...registerNewContact('phone')}
                 className="text-sm"
               />
               {newContactErrors.phone && (
                 <p className="text-destructive text-xs">
-                  {newContactErrors.phone.message}
+                  {t('profile.addContactPhoneRequired')}
                 </p>
               )}
             </div>
@@ -451,7 +455,7 @@ export default function ProfilePage() {
               className="h-10 w-10 text-primary border-primary hover:bg-primary/10"
             >
               <PlusCircle className="h-5 w-5" />
-              <span className="sr-only">Añadir contacto</span>
+              <span className="sr-only">{t('profile.addContact')}</span>
             </Button>
           </form>
         </CardContent>
@@ -461,10 +465,10 @@ export default function ProfilePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <History className="h-6 w-6 text-primary" />
-            Historial de Emergencias
+            {t('profile.emergencyHistory')}
           </CardTitle>
           <p className="text-sm text-muted-foreground pt-1">
-            Aquí se registran los eventos de emergencia activados desde la app.
+            {t('profile.emergencyHistoryDescription')}
           </p>
         </CardHeader>
         <CardContent>
@@ -488,8 +492,8 @@ export default function ProfilePage() {
                       <p className="text-xs text-muted-foreground">
                         {format(
                           log.startedAt.toDate(),
-                          "d 'de' MMMM, yyyy 'a las' HH:mm",
-                          { locale: es }
+                          dateFormat,
+                          { locale }
                         )}
                       </p>
                     </div>
@@ -500,7 +504,7 @@ export default function ProfilePage() {
             </div>
           ) : (
             <p className="text-center text-muted-foreground py-4 text-sm">
-              No hay eventos de emergencia registrados.
+              {t('profile.noHistory')}
             </p>
           )}
         </CardContent>
@@ -514,7 +518,7 @@ export default function ProfilePage() {
           onClick={() => auth.signOut()}
         >
           <LogOut className="mr-2" />
-          Cerrar Sesión
+          {t('profile.logout')}
         </Button>
       </div>
     </div>

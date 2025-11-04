@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,10 +9,12 @@ import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
+import { useTranslation } from '@/context/i18n-context';
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
 
   const userProfileRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -65,17 +68,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               ) : (
                 <div className="flex items-center gap-2">
                   <LogIn />
-                  <span className="text-sm">Iniciar Sesión</span>
+                  <span className="text-sm">{t('nav.login')}</span>
                 </div>
               )}
             </Link>
           </Button>
         </div>
       </header>
-      <main
-        className="flex-1 overflow-y-auto no-scrollbar pb-24"
-        style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top))' }}
-      >
+      <main className="flex-1">
         {children}
       </main>
     </>

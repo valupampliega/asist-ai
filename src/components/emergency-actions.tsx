@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -10,11 +11,13 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import type { UserProgress } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { findNearbyHospitalsAction } from '@/app/actions';
+import { useTranslation } from '@/context/i18n-context';
 
 export function EmergencyActions() {
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
   const isLoggedIn = !!user;
   const [isFindingHospitals, setIsFindingHospitals] = useState(false);
 
@@ -92,15 +95,15 @@ export function EmergencyActions() {
     <Card className="shadow-lg">
       <CardContent className="p-6">
         <h3 className="mb-1 font-headline text-xl font-bold">
-          Acciones de Emergencia
+          {t('home.actionsTitle')}
         </h3>
         <p className="mb-4 text-sm text-muted-foreground">
-          Acceso rápido a servicios críticos.
+          {t('home.actionsDescription')}
         </p>
         <div className="space-y-3">
           <Button className="w-full h-12 text-sm" asChild>
             <a href="tel:107">
-              <Phone className="mr-2" /> Llamar a Emergencias
+              <Phone className="mr-2" /> {t('home.callEmergency')}
             </a>
           </Button>
           <Button
@@ -117,7 +120,7 @@ export function EmergencyActions() {
             ) : (
               <MessageSquareWarning className="mr-2" />
             )}
-            Notificar a Contactos
+            {t('home.notifyContacts')}
           </Button>
           <Button
             variant="outline"
@@ -130,7 +133,7 @@ export function EmergencyActions() {
             ) : (
               <Hospital className="mr-2" />
             )}
-            Buscar Hospitales Cercanos
+            {t('home.findHospitals')}
           </Button>
         </div>
       </CardContent>

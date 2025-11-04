@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -5,10 +6,11 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 import { useUser } from '@/firebase';
 import { usePathname } from 'next/navigation';
+import { useTranslation } from '@/context/i18n-context';
 
 type NavItem = {
   href: string;
-  label: string;
+  labelKey: string;
   icon: ReactNode;
 };
 
@@ -18,6 +20,7 @@ interface BottomNavProps {
 
 export function BottomNav({ items }: BottomNavProps) {
   const { user } = useUser();
+  const { t } = useTranslation();
   const isLoggedIn = !!user;
   const pathname = usePathname();
 
@@ -29,7 +32,6 @@ export function BottomNav({ items }: BottomNavProps) {
           const isCenterButton = item.href === '/';
           
           let href = item.href;
-          // Although profile is not in the bottom nav, this logic is kept for robustness
           if (item.href === '/profile' && !isLoggedIn) {
             href = '/login';
           }
@@ -46,7 +48,7 @@ export function BottomNav({ items }: BottomNavProps) {
                 >
                   <div className="flex items-center justify-center h-8 [&>svg]:size-8">{item.icon}</div>
                   <span className="text-xs font-medium">
-                    {item.label}
+                    {t(item.labelKey)}
                   </span>
                 </Link>
               </div>
@@ -63,7 +65,7 @@ export function BottomNav({ items }: BottomNavProps) {
               )}
             >
               <div className="[&>svg]:size-6">{item.icon}</div>
-              <span className="text-xs">{item.label}</span>
+              <span className="text-xs">{t(item.labelKey)}</span>
             </Link>
           );
         })}

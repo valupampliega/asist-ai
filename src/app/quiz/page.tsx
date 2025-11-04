@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -13,6 +14,8 @@ import { doc, arrayUnion } from 'firebase/firestore';
 import { ScenarioChallenge } from '@/components/scenario-challenge';
 import { QuizCard } from '@/components/quiz-card';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/context/i18n-context';
+import { Trans } from 'react-i18next/TransWithoutContext';
 
 function GamificationContent() {
   const { user, isUserLoading } = useUser();
@@ -20,6 +23,7 @@ function GamificationContent() {
   const [view, setView] = useState<ViewState>('main');
   const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
   const [activeQuizTopic, setActiveQuizTopic] = useState<QuizTopic | null>(null);
+  const { t } = useTranslation();
 
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -119,11 +123,10 @@ function GamificationContent() {
           <>
             <header className="mb-8 text-center">
               <h1 className="font-headline text-2xl font-bold tracking-tight">
-                Gamificación
+                {t('gamification.title')}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                ¡Aprende jugando! Pon a prueba tus conocimientos con estos
-                quizzes y desafíos.
+                {t('gamification.description')}
               </p>
             </header>
             <QuizInterface
@@ -146,7 +149,7 @@ function GamificationContent() {
           className="mb-6"
         >
           <ArrowLeft className="mr-2" />
-          Volver a Gamificación
+          {t('gamification.backToGamification')}
         </Button>
       )}
       {renderContent()}
@@ -155,28 +158,31 @@ function GamificationContent() {
 }
 
 function LoggedOutContent() {
-  return (
-    <Card className="shadow-lg border-destructive/20 bg-destructive/5">
-      <CardContent className="p-8 text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
-          <Lock className="size-8 text-destructive" />
-        </div>
-        <h2 className="text-xl font-bold">Contenido Bloqueado</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Para acceder a nuestras lecciones interactivas y juegos, por favor{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            crea una cuenta
-          </Link>{' '}
-          o{' '}
-          <Link href="/login" className="text-primary hover:underline">
-            inicia sesión
-          </Link>
-          .
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
+    const { t } = useTranslation();
+    return (
+      <Card className="shadow-lg border-destructive/20 bg-destructive/5">
+        <CardContent className="p-8 text-center">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
+            <Lock className="size-8 text-destructive" />
+          </div>
+          <h2 className="text-xl font-bold">{t('gamification.lockedContentTitle')}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            <Trans i18nKey="gamification.lockedContentDescription">
+              Para acceder a nuestras lecciones interactivas y juegos, por favor{' '}
+              <Link href="/login" className="text-primary hover:underline">
+                crea una cuenta
+              </Link>{' '}
+              o{' '}
+              <Link href="/login" className="text-primary hover:underline">
+                inicia sesión
+              </Link>
+              .
+            </Trans>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
 type ViewState = 'main' | 'tutorial' | 'scenario' | 'quiz';
 

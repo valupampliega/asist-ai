@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -13,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from '@/context/i18n-context';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -20,14 +22,15 @@ interface SettingsDialogProps {
 }
 
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
-  const [language, setLanguage] = useState('es');
+  const { language, setLanguage, t } = useTranslation();
+  const [selectedLanguage, setSelectedLanguage] = useState(language);
   const { toast } = useToast();
 
   const handleSave = () => {
-    // Here you would typically save the preference to the user's profile
+    setLanguage(selectedLanguage);
     toast({
-      title: 'Configuración guardada',
-      description: `El idioma se ha establecido a ${language === 'es' ? 'Español' : 'Inglés'}.`,
+      title: t('settings.toast.savedTitle'),
+      description: t('settings.toast.savedDescription', { lang: selectedLanguage === 'es' ? 'Español' : 'English' }),
     });
     onOpenChange(false);
   };
@@ -36,37 +39,37 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-center text-xl">Configuración</DialogTitle>
+          <DialogTitle className="text-center text-xl">{t('settings.title')}</DialogTitle>
           <p className="text-center text-sm text-muted-foreground pt-1">
-            Ajusta las preferencias de la aplicación.
+            {t('settings.description')}
           </p>
         </DialogHeader>
         <div className="grid gap-6 py-4">
           <div className="grid gap-3">
-            <Label>Idioma</Label>
+            <Label>{t('settings.language')}</Label>
             <div className="flex gap-2">
               <Button
-                variant={language === 'es' ? 'default' : 'outline'}
-                onClick={() => setLanguage('es')}
-                className={cn('flex-1', language === 'es' && 'border-primary ring-2 ring-primary')}
+                variant={selectedLanguage === 'es' ? 'default' : 'outline'}
+                onClick={() => setSelectedLanguage('es')}
+                className={cn('flex-1', selectedLanguage === 'es' && 'border-primary ring-2 ring-primary')}
               >
                 Español
               </Button>
               <Button
-                 variant={language === 'en' ? 'default' : 'outline'}
-                 onClick={() => setLanguage('en')}
-                 className={cn('flex-1', language === 'en' && 'border-primary ring-2 ring-primary')}
+                 variant={selectedLanguage === 'en' ? 'default' : 'outline'}
+                 onClick={() => setSelectedLanguage('en')}
+                 className={cn('flex-1', selectedLanguage === 'en' && 'border-primary ring-2 ring-primary')}
               >
-                Inglés
+                English
               </Button>
             </div>
           </div>
         </div>
         <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <Button onClick={handleSave} className="w-full">Guardar Cambios</Button>
+          <Button onClick={handleSave} className="w-full">{t('settings.save')}</Button>
           <DialogClose asChild>
             <Button type="button" variant="ghost" className="w-full">
-              Cancelar
+              {t('settings.cancel')}
             </Button>
           </DialogClose>
         </DialogFooter>

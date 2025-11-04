@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from '@/context/i18n-context';
 
 const authSchema = z.object({
   email: z.string().email('Por favor, introduce un correo electrónico válido.'),
@@ -39,6 +40,8 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const { t } = useTranslation();
+
 
   const { register, handleSubmit, formState: { errors } } = useForm<AuthFormFields>({
     resolver: zodResolver(authSchema),
@@ -51,36 +54,36 @@ export default function LoginPage() {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
         toast({
-          title: '¡Cuenta creada!',
-          description: 'Tu cuenta ha sido creada exitosamente. Ya puedes iniciar sesión.',
+          title: t('login.toast.signupSuccessTitle'),
+          description: t('login.toast.signupSuccessDescription'),
         });
-        setIsSignUp(false); // Switch to login view after successful sign up
+        setIsSignUp(false);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
         router.push('/');
       }
     } catch (error) {
       const authError = error as AuthError;
-      let description = 'Ha ocurrido un error. Por favor, inténtalo de nuevo.';
+      let description = t('login.toast.genericError');
       switch (authError.code) {
         case 'auth/email-already-in-use':
-          description = 'Este correo electrónico ya está en uso. Intenta iniciar sesión.';
+          description = t('login.toast.emailInUse');
           break;
         case 'auth/wrong-password':
-          description = 'La contraseña es incorrecta. Por favor, inténtalo de nuevo.';
+          description = t('login.toast.wrongPassword');
           break;
         case 'auth/user-not-found':
-          description = 'No se encontró ninguna cuenta con este correo. ¿Quieres registrarte?';
+          description = t('login.toast.userNotFound');
           break;
         case 'auth/invalid-credential':
-            description = 'Las credenciales son inválidas. Revisa tu correo y contraseña.';
+            description = t('login.toast.invalidCredential');
             break;
         default:
           description = authError.message;
       }
       toast({
         variant: 'destructive',
-        title: isSignUp ? 'Error de registro' : 'Error de inicio de sesión',
+        title: isSignUp ? t('login.toast.signupErrorTitle') : t('login.toast.loginErrorTitle'),
         description: description,
       });
     } finally {
@@ -92,26 +95,26 @@ export default function LoginPage() {
     <div className="container mx-auto flex h-full items-center justify-center p-4">
       <Card className="w-full max-w-sm shadow-lg">
         <CardHeader>
-          <CardTitle className="text-2xl">{isSignUp ? 'Crear una cuenta' : 'Iniciar Sesión'}</CardTitle>
+          <CardTitle className="text-2xl">{isSignUp ? t('login.signupTitle') : t('login.title')}</CardTitle>
           <CardDescription>
-            {isSignUp ? 'Ingresa tus datos para empezar.' : 'Ingresa a tu cuenta para guardar tu progreso.'}
+            {isSignUp ? t('login.signupDescription') : t('login.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(handleAuth)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Correo Electrónico</Label>
+              <Label htmlFor="email">{t('login.emailLabel')}</Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="tu@correo.com" 
+                placeholder={t('login.emailPlaceholder')} 
                 {...register('email')}
                 className="text-sm"
               />
-              {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+              {errors.email && <p className="text-sm text-destructive">{t('login.emailInvalid')}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Contraseña</Label>
+              <Label htmlFor="password">{t('login.passwordLabel')}</Label>
               <Input 
                 id="password" 
                 type="password" 
@@ -119,7 +122,7 @@ export default function LoginPage() {
                 {...register('password')}
                 className="text-sm"
               />
-              {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+              {errors.password && <p className="text-sm text-destructive">{t('login.passwordMinLength')}</p>}
             </div>
             <Button type="submit" className="w-full h-11 text-sm" disabled={isLoading}>
               {isLoading ? (
@@ -127,7 +130,7 @@ export default function LoginPage() {
               ) : (
                 isSignUp ? null : <LogIn className="mr-2" />
               )}
-              {isSignUp ? 'Crear Cuenta' : 'Iniciar Sesión'}
+              {isSignUp ? t('login.submitSignup') : t('login.submitLogin')}
             </Button>
           </form>
           
@@ -137,13 +140,13 @@ export default function LoginPage() {
               className="text-primary underline underline-offset-4 hover:text-primary/80 focus:outline-none focus:ring-0"
             >
               {isSignUp
-                ? '¿Ya tienes una cuenta? Inicia sesión'
-                : '¿No tienes una cuenta? Regístrate'}
+                ? t('login.toggleToLogin')
+                : t('login.toggleToSignup')}
             </button>
             {!isSignUp && (
               <p className="mt-2">
                 <Link href="#" className="text-muted-foreground underline underline-offset-4 hover:text-primary focus:outline-none focus:ring-0">
-                  ¿Olvidaste tu contraseña?
+                  {t('login.forgotPassword')}
                 </Link>
               </p>
             )}

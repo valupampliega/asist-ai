@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -14,6 +15,7 @@ import { Loader2, ArrowLeft, ArrowRight, Check, Send } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { QuizTopic, QuizQuestion } from '@/lib/types';
+import { useTranslation } from '@/context/i18n-context';
 
 interface QuizCardProps {
   topic: QuizTopic;
@@ -28,6 +30,7 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
   const [score, setScore] = useState(0);
+  const { t } = useTranslation();
 
   const startQuiz = async () => {
     setQuizState('loading');
@@ -90,15 +93,15 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
             </div>
             <CardTitle className="text-2xl">{topic.title}</CardTitle>
             <CardDescription className="mt-2 mb-6">{topic.description}</CardDescription>
-            <Button size="lg" onClick={startQuiz}>Empezar Quiz</Button>
+            <Button size="lg" onClick={startQuiz}>{t('quiz.start')}</Button>
           </div>
         );
       case 'loading':
         return (
           <div className="flex flex-col items-center justify-center text-center">
             <Loader2 className="size-12 animate-spin text-primary mb-4" />
-            <CardTitle>Generando tu quiz...</CardTitle>
-            <CardDescription>La IA está creando preguntas únicas para ti.</CardDescription>
+            <CardTitle>{t('quiz.generating')}</CardTitle>
+            <CardDescription>{t('quiz.generatingDescription')}</CardDescription>
           </div>
         );
       case 'active':
@@ -106,7 +109,7 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
         return (
           <div>
             <div className="mb-4 flex items-center justify-end text-sm text-muted-foreground">
-               <span>Pregunta {currentQuestionIndex + 1} de {questions.length}</span>
+               <span>{t('quiz.question', { current: currentQuestionIndex + 1, total: questions.length })}</span>
             </div>
             <p className="font-bold text-lg mb-6">{question.question}</p>
             <div className="space-y-3">
@@ -127,15 +130,15 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
             </div>
             <div className="mt-8 flex justify-between items-center">
               <Button variant="outline" onClick={handlePrev} disabled={currentQuestionIndex === 0}>
-                <ArrowLeft className="mr-2" /> Anterior
+                <ArrowLeft className="mr-2" /> {t('quiz.previous')}
               </Button>
               {currentQuestionIndex === questions.length - 1 ? (
                 <Button onClick={handleSubmit} disabled={!userAnswers.every(a => a !== null)}>
-                  Enviar Respuestas <Send className="ml-2" />
+                  {t('quiz.submit')} <Send className="ml-2" />
                 </Button>
               ) : (
                 <Button onClick={handleNext}>
-                  Siguiente <ArrowRight className="ml-2" />
+                  {t('quiz.next')} <ArrowRight className="ml-2" />
                 </Button>
               )}
             </div>
@@ -145,28 +148,28 @@ export function QuizCard({ topic, onComplete }: QuizCardProps) {
             let message = '';
             const percentage = (score / questions.length) * 100;
             if (percentage === 100) {
-              message = '¡Excelente trabajo! Has acertado todas las preguntas.';
+              message = t('quiz.messageExcellent');
             } else if (percentage >= 75) {
-              message = '¡Muy bien! Tienes un gran conocimiento del tema.';
+              message = t('quiz.messageGood');
             } else if (percentage >= 50) {
-              message = 'No está mal, pero hay espacio para mejorar. ¡Sigue practicando!';
+              message = t('quiz.messageOk');
             } else {
-              message = 'Necesitas repasar un poco. ¡No te rindas, vuelve a intentarlo!';
+              message = t('quiz.messagePoor');
             }
       
             return (
               <div className="text-center">
-                <h2 className="text-2xl font-bold">Resultados del Quiz</h2>
+                <h2 className="text-2xl font-bold">{t('quiz.results')}</h2>
                 <p className="text-5xl font-bold my-4">
                   {score}/{questions.length}
                 </p>
                 <p className="text-muted-foreground mb-6">{message}</p>
                 <div className="flex flex-col gap-3">
                     <Button size="lg" onClick={() => onComplete(score, questions.length)}>
-                        Hecho
+                        {t('quiz.done')}
                     </Button>
                     <Button size="lg" variant="outline" onClick={resetQuiz}>
-                        Jugar de nuevo
+                        {t('quiz.playAgain')}
                     </Button>
                 </div>
               </div>

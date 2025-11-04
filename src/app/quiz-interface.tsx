@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -16,6 +17,7 @@ import { InteractiveLessonCard } from '@/components/interactive-lesson-card';
 import { AppQuickGuide } from '@/components/app-quick-guide';
 import type { UserProgress, Scenario, QuizTopic } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/context/i18n-context';
 
 interface QuizInterfaceProps {
   onStartTutorial: () => void;
@@ -58,6 +60,7 @@ export function QuizInterface({
   onStartQuiz,
   userProgress,
 }: QuizInterfaceProps) {
+  const { t } = useTranslation();
   const tutorialCompleted = userProgress?.tutorialCompleted || false;
   const completedScenarios = userProgress?.completedScenarioTopics || [];
   const quizScores = userProgress?.quizScores || {};
@@ -80,17 +83,16 @@ export function QuizInterface({
         <CardHeader>
           <div className="flex items-center gap-3">
             <Award className="size-8 text-primary" />
-            <CardTitle className="text-2xl">Tu Progreso</CardTitle>
+            <CardTitle className="text-2xl">{t('gamification.progressTitle')}</CardTitle>
           </div>
           <CardDescription>
-            Completa todas las lecciones y quizzes para convertirte en un
-            experto.
+            {t('gamification.progressDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
             <div className="mb-2 flex justify-between font-medium text-sm">
-              <span>Progreso General</span>
+              <span>{t('gamification.generalProgress')}</span>
               <span>
                 {completedActivities}/{totalActivities}
               </span>
@@ -99,16 +101,16 @@ export function QuizInterface({
           </div>
           <div className="space-y-4 pt-4">
             <ChecklistItem
-              label="Tutorial Interactivo"
+              label={t('gamification.tutorialTitle')}
               isCompleted={tutorialCompleted}
             />
 
-            <h4 className="font-bold text-sm pt-4">Desafíos de Escenario</h4>
+            <h4 className="font-bold text-sm pt-4">{t('gamification.scenarioChallenges')}</h4>
             <div className="pl-4 space-y-4">
               {scenarios.map((scenario) => (
                 <ChecklistItem
                   key={scenario.id}
-                  label={`Desafío: ${scenario.title}`}
+                  label={`${t('gamification.scenarioChallenges')}: ${scenario.title}`}
                   isCompleted={completedScenarios.includes(scenario.id)}
                 />
               ))}
@@ -121,14 +123,14 @@ export function QuizInterface({
         <div className="flex items-center gap-3">
           <School className="size-6 text-primary" />
           <h3 className="font-headline text-xl font-bold">
-            Lecciones Interactivas
+            {t('gamification.interactiveLessons')}
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div onClick={onStartTutorial}>
             <InteractiveLessonCard
-              title="Tutorial Interactivo"
-              description="Aprende a usar el asistente de IA en una simulación de chat."
+              title={t('gamification.tutorialTitle')}
+              description={t('gamification.tutorialDescription')}
               icon={<Award className="text-primary" />}
               isCompleted={tutorialCompleted}
             />
@@ -141,7 +143,7 @@ export function QuizInterface({
         <div className="flex items-center gap-3">
           <Award className="size-6 text-primary" />
           <h3 className="font-headline text-xl font-bold">
-            Quizzes
+            {t('gamification.quizzes')}
           </h3>
         </div>
         <div className="space-y-3">
@@ -167,7 +169,7 @@ export function QuizInterface({
         <div className="flex items-center gap-3">
           <School className="size-6 text-primary" />
           <h3 className="font-headline text-xl font-bold">
-            Desafíos de Escenario
+            {t('gamification.scenarioChallenges')}
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

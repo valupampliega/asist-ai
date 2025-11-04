@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -11,6 +12,7 @@ import {
 import { CheckCircle, XCircle, ArrowRight, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Scenario, ScenarioStep } from '@/lib/types';
+import { useTranslation } from '@/context/i18n-context';
 
 interface ScenarioChallengeProps {
   scenario: Scenario;
@@ -27,6 +29,7 @@ export function ScenarioChallenge({
   const [answerState, setAnswerState] = useState<AnswerState>('unanswered');
   const [feedback, setFeedback] = useState('');
   const [isCompleted, setIsCompleted] = useState(false);
+  const { t } = useTranslation();
 
   const currentStep: ScenarioStep = scenario.steps[currentStepIndex];
 
@@ -91,12 +94,12 @@ export function ScenarioChallenge({
     return (
       <div className="flex flex-col items-center justify-center p-4 text-center">
         <CheckCircle className="size-20 text-green-500 mb-4" />
-        <h2 className="text-2xl font-bold">¡Desafío Completado!</h2>
+        <h2 className="text-2xl font-bold">{t('scenario.completedTitle')}</h2>
         <p className="text-muted-foreground mt-2 mb-6">
-          Has completado el desafío de "{scenario.title}". ¡Buen trabajo!
+          {t('scenario.completedDescription', { title: scenario.title })}
         </p>
         <Button onClick={onComplete}>
-          Volver a Gamificación <ArrowRight className="ml-2" />
+          {t('scenario.backToGamification')} <ArrowRight className="ml-2" />
         </Button>
       </div>
     );
@@ -113,7 +116,7 @@ export function ScenarioChallenge({
             className="object-cover"
           />
           <div className="absolute bottom-0 left-0 bg-black/50 text-white p-2 text-xs rounded-tr-lg">
-            Paso {currentStepIndex + 1} / {scenario.steps.length}
+            {t('scenario.step', { current: currentStepIndex + 1, total: scenario.steps.length })}
           </div>
         </div>
         <CardContent className="p-6">
@@ -139,7 +142,7 @@ export function ScenarioChallenge({
                 : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200'
             )}
           >
-            <p className="font-bold mb-1">{answerState === 'correct' ? '¡Correcto!' : 'Incorrecto'}</p>
+            <p className="font-bold mb-1">{answerState === 'correct' ? t('scenario.correct') : t('scenario.incorrect')}</p>
             <p>{feedback}</p>
             {answerState === 'correct' && (
               <Button
@@ -147,7 +150,7 @@ export function ScenarioChallenge({
                 onClick={handleNextStep}
                 className="mt-3 w-full"
               >
-                {currentStepIndex === scenario.steps.length - 1 ? 'Finalizar Desafío' : 'Siguiente Paso'}
+                {currentStepIndex === scenario.steps.length - 1 ? t('tutorial.finish') : t('quiz.next')}
                 <ArrowRight className="ml-2" />
               </Button>
             )}

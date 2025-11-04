@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { tutorialSteps } from '@/lib/tutorial';
 import type { Message } from '@/lib/types';
 import { ArrowRight, CheckCircle, UserRound, Check } from 'lucide-react';
+import { useTranslation } from '@/context/i18n-context';
 
 interface InteractiveTutorialProps {
   onComplete: () => void;
@@ -52,6 +54,7 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   const [isCompleted, setIsCompleted] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     // Start the tutorial
@@ -99,10 +102,10 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
   return (
     <div className="flex h-full flex-col max-w-4xl mx-auto">
         <h1 className="font-headline text-2xl font-bold tracking-tight text-center mb-2">
-            Tutorial Interactivo
+            {t('tutorial.title')}
         </h1>
         <p className="text-sm text-muted-foreground text-center mb-8">
-            Sigue los pasos para aprender a interactuar con el asistente en una emergencia.
+            {t('tutorial.description')}
         </p>
       
         <div ref={chatContainerRef} className="flex-1 space-y-4 overflow-y-auto no-scrollbar pb-4 pr-2">
@@ -151,10 +154,10 @@ export function InteractiveTutorial({ onComplete }: InteractiveTutorialProps) {
              className="text-center p-4 bg-green-100 dark:bg-green-900/50 rounded-lg"
            >
              <CheckCircle className="mx-auto size-12 text-green-600 mb-2" />
-             <h3 className="text-lg font-bold text-green-800 dark:text-green-300">¡Tutorial Completado!</h3>
-             <p className="text-sm text-green-700 dark:text-green-400 mb-4">Ya estás listo para usar el asistente por tu cuenta.</p>
+             <h3 className="text-lg font-bold text-green-800 dark:text-green-300">{t('tutorial.completedTitle')}</h3>
+             <p className="text-sm text-green-700 dark:text-green-400 mb-4">{t('tutorial.completedDescription')}</p>
              <Button onClick={onComplete}>
-               Finalizar Tutorial <Check className="ml-2" />
+               {t('tutorial.finish')} <Check className="ml-2" />
              </Button>
            </motion.div>
         ) : (

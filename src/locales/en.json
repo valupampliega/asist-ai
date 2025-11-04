@@ -1,0 +1,211 @@
+
+{
+  "nav": {
+    "learn": "Learn",
+    "gamification": "Gamification",
+    "chat": "Chat",
+    "profile": "Profile",
+    "login": "Log In"
+  },
+  "mainLayout": {
+    "greeting": "Hello"
+  },
+  "home": {
+    "assistantTitle": "Emergency Assistant",
+    "assistantDescription": "Describe a medical situation. The AI will guide you step-by-step. This does not replace professional medical advice.",
+    "howCanIHelp": "How can I help you?",
+    "thinking": "Thinking...",
+    "promptPlaceholder": "e.g., 'Someone is unresponsive and not breathing'",
+    "listening": "Listening...",
+    "startOver": "Start Over",
+    "actionsTitle": "Emergency Actions",
+    "actionsDescription": "Quick access to critical services.",
+    "callEmergency": "Call Emergency Services",
+    "notifyContacts": "Notify Contacts",
+    "findHospitals": "Find Nearby Hospitals",
+    "quickActions": {
+      "choking": "Choking",
+      "cpr": "CPR",
+      "seizure": "Seizure",
+      "fainting": "Fainting"
+    },
+    "prompts": {
+        "choking": "Someone is choking",
+        "cpr": "How to do CPR",
+        "seizure": "Someone is having a seizure",
+        "fainting": "Someone fainted"
+    }
+  },
+  "learn": {
+    "title": "Learn",
+    "description": "Get the skills and knowledge to help save someone's life.",
+    "offlineGuides": "Offline Guides",
+    "offlineGuidesDescription": "Essential procedures for offline use.",
+    "lockedContentTitle": "Content Locked",
+    "lockedContentDescription": "To access our detailed first aid guides, please <1>create an account</1> or <3>log in</3>."
+  },
+  "gamification": {
+    "title": "Gamification",
+    "description": "Learn by playing! Test your knowledge with these quizzes and challenges.",
+    "backToGamification": "Back to Gamification",
+    "progressTitle": "Your Progress",
+    "progressDescription": "Complete all lessons and quizzes to become an expert.",
+    "generalProgress": "General Progress",
+    "interactiveLessons": "Interactive Lessons",
+    "scenarioChallenges": "Scenario Challenges",
+    "quizzes": "Quizzes",
+    "tutorialTitle": "Interactive Tutorial",
+    "tutorialDescription": "Learn to use the AI assistant in a simulated chat.",
+    "quickGuideTitle": "App Quick Guide",
+    "quickGuideDescription": "A visual tour of the features.",
+    "lockedContentTitle": "Content Locked",
+    "lockedContentDescription": "To access our interactive lessons and games, please <1>create an account</1> or <3>log in</3>."
+  },
+  "profile": {
+    "title": "My Profile",
+    "settings": "Settings",
+    "personalData": "Personal Data",
+    "fullName": "Full Name",
+    "fullNameRequired": "Full name is required",
+    "dni": "ID",
+    "dateOfBirth": "Date of Birth",
+    "contactData": "Contact Data",
+    "address": "Address",
+    "mobilePhone": "Mobile Phone",
+    "landlinePhone": "Landline Phone",
+    "medicalData": "Medical Data",
+    "healthInsurance": "Health Insurance",
+    "insuranceMemberId": "Member ID",
+    "bloodType": "Blood Type",
+    "preExistingCondition": "Pre-existing Medical Conditions",
+    "saveProfile": "Save Profile",
+    "saving": "Saving...",
+    "emergencyContacts": "Emergency Contacts",
+    "noContacts": "You haven't added any contacts.",
+    "addContactName": "Name",
+    "addContactNamePlaceholder": "e.g., Mom",
+    "addContactNameRequired": "Name is required",
+    "addContactPhone": "Phone",
+    "addContactPhonePlaceholder": "5551234567",
+    "addContactPhoneRequired": "Phone is required",
+    "addContact": "Add contact",
+    "emergencyHistory": "Emergency History",
+    "emergencyHistoryDescription": "Emergency events triggered from the app are logged here.",
+    "noHistory": "No emergency events recorded.",
+    "logout": "Log Out",
+    "toast": {
+      "profileSavedTitle": "Profile saved",
+      "profileSavedDescription": "Your information has been updated successfully.",
+      "profileSaveErrorTitle": "Error saving",
+      "profileSaveErrorDescription": "Could not update your profile. Please try again.",
+      "contactAddedTitle": "Contact added",
+      "contactAddedDescription": "{{name}} has been added to your emergency contacts.",
+      "contactAddErrorTitle": "Error adding contact",
+      "contactAddErrorDescription": "Could not add the contact. Please try again.",
+      "contactRemovedTitle": "Contact removed",
+      "contactRemovedDescription": "{{name}} has been removed from your emergency contacts.",
+      "contactRemoveErrorTitle": "Error removing contact",
+      "contactRemoveErrorDescription": "Could not remove the contact. Please try again."
+    }
+  },
+  "login": {
+    "title": "Log In",
+    "description": "Log in to your account to save your progress.",
+    "signupTitle": "Create an account",
+    "signupDescription": "Enter your details to get started.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@email.com",
+    "emailInvalid": "Please enter a valid email.",
+    "passwordLabel": "Password",
+    "passwordMinLength": "Password must be at least 6 characters.",
+    "submitLogin": "Log In",
+    "submitSignup": "Create Account",
+    "toggleToSignup": "Don't have an account? Sign up",
+    "toggleToLogin": "Already have an account? Log in",
+    "forgotPassword": "Forgot your password?",
+    "toast": {
+      "signupSuccessTitle": "Account created!",
+      "signupSuccessDescription": "Your account has been successfully created. You can now log in.",
+      "loginErrorTitle": "Login Error",
+      "signupErrorTitle": "Sign-up Error",
+      "genericError": "An error occurred. Please try again.",
+      "emailInUse": "This email is already in use. Try logging in.",
+      "wrongPassword": "The password is incorrect. Please try again.",
+      "userNotFound": "No account found with this email. Do you want to sign up?",
+      "invalidCredential": "Invalid credentials. Please check your email and password."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Adjust your application preferences.",
+    "language": "Language",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "toast": {
+      "savedTitle": "Settings saved",
+      "savedDescription": "Language has been set to {{lang}}."
+    }
+  },
+  "history": {
+    "title": "Emergency History",
+    "backToProfile": "Back to My Profile",
+    "details": "Details of the chat started on {{date}}.",
+    "errorLoading": "Error loading history: {{message}}",
+    "notFound": "Emergency log not found.",
+    "back": "Back"
+  },
+  "quiz": {
+    "start": "Start Quiz",
+    "generating": "Generating your quiz...",
+    "generatingDescription": "The AI is creating unique questions for you.",
+    "question": "Question {{current}} of {{total}}",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit Answers",
+    "results": "Quiz Results",
+    "messageExcellent": "Excellent work! You got all the questions right.",
+    "messageGood": "Great job! You have a strong knowledge of the topic.",
+    "messageOk": "Not bad, but there's room for improvement. Keep practicing!",
+    "messagePoor": "You need to review a bit. Don't give up, try again!",
+    "done": "Done",
+    "playAgain": "Play Again"
+  },
+  "tutorial": {
+    "title": "Interactive Tutorial",
+    "description": "Follow the steps to learn how to interact with the assistant in an emergency.",
+    "completedTitle": "Tutorial Completed!",
+    "completedDescription": "You are now ready to use the assistant on your own.",
+    "finish": "Finish Tutorial"
+  },
+  "scenario": {
+    "step": "Step {{current}} / {{total}}",
+    "correct": "Correct!",
+    "incorrect": "Incorrect",
+    "completedTitle": "Challenge Completed!",
+    "completedDescription": "You have completed the \"{{title}}\" challenge. Good job!",
+    "backToGamification": "Back to Gamification"
+  },
+  "quickGuide": {
+    "title": "App Quick Guide",
+    "description": "A quick look at the main sections of AsistAI.",
+    "close": "Close",
+    "sections": {
+      "chat": {
+        "title": "Chat Assistant",
+        "description": "Get step-by-step guidance in an emergency. Use text or voice."
+      },
+      "learn": {
+        "title": "Learn",
+        "description": "Study first aid guides with images, available offline."
+      },
+      "gamification": {
+        "title": "Gamification",
+        "description": "Test your knowledge with interactive quizzes and tutorials."
+      },
+      "profile": {
+        "title": "Profile",
+        "description": "Configure your preferences, like the app language."
+      }
+    }
+  }
+}

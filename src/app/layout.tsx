@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { MainLayout } from '@/components/main-layout';
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { BottomNav } from '@/components/bottom-nav';
 import { BookOpen, Gamepad2, MessageCircle } from 'lucide-react';
 import { FirebaseClientProvider } from '@/firebase';
+import { I18nProvider } from '@/context/i18n-context';
 
 export const metadata: Metadata = {
   title: 'AsistAI',
@@ -23,13 +25,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const navItems = [
-    { href: '/learn', label: 'Aprender', icon: <BookOpen /> },
-    { href: '/quiz', label: 'Gamificación', icon: <Gamepad2 /> },
+    { href: '/learn', labelKey: 'nav.learn', icon: <BookOpen /> },
+    { href: '/quiz', labelKey: 'nav.gamification', icon: <Gamepad2 /> },
   ];
 
   const centerNavItem = {
     href: '/',
-    label: 'Chat',
+    labelKey: 'nav.chat',
     icon: <MessageCircle />,
   };
 
@@ -56,12 +58,18 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <FirebaseClientProvider>
-          <div className="relative flex min-h-dvh flex-col bg-background">
-            <MainLayout>{children}</MainLayout>
-            <BottomNav items={bottomNavItems} />
-          </div>
-        </FirebaseClientProvider>
+        <I18nProvider>
+          <FirebaseClientProvider>
+            <div className="relative flex min-h-dvh flex-col bg-background">
+                <MainLayout>
+                  <div className="flex-1 overflow-y-auto no-scrollbar pb-24 pt-20">
+                    {children}
+                  </div>
+                </MainLayout>
+              <BottomNav items={bottomNavItems} />
+            </div>
+          </FirebaseClientProvider>
+        </I18nProvider>
         <Toaster />
       </body>
     </html>

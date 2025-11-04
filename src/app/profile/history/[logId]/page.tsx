@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -9,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { EmergencyChatLog } from '@/lib/types';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es, enUS } from 'date-fns/locale';
+import { useTranslation } from '@/context/i18n-context';
 
 const AssistantIcon = () => (
   <svg
@@ -46,6 +48,7 @@ const AssistantIcon = () => (
 export default function HistoryDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { t, language } = useTranslation();
   const logId = params.logId as string;
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
@@ -78,9 +81,9 @@ export default function HistoryDetailPage() {
   if (error) {
     return (
       <div className="container mx-auto p-4 text-center text-destructive">
-        <p>Error al cargar el historial: {error.message}</p>
+        <p>{t('history.errorLoading', { message: error.message })}</p>
         <Button onClick={() => router.back()} className="mt-4">
-          Volver
+          {t('history.back')}
         </Button>
       </div>
     );
@@ -89,13 +92,16 @@ export default function HistoryDetailPage() {
   if (!logData) {
     return (
       <div className="container mx-auto p-4 text-center">
-        <p>No se encontró el registro de emergencia.</p>
+        <p>{t('history.notFound')}</p>
         <Button onClick={() => router.back()} className="mt-4">
-          Volver
+          {t('history.back')}
         </Button>
       </div>
     );
   }
+
+  const dateFormat = language === 'es' ? "d 'de' MMMM, yyyy 'a las' HH:mm" : "MMMM d, yyyy 'at' HH:mm";
+  const locale = language === 'es' ? es : enUS;
 
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
@@ -105,20 +111,14 @@ export default function HistoryDetailPage() {
         className="mb-6"
       >
         <ArrowLeft className="mr-2" />
-        Volver a Mi Perfil
+        {t('history.backToProfile')}
       </Button>
       <header className="mb-8">
         <h1 className="font-headline text-2xl font-bold tracking-tight">
-          Historial de Emergencia
+          {t('history.title')}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Detalles del chat iniciado el{' '}
-          {format(
-            logData.startedAt.toDate(),
-            "d 'de' MMMM, yyyy 'a las' HH:mm",
-            { locale: es }
-          )}
-          .
+          {t('history.details', { date: format(logData.startedAt.toDate(), dateFormat, { locale })})}
         </p>
       </header>
 

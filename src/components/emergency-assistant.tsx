@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
@@ -37,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Message, AssistantStep } from '@/lib/types';
 import { useUser } from '@/firebase';
+import { useTranslation } from '@/context/i18n-context';
 
 const formSchema = z.object({
   prompt: z.string().min(1, 'Por favor describe tu emergencia.'),
@@ -44,17 +46,17 @@ const formSchema = z.object({
 
 const quickActions = [
   {
-    label: 'Atragantamiento',
+    labelKey: 'home.quickActions.choking',
+    promptKey: 'home.prompts.choking',
     icon: <ShieldAlert />,
-    prompt: 'Alguien se está atragantando',
   },
-  { label: 'RCP', icon: <HeartPulse />, prompt: 'Cómo hacer RCP' },
+  { labelKey: 'home.quickActions.cpr', promptKey: 'home.prompts.cpr', icon: <HeartPulse /> },
   {
-    label: 'Convulsión',
+    labelKey: 'home.quickActions.seizure',
+    promptKey: 'home.prompts.seizure',
     icon: <Zap />,
-    prompt: 'Alguien está teniendo una convulsión',
   },
-  { label: 'Desmayo', icon: <UserRound />, prompt: 'Alguien se desmayó' },
+  { labelKey: 'home.quickActions.fainting', promptKey: 'home.prompts.fainting', icon: <UserRound /> },
 ];
 
 interface EmergencyAssistantProps {
@@ -107,6 +109,7 @@ export function EmergencyAssistant({
   setMessages,
 }: EmergencyAssistantProps) {
   const { user } = useUser();
+  const { t } = useTranslation();
   const [isPending, startTransition] = useTransition();
   const [audioState, setAudioState] = useState<AudioState>({});
   const [isListening, setIsListening] = useState(false);
@@ -208,8 +211,8 @@ export function EmergencyAssistant({
     });
   };
 
-  const handleQuickAction = (prompt: string) => {
-    processNewMessage(prompt, true);
+  const handleQuickAction = (promptKey: string) => {
+    processNewMessage(t(promptKey), true);
   };
 
   const handleOptionClick = (option: string) => {
@@ -356,11 +359,11 @@ export function EmergencyAssistant({
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-bold flex items-center gap-2">
                         <AssistantIcon />
-                        Asistente de Emergencia
+                        {t('home.assistantTitle')}
                     </CardTitle>
                     <Button variant="ghost" size="icon" onClick={resetChat}>
                         <RotateCcw className="h-4 w-4" />
-                        <span className="sr-only">Empezar de Nuevo</span>
+                        <span className="sr-only">{t('home.startOver')}</span>
                     </Button>
                 </div>
             </CardHeader>
@@ -435,7 +438,7 @@ export function EmergencyAssistant({
                                         <AssistantIcon />
                                         <Loader className="size-4 animate-spin" />
                                         <span className="text-sm text-muted-foreground">
-                                            Pensando...
+                                            {t('home.thinking')}
                                         </span>
                                     </div>
                                 </CardContent>
@@ -481,8 +484,8 @@ export function EmergencyAssistant({
                                                 <Textarea
                                                     placeholder={
                                                         isListening
-                                                            ? 'Escuchando...'
-                                                            : "Ej: 'Alguien no responde y no respira'"
+                                                            ? t('home.listening')
+                                                            : t('home.promptPlaceholder')
                                                     }
                                                     className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
                                                     {...field}
@@ -531,29 +534,28 @@ export function EmergencyAssistant({
                     <div className="mb-4 flex items-center justify-center gap-3">
                         <AssistantIcon />
                         <h2 className="font-headline text-2xl font-bold">
-                            Asistente de Emergencia
+                            {t('home.assistantTitle')}
                         </h2>
                     </div>
                     <p className="mb-6 text-sm text-muted-foreground">
-                        Describe una situación médica. La IA te guiará paso a paso.
-                        Esto no reemplaza el consejo médico profesional.
+                        {t('home.assistantDescription')}
                     </p>
                     <p className="mb-4 font-medium text-muted-foreground text-sm">
-                        ¿Cómo puedo ayudarte?
+                        {t('home.howCanIHelp')}
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                         {quickActions.map((action) => (
                             <Button
-                                key={action.label}
+                                key={action.labelKey}
                                 variant="outline"
                                 className="h-auto items-center justify-start gap-2 p-3 text-sm"
-                                onClick={() => handleQuickAction(action.prompt)}
+                                onClick={() => handleQuickAction(action.promptKey)}
                                 disabled={isPending}
                             >
                                 {React.cloneElement(action.icon, {
                                     className: 'size-5 text-primary flex-shrink-0',
                                 })}
-                                <span className="truncate">{action.label}</span>
+                                <span className="truncate">{t(action.labelKey)}</span>
                             </Button>
                         ))}
                     </div>
@@ -571,8 +573,8 @@ export function EmergencyAssistant({
                                                 <Textarea
                                                     placeholder={
                                                         isListening
-                                                            ? 'Escuchando...'
-                                                            : "Ej: 'Alguien no responde y no respira'"
+                                                            ? t('home.listening')
+                                                            : t('home.promptPlaceholder')
                                                     }
                                                     className="flex-grow resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent max-h-[96px] p-0 text-base"
                                                     {...field}
