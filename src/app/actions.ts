@@ -18,7 +18,9 @@ import { classifyEmergency } from '@/ai/flows/classify-emergency';
 
 export async function getEmergencyInstructionsAction(
   input: Omit<EmergencyInstructionsInput, 'topicId'>
-): Promise<{ success: true; data: EmergencyInstructionOutput } | { success: false; error: string }> {
+): Promise<
+  { success: true; data: EmergencyInstructionOutput } | { success: false; error: string }
+> {
   try {
     // Step 1: Classify the emergency to get a topicId
     const classificationResult = await classifyEmergency({
@@ -43,6 +45,7 @@ export async function getEmergencyInstructionsAction(
     };
   }
 }
+
 
 export async function generateQuizQuestionsAction(
   input: GenerateQuizQuestionsInput

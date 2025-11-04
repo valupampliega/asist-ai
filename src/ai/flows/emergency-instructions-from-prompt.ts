@@ -84,10 +84,8 @@ ${input.knowledgeBase}
 ---
 
 **Conversation History & Latest Input:**
-{{#each history}}
-- {{role}}: {{content}}
-{{/each}}
-- user: {{emergencyDescription}}
+${(input.history ?? []).map(m => `- ${m.role}: ${m.content}`).join('\n')}
+- user: ${input.emergencyDescription}
 
 Based on the latest user input and the full conversation history, provide the very next single instruction and the corresponding options.
 `;
