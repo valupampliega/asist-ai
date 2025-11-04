@@ -33,11 +33,11 @@ export const learningContent = [
       },
       {
         text: '5. Inicie las compresiones torácicas. Arrodíllese al costado de la persona. Coloque la base de una mano en el centro del pecho, sobre la mitad inferior del esternón. Ponga la otra mano encima y entrelace los dedos.',
-        image: '/cpr_step1.png',
+        image: 'https://picsum.photos/seed/cpr1/800/600',
       },
       {
         text: '6. Comprima fuerte y rápido. Con los brazos rectos y los hombros directamente sobre las manos, presione el pecho hacia abajo al menos 5 cm (pero no más de 6 cm). El ritmo debe ser de 100 a 120 compresiones por minuto (al ritmo de la canción "Stayin\' Alive").',
-        image: '/cpr_step2.png',
+        image: 'https://picsum.photos/seed/cpr2/800/600',
       },
       {
         text: '7. Deje que el pecho se eleve por completo entre compresiones. No se apoye sobre el pecho.',
@@ -64,11 +64,11 @@ export const learningContent = [
       },
       {
         text: '4. Dé 5 golpes en la espalda. Inclínese a la persona hacia adelante y dé 5 golpes firmes entre los omóplatos con la base de su mano.',
-        image: '/choking_step1.png',
+        image: 'https://picsum.photos/seed/choking1/800/600',
       },
       {
         text: '5. Realice 5 compresiones abdominales (Maniobra de Heimlich). Párese detrás de la persona. Haga un puño y colóquelo justo por encima del ombligo. Agarre el puño con la otra mano y presione bruscamente hacia adentro y hacia arriba.',
-        image: '/choking_step2.png',
+        image: 'https://picsum.photos/seed/choking2/800/600',
       },
       {
         text: '6. Alterne 5 golpes en la espalda y 5 compresiones abdominales hasta que el objeto sea expulsado o la persona quede inconsciente.',
@@ -92,11 +92,11 @@ export const learningContent = [
       },
       {
         text: '3. Cuide su cabeza. Coloque algo suave y plano, como una chaqueta doblada, debajo de su cabeza.',
-        image: '/seizure_step2.png',
+        image: 'https://picsum.photos/seed/seizure2/800/600',
       },
       {
         text: '4. Colóquela de costado. Gírela suavemente hacia un lado (posición de recuperación). Esto ayuda a que respire mejor y evita que se ahogue con la saliva.',
-        image: '/seizure_step1.png',
+        image: 'https://picsum.photos/seed/seizure1/800/600',
       },
       {
         text: '5. No la sujete ni ponga nada en su boca. Contrario a la creencia popular, no se puede tragar la lengua. Poner objetos en la boca puede causar lesiones.',
@@ -125,11 +125,11 @@ export const learningContent = [
       },
       {
         text: '2. Si la persona ya se ha desmayado, colóquela boca arriba con cuidado. Verifique que esté respirando.',
-        image: '/fainting_step1.png',
+        image: 'https://picsum.photos/seed/fainting1/800/600',
       },
       {
         text: '3. Si respira, eleve sus piernas por encima del nivel del corazón (unos 30 cm) para mejorar el flujo sanguíneo al cerebro. No lo haga si sospecha una lesión.',
-        image: '/fainting_step2.png',
+        image: 'https://picsum.photos/seed/fainting2/800/600',
       },
       { text: '4. Afloje cualquier ropa apretada (cinturones, corbatas, cuellos). Asegúrese de que haya aire fresco.' },
       {
@@ -154,7 +154,7 @@ export const scenarios: Scenario[] = [
       icon: React.createElement(UserRound),
       steps: [
         {
-          image: '/fainting_step1.png',
+          image: 'https://picsum.photos/seed/fainting1/800/600',
           question: 'Ves a alguien desplomarse. Caes al suelo pero parece que respira. ¿Qué haces primero?',
           options: [
             { text: 'Elevar sus piernas.', isCorrect: true, feedback: '¡Correcto! Elevar las piernas ayuda a que la sangre fluya de vuelta al cerebro.' },
@@ -163,7 +163,7 @@ export const scenarios: Scenario[] = [
           ],
         },
         {
-          image: '/fainting_step2.png',
+          image: 'https://picsum.photos/seed/fainting2/800/600',
           question: 'La persona recupera la consciencia después de un minuto. ¿Qué haces ahora?',
           options: [
             { text: 'Ayudarla a levantarse de inmediato.', isCorrect: false, feedback: 'Incorrecto. Levantarla muy rápido podría hacer que se desmaye de nuevo.' },
@@ -180,7 +180,7 @@ export const scenarios: Scenario[] = [
         icon: React.createElement(ShieldAlert),
         steps: [
           {
-            image: '/choking_step1.png',
+            image: 'https://picsum.photos/seed/choking1/800/600',
             question: 'Una persona en tu mesa se agarra la garganta, no puede toser ni hablar. ¿Qué haces?',
             options: [
               { text: 'Le das agua para que beba.', isCorrect: false, feedback: 'Incorrecto. Darle líquidos puede empeorar la obstrucción.' },
@@ -189,7 +189,7 @@ export const scenarios: Scenario[] = [
             ],
           },
           {
-            image: '/choking_step2.png',
+            image: 'https://picsum.photos/seed/choking2/800/600',
             question: 'Los golpes en la espalda no funcionan. La persona sigue sin poder respirar. ¿Cuál es el siguiente paso?',
             options: [
               { text: 'Intentar sacar el objeto con tus dedos.', isCorrect: false, feedback: 'Incorrecto. Podrías empujar el objeto más adentro. Solo hazlo si puedes ver el objeto claramente.' },
@@ -206,7 +206,7 @@ export const scenarios: Scenario[] = [
         icon: React.createElement(Zap),
         steps: [
             {
-                image: '/seizure_step1.png',
+                image: 'https://picsum.photos/seed/seizure1/800/600',
                 question: 'Alguien cae al suelo y comienza a tener espasmos violentos. ¿Qué es lo más importante que debes hacer?',
                 options: [
                     { text: 'Sujetar a la persona para detener los movimientos.', isCorrect: false, feedback: 'Incorrecto. Nunca sujetes a alguien durante una convulsión, podrías lastimarla.' },
@@ -215,7 +215,7 @@ export const scenarios: Scenario[] = [
                 ],
             },
             {
-                image: '/seizure_step2.png',
+                image: 'https://picsum.photos/seed/seizure2/800/600',
                 question: 'La convulsión dura 4 minutos y luego se detiene. La persona está confundida. ¿Qué haces ahora?',
                 options: [
                     { text: 'Girar a la persona suavemente hacia un lado.', isCorrect: true, feedback: '¡Correcto! Esto ayuda a mantener sus vías respiratorias despejadas mientras se recupera.' },
@@ -232,7 +232,7 @@ export const scenarios: Scenario[] = [
         icon: React.createElement(HeartPulse),
         steps: [
             {
-                image: '/cpr_step1.png',
+                image: 'https://picsum.photos/seed/cpr1/800/600',
                 question: 'Encuentras a una persona inconsciente que no respira. Ya has llamado a emergencias. ¿Dónde colocas tus manos para iniciar las compresiones?',
                 options: [
                     { text: 'En la parte superior del abdomen.', isCorrect: false, feedback: 'Incorrecto. Las compresiones deben hacerse sobre el pecho para ser efectivas.' },
@@ -241,7 +241,7 @@ export const scenarios: Scenario[] = [
                 ],
             },
             {
-                image: '/cpr_step2.png',
+                image: 'https://picsum.photos/seed/cpr2/800/600',
                 question: 'Estás haciendo compresiones. ¿A qué ritmo y profundidad debes hacerlo?',
                 options: [
                     { text: 'Tan rápido y fuerte como puedas.', isCorrect: false, feedback: 'Incorrecto. Hay un ritmo y profundidad específicos para maximizar la eficacia y minimizar el daño.' },
