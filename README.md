@@ -38,7 +38,7 @@ Sigue estas instrucciones para configurar y ejecutar el proyecto en tu entorno d
 
 1.  **Clona el repositorio:**
     ```bash
-    git clone https://github.com/tu-usuario/asist-ai.git
+    git clone [URL_DE_TU_REPOSITORIO_GITHUB]
     ```
 
 2.  **Navega al directorio del proyecto:**
