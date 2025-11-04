@@ -17,7 +17,7 @@ export const learningContent = [
     icon: React.createElement(HeartPulse),
     shortDescription: 'Compresiones torácicas solo con las manos.',
     description:
-      'La Reanimación Cardiopulmonar (RCP) es crucial durante un paro cardíaco. Estas instrucciones se basan en las guías de la American Heart Association (AHA) para RCP realizada por un rescatador no profesional en adultos.',
+      'La Reanimación Cardiopulmonar (RCP) es un procedimiento de emergencia crucial que se aplica cuando una persona ha dejado de respirar o el corazón ha cesado de palpitar.',
     steps: [
       {
         text: 'Verifique la seguridad del lugar. Luego, verifique si la persona responde. Tóquela en el hombro y pregunte en voz alta: "¿Se encuentra bien?".',
@@ -50,7 +50,7 @@ export const learningContent = [
     icon: React.createElement(ShieldAlert),
     shortDescription: 'Despejando una vía aérea bloqueada.',
     description:
-      'Las compresiones abdominales (maniobra de Heimlich) pueden desalojar un objeto de la vía aérea de una persona consciente que se está atragantando. Estas pautas siguen las recomendaciones de la Cruz Roja.',
+      'Las compresiones abdominales, conocidas como maniobra de Heimlich, son una técnica de primeros auxilios para desalojar un objeto que obstruye las vías respiratorias.',
     steps: [
       { text: 'Si la persona puede toser con fuerza, anímela a seguir tosiendo.' },
       {
