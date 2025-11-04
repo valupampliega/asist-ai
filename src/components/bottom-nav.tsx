@@ -41,7 +41,7 @@ export function BottomNav({ items }: BottomNavProps) {
                   href={href}
                   className={cn(
                     "absolute -translate-y-16 flex size-20 flex-col items-center justify-center gap-0 rounded-full border bg-background pb-1 shadow-lg transition-all",
-                    isActive ? "text-primary border-primary/50" : "text-muted-foreground hover:text-foreground border-transparent"
+                    isActive ? "text-primary border-primary/50" : "text-muted-foreground hover:text-foreground border-border"
                   )}
                 >
                   <div className="flex items-center justify-center h-8 [&>svg]:size-8">{item.icon}</div>
