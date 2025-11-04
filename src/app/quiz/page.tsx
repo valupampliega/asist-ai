@@ -11,8 +11,9 @@ import {
 } from '@/components/ui/card';
 import { InteractiveTutorial } from '@/components/interactive-tutorial';
 import { updateUserProgress } from '@/lib/firestore';
-import type { UserProgress } from '@/lib/types';
-import { doc } from 'firebase/firestore';
+import type { UserProgress, Scenario } from '@/lib/types';
+import { doc, arrayUnion } from 'firebase/firestore';
+import { ScenarioChallenge } from '@/components/scenario-challenge';
 
 function LoggedOutContent() {
   return (
@@ -38,11 +39,14 @@ function LoggedOutContent() {
   );
 }
 
+type ViewState = 'main' | 'tutorial' | 'scenario';
+
 export default function GamificationPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const [showTutorial, setShowTutorial] = useState(false);
-  
+  const [view, setView] = useState<ViewState>('main');
+  const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
+
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, 'userProgress', user.uid);
@@ -50,11 +54,26 @@ export default function GamificationPage() {
 
   const { data: userProgress, isLoading: isProgressLoading } = useDoc<UserProgress>(userProgressRef);
 
-  const handleStartTutorial = () => setShowTutorial(true);
+  const handleStartTutorial = () => setView('tutorial');
   const handleCompleteTutorial = async () => {
-    setShowTutorial(false);
+    setView('main');
     if (user && userProgress && !userProgress.tutorialCompleted) {
       await updateUserProgress(user.uid, { tutorialCompleted: true });
+    }
+  };
+
+  const handleStartScenario = (scenario: Scenario) => {
+    setActiveScenario(scenario);
+    setView('scenario');
+  };
+
+  const handleCompleteScenario = async (scenarioId: string) => {
+    setView('main');
+    setActiveScenario(null);
+    if (user && userProgress && !userProgress.completedScenarioTopics.includes(scenarioId)) {
+      await updateUserProgress(user.uid, {
+        completedScenarioTopics: arrayUnion(scenarioId),
+      });
     }
   };
 
@@ -65,30 +84,52 @@ export default function GamificationPage() {
       </div>
     );
   }
-
-  if (showTutorial) {
-    return <InteractiveTutorial onComplete={handleCompleteTutorial} />;
-  }
+  
+  const renderContent = () => {
+    if (!user) {
+      return <LoggedOutContent />;
+    }
+  
+    switch (view) {
+      case 'tutorial':
+        return <InteractiveTutorial onComplete={handleCompleteTutorial} />;
+      case 'scenario':
+        if (!activeScenario) {
+          setView('main'); // Should not happen, but as a fallback
+          return null;
+        }
+        return (
+          <ScenarioChallenge
+            scenario={activeScenario}
+            onComplete={() => handleCompleteScenario(activeScenario.id)}
+          />
+        );
+      case 'main':
+      default:
+        return (
+          <>
+            <header className="mb-8 text-left">
+              <h1 className="font-headline text-2xl font-bold tracking-tight">
+                Gamificación
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                ¡Aprende jugando! Pon a prueba tus conocimientos con estos quizzes y
+                desafíos.
+              </p>
+            </header>
+            <QuizInterface
+              onStartTutorial={handleStartTutorial}
+              onStartScenario={handleStartScenario}
+              userProgress={userProgress}
+            />
+          </>
+        );
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
-      <header className="mb-8 text-left">
-        <h1 className="font-headline text-2xl font-bold tracking-tight">
-          Gamificación
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          ¡Aprende jugando! Pon a prueba tus conocimientos con estos quizzes y
-          desafíos.
-        </p>
-      </header>
-      {user ? (
-        <QuizInterface 
-          onStartTutorial={handleStartTutorial}
-          userProgress={userProgress}
-        />
-      ) : (
-        <LoggedOutContent />
-      )}
+      {renderContent()}
     </div>
   );
 }

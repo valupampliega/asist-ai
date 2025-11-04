@@ -39,14 +39,6 @@ export type LearningStep = {
   image?: string;
 };
 
-export type Scenario = {
-  id: string;
-  title: string;
-  description: string;
-  icon: ReactNode;
-  steps: ScenarioStep[];
-};
-
 export type ScenarioStep = {
   image: string;
   question: string;
@@ -56,6 +48,15 @@ export type ScenarioStep = {
     feedback: string;
   }[];
 };
+
+export type Scenario = {
+  id: string;
+  title: string;
+  description: string;
+  icon: ReactNode;
+  steps: ScenarioStep[];
+};
+
 
 export type QuizTopic = {
   id: string;

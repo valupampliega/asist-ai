@@ -135,44 +135,111 @@ export const learningContent = [
   },
 ];
 
-export const games: Game[] = [
-  {
-    id: 'roulette',
-    level: 1,
-    title: 'Ruleta de Consejos',
-    description: 'Gira la ruleta y obtén un consejo rápido de primeros auxilios.',
-  },
-  {
-    id: 'order-steps',
-    level: 2,
-    title: 'Ordenar los Pasos',
-    description: 'Arrastra y suelta para ordenar los pasos de un procedimiento.',
-  },
-  {
-    id: 'match-definitions',
-    level: 3,
-    title: 'Unir Definiciones',
-    description: 'Une los términos de primeros auxilios con sus definiciones.',
-  },
-  {
-    id: 'symptom-checker',
-    level: 4,
-    title: 'Semáforo de Síntomas',
-    description: 'Clasifica los síntomas por su nivel de gravedad.',
-  },
-  {
-    id: 'memory-game',
-    level: 5,
-    title: 'Juego de Memoria',
-    description: 'Encuentra los pares de cartas relacionadas con emergencias.',
-  },
-];
-
-export const scenarios: Omit<Scenario, 'steps'>[] = [
-    { id: 'fainting', title: 'Desmayo', description: 'Simulación de cómo actuar cuando alguien se desmaya.', icon: React.createElement(UserRound) },
-    { id: 'choking', title: 'Atragantamiento', description: 'Aprende los pasos correctos para ayudar a alguien que se atraganta.', icon: React.createElement(ShieldAlert) },
-    { id: 'seizure', title: 'Convulsiones', description: 'Practica cómo mantener a salvo a alguien durante una convulsión.', icon: React.createElement(Zap) },
-    { id: 'cpr', title: 'RCP', description: 'Aprende a realizar la reanimación cardiopulmonar.', icon: React.createElement(HeartPulse) },
+export const scenarios: Scenario[] = [
+    {
+      id: 'fainting',
+      title: 'Desmayo',
+      description: 'Simulación de cómo actuar cuando alguien se desmaya.',
+      icon: React.createElement(UserRound),
+      steps: [
+        {
+          image: '/fainting_step1.png',
+          question: 'Ves a alguien desplomarse. Caes al suelo pero parece que respira. ¿Qué haces primero?',
+          options: [
+            { text: 'Elevar sus piernas.', isCorrect: true, feedback: '¡Correcto! Elevar las piernas ayuda a que la sangre fluya de vuelta al cerebro.' },
+            { text: 'Darle agua.', isCorrect: false, feedback: 'Incorrecto. Nunca le des líquidos a alguien que está inconsciente o semi-consciente.' },
+            { text: 'Sacudirlo para que despierte.', isCorrect: false, feedback: 'Incorrecto. No lo sacudas, podrías causar una lesión si ha sufrido una caída.' },
+          ],
+        },
+        {
+          image: '/fainting_step2.png',
+          question: 'La persona recupera la consciencia después de un minuto. ¿Qué haces ahora?',
+          options: [
+            { text: 'Ayudarla a levantarse de inmediato.', isCorrect: false, feedback: 'Incorrecto. Levantarla muy rápido podría hacer que se desmaye de nuevo.' },
+            { text: 'Dejar que se siente y descanse por 10-15 minutos.', isCorrect: true, feedback: '¡Exacto! Debe descansar para recuperarse completamente antes de moverse.' },
+            { text: 'Irte, ya está bien.', isCorrect: false, feedback: 'Incorrecto. Debes quedarte con la persona hasta que esté completamente alerta y segura.' },
+          ],
+        },
+      ],
+    },
+    {
+        id: 'choking',
+        title: 'Atragantamiento',
+        description: 'Aprende los pasos correctos para ayudar a alguien que se atraganta.',
+        icon: React.createElement(ShieldAlert),
+        steps: [
+          {
+            image: '/choking_step1.png',
+            question: 'Una persona en tu mesa se agarra la garganta, no puede toser ni hablar. ¿Qué haces?',
+            options: [
+              { text: 'Le das agua para que beba.', isCorrect: false, feedback: 'Incorrecto. Darle líquidos puede empeorar la obstrucción.' },
+              { text: 'Le das 5 golpes fuertes en la espalda.', isCorrect: true, feedback: '¡Correcto! Es el primer paso para intentar desalojar el objeto.' },
+              { text: 'Llamas a emergencias y esperas.', isCorrect: false, feedback: 'Incorrecto. Debes actuar de inmediato mientras alguien más llama a emergencias.' },
+            ],
+          },
+          {
+            image: '/choking_step2.png',
+            question: 'Los golpes en la espalda no funcionan. La persona sigue sin poder respirar. ¿Cuál es el siguiente paso?',
+            options: [
+              { text: 'Intentar sacar el objeto con tus dedos.', isCorrect: false, feedback: 'Incorrecto. Podrías empujar el objeto más adentro. Solo hazlo si puedes ver el objeto claramente.' },
+              { text: 'Realizar 5 compresiones abdominales (Maniobra de Heimlich).', isCorrect: true, feedback: '¡Muy bien! Debes alternar 5 golpes en la espalda con 5 compresiones abdominales.' },
+              { text: 'Iniciar RCP.', isCorrect: false, feedback: 'Incorrecto. La RCP solo se inicia si la persona queda inconsciente.' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'seizure',
+        title: 'Convulsiones',
+        description: 'Practica cómo mantener a salvo a alguien durante una convulsión.',
+        icon: React.createElement(Zap),
+        steps: [
+            {
+                image: '/seizure_step1.png',
+                question: 'Alguien cae al suelo y comienza a tener espasmos violentos. ¿Qué es lo más importante que debes hacer?',
+                options: [
+                    { text: 'Sujetar a la persona para detener los movimientos.', isCorrect: false, feedback: 'Incorrecto. Nunca sujetes a alguien durante una convulsión, podrías lastimarla.' },
+                    { text: 'Poner algo en su boca para que no se muerda la lengua.', isCorrect: false, feedback: '¡Peligroso y incorrecto! Esto puede causar lesiones graves en la boca o los dientes.' },
+                    { text: 'Apartar los objetos cercanos y poner algo suave bajo su cabeza.', isCorrect: true, feedback: '¡Excelente! Tu prioridad es proteger a la persona de lesiones.' },
+                ],
+            },
+            {
+                image: '/seizure_step2.png',
+                question: 'La convulsión dura 4 minutos y luego se detiene. La persona está confundida. ¿Qué haces ahora?',
+                options: [
+                    { text: 'Girar a la persona suavemente hacia un lado.', isCorrect: true, feedback: '¡Correcto! Esto ayuda a mantener sus vías respiratorias despejadas mientras se recupera.' },
+                    { text: 'Darle algo de beber.', isCorrect: false, feedback: 'Incorrecto. No le des nada de comer o beber hasta que esté completamente despierta y alerta.' },
+                    { text: 'Dejarla sola para que descanse.', isCorrect: false, feedback: 'Incorrecto. Debes quedarte con la persona hasta que esté completamente recuperada o hasta que llegue ayuda médica.' },
+                ],
+            },
+        ],
+      },
+      {
+        id: 'cpr',
+        title: 'RCP',
+        description: 'Aprende a realizar la reanimación cardiopulmonar.',
+        icon: React.createElement(HeartPulse),
+        steps: [
+            {
+                image: '/cpr_step1.png',
+                question: 'Encuentras a una persona inconsciente que no respira. Ya has llamado a emergencias. ¿Dónde colocas tus manos para iniciar las compresiones?',
+                options: [
+                    { text: 'En la parte superior del abdomen.', isCorrect: false, feedback: 'Incorrecto. Las compresiones deben hacerse sobre el pecho para ser efectivas.' },
+                    { text: 'En el centro del pecho, sobre el esternón.', isCorrect: true, feedback: '¡Perfecto! Esa es la ubicación correcta para bombear el corazón eficazmente.' },
+                    { text: 'Sobre el lado izquierdo del pecho, donde está el corazón.', isCorrect: false, feedback: 'Incorrecto. Las manos deben estar en el centro del pecho para una compresión adecuada.' },
+                ],
+            },
+            {
+                image: '/cpr_step2.png',
+                question: 'Estás haciendo compresiones. ¿A qué ritmo y profundidad debes hacerlo?',
+                options: [
+                    { text: 'Tan rápido y fuerte como puedas.', isCorrect: false, feedback: 'Incorrecto. Hay un ritmo y profundidad específicos para maximizar la eficacia y minimizar el daño.' },
+                    { text: 'A un ritmo de 100-120 por minuto, y al menos 5 cm de profundidad.', isCorrect: true, feedback: '¡Correcto! Este es el ritmo y la profundidad recomendados por las guías internacionales.' },
+                    { text: 'A un ritmo de 60 por minuto, y unos 2 cm de profundidad.', isCorrect: false, feedback: 'Incorrecto. Eso es demasiado lento y superficial para ser efectivo.' },
+                ],
+            },
+        ],
+    },
 ];
 
 export const quizTopics: QuizTopic[] = [
