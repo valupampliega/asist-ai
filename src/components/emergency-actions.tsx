@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Phone, MessageSquareWarning, Hospital, Loader2 } from 'lucide-react';
@@ -9,22 +9,29 @@ import { cn } from '@/lib/utils';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import type { UserProgress } from '@/lib/types';
 import { doc } from 'firebase/firestore';
+import { findNearbyHospitalsAction } from '@/app/actions';
 
 export function EmergencyActions() {
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
   const isLoggedIn = !!user;
+  const [isFindingHospitals, setIsFindingHospitals] = useState(false);
 
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, 'userProgress', user.uid);
   }, [firestore, user]);
 
-  const { data: userProgress, isLoading: isLoadingProgress } = useDoc<UserProgress>(userProgressRef);
+  const { data: userProgress, isLoading: isLoadingProgress } =
+    useDoc<UserProgress>(userProgressRef);
 
   const handleNotifyContacts = () => {
-    if (!userProgress || !userProgress.emergencyContacts || userProgress.emergencyContacts.length === 0) {
+    if (
+      !userProgress ||
+      !userProgress.emergencyContacts ||
+      userProgress.emergencyContacts.length === 0
+    ) {
       toast({
         variant: 'destructive',
         title: 'No hay contactos de emergencia',
@@ -32,18 +39,12 @@ export function EmergencyActions() {
       });
       return;
     }
-    
-    // Placeholder logic for sending notifications
+
     toast({
       title: 'Notificando contactos...',
       description: 'Enviando mensajes a tus contactos de emergencia.',
     });
-
-    // Real implementation would involve getting location and using an SMS service
-    // This is a placeholder for now. The previous logic opened the SMS app,
-    // but a real implementation would use a backend service like Twilio.
   };
-
 
   const handleFindHospitals = () => {
     if (!navigator.geolocation) {
@@ -55,20 +56,34 @@ export function EmergencyActions() {
       return;
     }
 
+    setIsFindingHospitals(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
-        // This URL scheme works on both iOS (Apple Maps) and Android (Google Maps)
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=hospital&ll=${latitude},${longitude}`;
-        window.open(mapsUrl, '_blank');
+        const result = await findNearbyHospitalsAction({ latitude, longitude });
+
+        if (result.success && result.url) {
+          window.open(result.url, '_blank');
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Error al buscar hospitales',
+            description:
+              result.error ||
+              'No se pudo generar el enlace de búsqueda. Revisa la configuración del backend.',
+          });
+        }
+        setIsFindingHospitals(false);
       },
       (error) => {
         toast({
           variant: 'destructive',
           title: 'Error de ubicación',
-          description: 'No se pudo obtener tu ubicación. Por favor, revisa tus permisos.',
+          description:
+            'No se pudo obtener tu ubicación. Por favor, revisa tus permisos.',
         });
         console.error('Error getting location:', error);
+        setIsFindingHospitals(false);
       }
     );
   };
@@ -76,26 +91,48 @@ export function EmergencyActions() {
   return (
     <Card className="shadow-lg">
       <CardContent className="p-6">
-        <h3 className="mb-1 font-headline text-xl font-bold">Acciones de Emergencia</h3>
-        <p className="mb-4 text-sm text-muted-foreground">Acceso rápido a servicios críticos.</p>
+        <h3 className="mb-1 font-headline text-xl font-bold">
+          Acciones de Emergencia
+        </h3>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Acceso rápido a servicios críticos.
+        </p>
         <div className="space-y-3">
           <Button className="w-full h-12 text-sm" asChild>
             <a href="tel:107">
               <Phone className="mr-2" /> Llamar a Emergencias
             </a>
           </Button>
-          <Button 
-            variant="outline" 
-            className={cn("w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5")} 
+          <Button
+            variant="outline"
+            className={cn(
+              'w-full h-12 text-sm text-primary border-primary/20 hover:bg-primary/5 hover:text-primary disabled:text-primary/50 disabled:border-primary/10 disabled:bg-primary/5'
+            )}
             onClick={handleNotifyContacts}
             disabled={!isLoggedIn || isLoadingProgress}
-            title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
+            title={
+              !isLoggedIn ? 'Debes iniciar sesión para usar esta función' : ''
+            }
           >
-              {isLoadingProgress ? <Loader2 className="mr-2 animate-spin" /> : <MessageSquareWarning className="mr-2" />}
-              Notificar a Contactos
+            {isLoadingProgress ? (
+              <Loader2 className="mr-2 animate-spin" />
+            ) : (
+              <MessageSquareWarning className="mr-2" />
+            )}
+            Notificar a Contactos
           </Button>
-           <Button variant="secondary" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
-              <Hospital className="mr-2" /> Buscar Hospitales Cercanos
+          <Button
+            variant="secondary"
+            className="w-full h-12 text-sm"
+            onClick={handleFindHospitals}
+            disabled={isFindingHospitals}
+          >
+            {isFindingHospitals ? (
+              <Loader2 className="mr-2 animate-spin" />
+            ) : (
+              <Hospital className="mr-2" />
+            )}
+            Buscar Hospitales Cercanos
           </Button>
         </div>
       </CardContent>

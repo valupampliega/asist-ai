@@ -12,6 +12,7 @@ import { textToSpeech } from '@/ai/flows/text-to-speech';
 import type { TextToSpeechInput, Message } from '@/lib/types';
 import { learningContent } from '@/lib/data';
 import { logEmergencyChat } from '@/lib/firestore';
+import { findNearbyHospitals } from '@/ai/flows/find-nearby-hospitals';
 
 export async function getEmergencyInstructionsAction(
   input: EmergencyInstructionsInput
@@ -97,4 +98,19 @@ export async function logEmergencyChatAction(input: LogEmergencyChatInput) {
   }
 }
 
-    
+export async function findNearbyHospitalsAction(location: {
+  latitude: number;
+  longitude: number;
+}) {
+  try {
+    const mapsUrl = await findNearbyHospitals(location);
+    return { success: true, url: mapsUrl };
+  } catch (error: any) {
+    console.error('Error finding nearby hospitals:', error);
+    return {
+      success: false,
+      error:
+        error.message || 'No se pudieron encontrar hospitales cercanos.',
+    };
+  }
+}
