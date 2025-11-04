@@ -1,9 +1,5 @@
 # AsistAI: Emergency Response Companion
 
-[![Powered by Next.js](https://img.shields.io/badge/Powered%20by-Next.js-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![Built with Firebase](https://img.shields.io/badge/Built%20with-Firebase-orange?style=for-the-badge&logo=firebase)](https://firebase.google.com/)
-[![Styled with Tailwind CSS](https://img.shields.io/badge/Styled%20with-Tailwind%20CSS-blue?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-
 **AsistAI** es una Progressive Web App (PWA) impulsada por IA, diseñada para ofrecer guía inmediata y paso a paso en emergencias médicas, junto con recursos de aprendizaje interactivos para preparar a los usuarios ante situaciones críticas.
 
 ## Descripción General
