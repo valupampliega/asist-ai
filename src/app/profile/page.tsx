@@ -46,6 +46,7 @@ import type { UserProgress } from '@/lib/types';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { SettingsDialog } from '@/components/settings-dialog';
 
 const profileSchema = z.object({
   profile: z.object({
@@ -83,6 +84,7 @@ export default function ProfilePage() {
   const auth = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const userProgressRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -235,11 +237,12 @@ export default function ProfilePage() {
   }
 
   return (
+    <>
     <div className="container mx-auto max-w-2xl p-4 md:p-8 pb-24 md:pb-8">
       <Card className="shadow-lg mb-8">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-2xl">Mi Perfil</CardTitle>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" onClick={() => setIsSettingsOpen(true)}>
             <Settings className="h-5 w-5" />
             <span className="sr-only">Ajustes</span>
           </Button>
@@ -515,5 +518,7 @@ export default function ProfilePage() {
         </Button>
       </div>
     </div>
+    <SettingsDialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen} />
+    </>
   );
 }
