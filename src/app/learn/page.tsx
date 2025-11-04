@@ -48,12 +48,13 @@ function LoggedInContent() {
                       <li key={stepIndex}>
                         <span>{step.text}</span>
                         {step.image && (
-                          <div className="relative mt-2 aspect-video w-full overflow-hidden rounded-md border">
-                             <Image
+                          <div className="mt-2 overflow-hidden rounded-md border">
+                            <Image
                               src={step.image}
                               alt={`${item.title} - Paso ${stepIndex + 1}`}
-                              fill
-                              className="object-cover"
+                              width={800}
+                              height={600}
+                              className="h-auto w-full"
                             />
                           </div>
                         )}
