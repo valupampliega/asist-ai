@@ -2,20 +2,20 @@
   "name": "AsistAI: Compañero de Respuesta a Emergencias",
   "short_name": "AsistAI",
   "description": "Tu guía impulsada por IA para situaciones de emergencia.",
-  "icons": [
-    {
-      "src": "/LogoAsistAI.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "/LogoAsistAI.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ],
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FDF6F6",
-  "theme_color": "#E5484D"
+  "background_color": "#FAF9F6",
+  "theme_color": "#B31B1B",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
