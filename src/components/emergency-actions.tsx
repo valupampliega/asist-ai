@@ -81,12 +81,12 @@ export function EmergencyActions() {
         <div className="space-y-3">
           <Button className="w-full h-12 text-sm" asChild>
             <a href="tel:107">
-              <Phone className="mr-2" /> Llamar a Emergencias (107)
+              <Phone className="mr-2" /> Llamar a Emergencias
             </a>
           </Button>
           <Button 
             variant="secondary" 
-            className={cn("w-full h-12 text-sm")} 
+            className={cn("w-full h-12 text-sm text-primary hover:text-primary")} 
             onClick={handleNotifyContacts}
             disabled={!isLoggedIn || isLoadingProgress}
             title={!isLoggedIn ? "Debes iniciar sesión para usar esta función" : ""}
@@ -95,7 +95,7 @@ export function EmergencyActions() {
               Notificar a Contactos
           </Button>
            <Button variant="outline" className="w-full h-12 text-sm" onClick={handleFindHospitals}>
-              <Hospital className="mr-2" /> Buscar Hospitales
+              <Hospital className="mr-2" /> Buscar Hospitales Cercanos
           </Button>
         </div>
       </CardContent>
