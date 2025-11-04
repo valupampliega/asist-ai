@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { LogIn, User, Loader2 } from 'lucide-react';
 import { AppLogo } from '@/components/app-logo';
-import { Button } from './ui/button';
+import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
