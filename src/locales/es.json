@@ -42,7 +42,12 @@
     "offlineGuides": "Guías sin Conexión",
     "offlineGuidesDescription": "Procedimientos esenciales para usar sin conexión a internet.",
     "lockedContentTitle": "Contenido Bloqueado",
-    "lockedContentDescription": "Para acceder a nuestras guías detalladas de primeros auxilios, por favor <1>crea una cuenta</1> o <3>inicia sesión</3>."
+    "lockedContentDescription": {
+        "part1": "Para acceder a nuestras guías detalladas de primeros auxilios, por favor",
+        "link1": "crea una cuenta",
+        "part2": "o",
+        "link2": "inicia sesión"
+    }
   },
   "gamification": {
     "title": "Gamificación",
@@ -59,7 +64,12 @@
     "quickGuideTitle": "Guía Rápida de la App",
     "quickGuideDescription": "Un recorrido visual por las funciones.",
     "lockedContentTitle": "Contenido Bloqueado",
-    "lockedContentDescription": "Para acceder a nuestras lecciones interactivas y juegos, por favor <1>crea una cuenta</1> o <3>inicia sesión</3>."
+    "lockedContentDescription": {
+        "part1": "Para acceder a nuestras lecciones interactivas y juegos, por favor",
+        "link1": "crea una cuenta",
+        "part2": "o",
+        "link2": "inicia sesión"
+    }
   },
   "profile": {
     "title": "Mi Perfil",

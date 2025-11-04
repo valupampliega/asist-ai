@@ -42,7 +42,12 @@
     "offlineGuides": "Offline Guides",
     "offlineGuidesDescription": "Essential procedures for offline use.",
     "lockedContentTitle": "Content Locked",
-    "lockedContentDescription": "To access our detailed first aid guides, please <1>create an account</1> or <3>log in</3>."
+    "lockedContentDescription": {
+      "part1": "To access our detailed first aid guides, please",
+      "link1": "create an account",
+      "part2": "or",
+      "link2": "log in"
+    }
   },
   "gamification": {
     "title": "Gamification",
@@ -59,7 +64,12 @@
     "quickGuideTitle": "App Quick Guide",
     "quickGuideDescription": "A visual tour of the features.",
     "lockedContentTitle": "Content Locked",
-    "lockedContentDescription": "To access our interactive lessons and games, please <1>create an account</1> or <3>log in</3>."
+    "lockedContentDescription": {
+      "part1": "To access our interactive lessons and games, please",
+      "link1": "create an account",
+      "part2": "or",
+      "link2": "log in"
+    }
   },
   "profile": {
     "title": "My Profile",

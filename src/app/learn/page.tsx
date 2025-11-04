@@ -20,7 +20,6 @@ import { learningContent } from '@/lib/data';
 import { useUser } from '@/firebase';
 import { Loader2, Lock } from 'lucide-react';
 import { useTranslation } from '@/context/i18n-context';
-import { Trans } from 'react-i18next/TransWithoutContext'
 
 export default function LearnPage() {
   const { user, isUserLoading } = useUser();
@@ -117,18 +116,15 @@ function LoggedOutContent() {
         </div>
         <h2 className="text-xl font-bold">{t('learn.lockedContentTitle')}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-        <Trans i18nKey="learn.lockedContentDescription">
-            Para acceder a nuestras guías detalladas de primeros auxilios, por
-            favor{' '}
-            <Link href="/login" className="text-primary hover:underline">
-              crea una cuenta
-            </Link>{' '}
-            o{' '}
-            <Link href="/login" className="text-primary hover:underline">
-              inicia sesión
-            </Link>
-            .
-        </Trans>
+          {t('learn.lockedContentDescription.part1')}{' '}
+          <Link href="/login" className="text-primary hover:underline">
+            {t('learn.lockedContentDescription.link1')}
+          </Link>{' '}
+          {t('learn.lockedContentDescription.part2')}{' '}
+          <Link href="/login" className="text-primary hover:underline">
+            {t('learn.lockedContentDescription.link2')}
+          </Link>
+          .
         </p>
       </CardContent>
     </Card>

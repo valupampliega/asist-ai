@@ -15,7 +15,6 @@ import { ScenarioChallenge } from '@/components/scenario-challenge';
 import { QuizCard } from '@/components/quiz-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/context/i18n-context';
-import { Trans } from 'react-i18next/TransWithoutContext';
 
 function GamificationContent() {
   const { user, isUserLoading } = useUser();
@@ -167,17 +166,15 @@ function LoggedOutContent() {
           </div>
           <h2 className="text-xl font-bold">{t('gamification.lockedContentTitle')}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            <Trans i18nKey="gamification.lockedContentDescription">
-              Para acceder a nuestras lecciones interactivas y juegos, por favor{' '}
-              <Link href="/login" className="text-primary hover:underline">
-                crea una cuenta
-              </Link>{' '}
-              o{' '}
-              <Link href="/login" className="text-primary hover:underline">
-                inicia sesión
-              </Link>
-              .
-            </Trans>
+            {t('gamification.lockedContentDescription.part1')}{' '}
+            <Link href="/login" className="text-primary hover:underline">
+              {t('gamification.lockedContentDescription.link1')}
+            </Link>{' '}
+            {t('gamification.lockedContentDescription.part2')}{' '}
+            <Link href="/login" className="text-primary hover:underline">
+              {t('gamification.lockedContentDescription.link2')}
+            </Link>
+            .
           </p>
         </CardContent>
       </Card>
